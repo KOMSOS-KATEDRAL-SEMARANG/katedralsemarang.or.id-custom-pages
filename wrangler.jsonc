@@ -32,6 +32,9 @@
       "/majalah-berkat/",
       "/majalah-berkat/index.html",
       "/majalah-berkat/loader.js",
+      "/linktree/",
+      "/linktree/index.html",
+      "/linktree/loader.js",
     ],
   },
 }

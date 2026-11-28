@@ -1,0 +1,1979 @@
+<!-- SEO / Core Web Vitals: connect early to third-party hosts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
+<link rel="preconnect" href="https://docs.google.com" crossorigin />
+<!-- The background photo is the biggest element on screen (LCP): fetch it first -->
+<link
+  rel="preload"
+  as="image"
+  href="https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png"
+  fetchpriority="high"
+/>
+
+<!-- FontAwesome for Icons (loaded without blocking the first paint) -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+  media="print"
+  onload="this.media = 'all'"
+/>
+<noscript
+  ><link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+/></noscript>
+<!-- Google Fonts for the Serif Typography (display=swap = text visible immediately) -->
+<link
+  href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+  rel="stylesheet"
+/>
+
+<!-- Structured data: tells Google this page belongs to a church (static, no JS needed) -->
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Church",
+        "@id": "https://katedralsemarang.or.id/#church",
+        "name": "Gereja Katedral Semarang",
+        "alternateName": "Katedral Semarang",
+        "slogan": "Sub Tutela Matris",
+        "url": "https://katedralsemarang.or.id/",
+        "inLanguage": "id"
+      }
+    ]
+  }
+</script>
+
+<style>
+  /* Reset & Base Styles */
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+  }
+
+  .katedral-linktree-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* centring is done by margin:auto on .katedral-content */
+    font-family: "Playfair Display", serif;
+    background-image: url("https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  /* Modal Popup Styles */
+  .katedral-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    display: none; /* Hidden by default */
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .katedral-modal-overlay.show {
+    opacity: 1;
+  }
+  .katedral-modal-content {
+    background: rgba(40, 40, 40, 0.95);
+    backdrop-filter: blur(10px);
+    color: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    text-align: center;
+    max-width: 300px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px);
+    transition: transform 0.3s ease;
+    font-family: sans-serif;
+  }
+  .katedral-modal-overlay.show .katedral-modal-content {
+    transform: translateY(0);
+  }
+  .modal-buttons {
+    margin-top: 25px;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+  }
+  .modal-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 0.9rem;
+    transition: all 0.2s ease;
+  }
+  .btn-cancel {
+    background: transparent;
+    color: #dddddd;
+    border: 1px solid #777;
+  }
+  .btn-cancel:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .btn-continue {
+    background: #25d366; /* WhatsApp Green */
+    color: #fff;
+  }
+  .btn-continue:hover {
+    background: #1ebd5a;
+  }
+
+  .katedral-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .katedral-content {
+    position: relative;
+    z-index: 2;
+    width: 90%;
+    max-width: 800px;
+    text-align: center;
+    padding: 40px 20px;
+    /* centred when short; starts at the top (never cropped) when taller than the screen */
+    margin: auto;
+  }
+
+  /* Intro text: hidden visually, still read by screen readers and search engines */
+  .katedral-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .katedral-desc a,
+  .kt-noscript a {
+    color: #ffd700;
+  }
+  .kt-noscript {
+    color: #fff;
+    font-family: sans-serif;
+  }
+
+  /* Typography */
+  .katedral-title {
+    color: #ffffff;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin: 0 0 10px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  .katedral-subtitle {
+    color: #ffffff;
+    font-size: 2rem;
+    font-weight: 400;
+    font-style: italic;
+    margin: 0 0 20px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  .katedral-divider {
+    border: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.8);
+    height: 3px;
+    width: 100%;
+    margin: 30px auto 40px;
+    background-color: transparent;
+  }
+
+  /* Floating Back Button */
+  .katedral-floating-back {
+    position: absolute;
+    top: 25px;
+    left: 25px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    color: #ffffff;
+    text-decoration: none;
+    font-family: sans-serif;
+    font-size: 0.9rem;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .katedral-floating-back:hover {
+    background: rgba(255, 255, 255, 0.4);
+    transform: translateY(-2px);
+  }
+
+  /* Persistent Search Bar */
+  .katedral-search-container {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto 30px auto;
+  }
+  .katedral-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 20px 12px 45px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    color: #ffffff;
+    font-size: 1rem;
+    font-family: sans-serif;
+    outline: none;
+    transition: all 0.3s ease;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .katedral-search-input::placeholder {
+    color: #dddddd;
+    text-shadow: none;
+  }
+  .katedral-search-input:focus {
+    background: rgba(255, 255, 255, 0.4);
+    border-color: #ffffff;
+  }
+  .katedral-search-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffff;
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  /* View Containers */
+  .katedral-view {
+    margin-top: 20px;
+    transition: opacity 0.3s ease;
+    opacity: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .katedral-view.active {
+    display: flex;
+    opacity: 1;
+  }
+  .view-header {
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 25px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+  }
+
+  /* Grid Layout (Main Level) */
+  .katedral-links-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px 40px;
+    width: 100%;
+  }
+  .katedral-link-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    width: 120px;
+    transition: transform 0.2s ease;
+    cursor: pointer;
+  }
+  .katedral-link-item:hover {
+    transform: translateY(-5px);
+  }
+  .katedral-icon {
+    width: 70px;
+    height: 70px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    color: #333333;
+    font-size: 32px;
+    transition: background-color 0.3s ease;
+  }
+  .katedral-link-item:hover .katedral-icon {
+    background-color: #f0f0f0;
+  }
+  .katedral-label {
+    color: #ffffff;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8);
+    line-height: 1.2;
+  }
+
+  /* Pill Buttons (Drill-Down Levels) */
+  .katedral-pill-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 400px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 1.2rem;
+    font-family: sans-serif;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .katedral-pill-btn:hover {
+    background: #966331;
+    color: #fff;
+    transform: translateY(-3px);
+  }
+  .katedral-pill-btn.back-btn {
+    background: transparent;
+    font-size: 1rem;
+    color: #dddddd;
+    justify-content: flex-start;
+    font-weight: bold;
+  }
+  .katedral-pill-btn.back-btn i {
+    margin-right: 10px;
+  }
+
+  /* Empty State Message */
+  .no-data-msg {
+    color: #dddddd;
+    font-style: italic;
+    font-size: 1.1rem;
+    margin-top: 20px;
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .katedral-floating-back {
+      top: 15px;
+      left: 15px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+    }
+    .katedral-title {
+      font-size: 1.8rem;
+    }
+    .katedral-subtitle {
+      font-size: 1.5rem;
+    }
+    .katedral-links-grid {
+      gap: 20px 15px;
+    }
+    .katedral-link-item {
+      width: 100px;
+    }
+    .katedral-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 28px;
+    }
+    .katedral-label {
+      font-size: 0.9rem;
+    }
+    .katedral-search-container {
+      max-width: 90%;
+      margin-bottom: 20px;
+    }
+    .katedral-search-input {
+      font-size: 0.9rem;
+      padding: 10px 15px 10px 40px;
+    }
+    .katedral-search-icon {
+      left: 15px;
+      font-size: 0.9rem;
+    }
+  }
+
+  /* ================= UI / UX ENHANCEMENTS ================= */
+  @keyframes kt-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes kt-shimmer {
+    0% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 0.75;
+    }
+    100% {
+      opacity: 0.35;
+    }
+  }
+  @keyframes kt-fill {
+    from {
+      width: 0;
+    }
+    to {
+      width: 100%;
+    }
+  }
+
+  /* Intro + staggered entrance of buttons (fill-mode backwards so hover transforms still work) */
+  .katedral-title,
+  .katedral-subtitle,
+  .katedral-divider {
+    animation: kt-rise 0.7s ease backwards;
+  }
+  .katedral-subtitle {
+    animation-delay: 0.1s;
+  }
+  .katedral-divider {
+    animation-delay: 0.2s;
+  }
+  .katedral-link-item,
+  .katedral-pill-btn {
+    animation: kt-rise 0.45s ease backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+
+  .kt-spinner {
+    font-size: 2.6rem;
+    color: #fff;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  }
+  /* (old skeleton styles, now unused) */
+  .kt-skeleton {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 30px 40px;
+    width: 100%;
+  }
+  .kt-skeleton span {
+    display: block;
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    animation: kt-shimmer 1.4s ease-in-out infinite;
+  }
+  .kt-skeleton span:nth-child(2n) {
+    animation-delay: 0.2s;
+  }
+  .kt-skeleton span:nth-child(3n) {
+    animation-delay: 0.4s;
+  }
+  .kt-loading-text {
+    color: #fff;
+    margin: 22px 0 0;
+    font-family: sans-serif;
+    font-size: 0.95rem;
+    opacity: 0.85;
+  }
+
+  /* Main grid icons */
+  .katedral-link-item:hover .katedral-icon {
+    box-shadow:
+      0 0 0 4px rgba(255, 255, 255, 0.25),
+      0 8px 18px rgba(0, 0, 0, 0.4);
+  }
+  .katedral-link-item:active {
+    transform: scale(0.95);
+  }
+  .katedral-label {
+    font-family: sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  /* Drill-down pill buttons */
+  .katedral-pill-btn:not(.back-btn) {
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 15px 20px;
+    min-height: 56px;
+    text-align: left;
+    font-weight: 600;
+    box-sizing: border-box;
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+  .katedral-pill-btn:not(.back-btn):hover {
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+  .katedral-pill-btn:active {
+    transform: scale(0.98);
+  }
+  .kt-pill-icon {
+    font-size: 1.25rem;
+    width: 1.5rem;
+    text-align: center;
+    flex: none;
+  }
+  .kt-pill-text {
+    flex: 1;
+    line-height: 1.25;
+  }
+  .kt-pill-trail {
+    flex: none;
+    font-size: 0.85rem;
+    opacity: 0.6;
+    transition:
+      transform 0.2s ease,
+      opacity 0.2s ease;
+  }
+  .katedral-pill-btn:hover .kt-pill-trail {
+    opacity: 1;
+    transform: translateX(3px);
+  }
+  .katedral-pill-btn.back-btn {
+    border-color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 10px;
+  }
+
+  /* Header + breadcrumb */
+  .view-header {
+    text-align: center;
+    letter-spacing: 1px;
+    margin-bottom: 22px;
+  }
+  .view-header:empty {
+    display: none;
+  }
+  .view-header::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin: 12px auto 0;
+    border-radius: 3px;
+    background: #d9a15c;
+  }
+  .kt-crumbs {
+    display: none;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 14px;
+    font-family: sans-serif;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .kt-crumbs a {
+    color: #fff;
+    text-decoration: none;
+    padding: 2px 4px;
+    border-radius: 6px;
+    border-bottom: 1px dotted rgba(255, 255, 255, 0.5);
+  }
+  .kt-crumbs a:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Redirect progress + toast */
+  .kt-progress {
+    width: 180px;
+    height: 4px;
+    margin: 16px auto 0;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+  }
+  .kt-progress span {
+    display: block;
+    height: 100%;
+    background: #ffd700;
+    animation: kt-fill 1.5s linear forwards;
+  }
+  .kt-status {
+    margin-top: 14px;
+    min-height: 1.3em;
+    font-size: 0.85rem;
+    font-style: normal;
+    font-weight: normal;
+    color: rgba(255, 255, 255, 0.9);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+  }
+  .kt-status small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.75rem;
+    opacity: 0.75;
+  }
+  .kt-dot {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: #9e9e9e;
+    vertical-align: baseline;
+  }
+  .kt-dot.good {
+    background: #4caf50;
+  }
+  .kt-dot.ok {
+    background: #ffc107;
+  }
+  .kt-dot.slow {
+    background: #ff9800;
+  }
+  .kt-dot.bad {
+    background: #f44336;
+  }
+  #kt-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 90px;
+    transform: translate(-50%, 20px);
+    z-index: 10001;
+    background: rgba(30, 30, 30, 0.95);
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 0.9rem;
+    padding: 10px 18px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+  #kt-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .kt-retry {
+    margin-top: 12px;
+    padding: 10px 22px;
+    border-radius: 24px;
+    border: 1px solid #fff;
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  /* Accessibility */
+  .katedral-link-item:focus-visible,
+  .katedral-pill-btn:focus-visible,
+  .kt-crumbs a:focus-visible,
+  .katedral-floating-back:focus-visible,
+  .modal-btn:focus-visible,
+  .kt-retry:focus-visible {
+    outline: 3px solid #ffd700;
+    outline-offset: 3px;
+  }
+  @media (hover: none) {
+    .katedral-link-item:hover,
+    .katedral-pill-btn:hover {
+      transform: none;
+    }
+    .katedral-pill-btn:not(.back-btn):hover {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  @media (max-width: 768px) {
+    .kt-skeleton {
+      gap: 20px 15px;
+    }
+    .kt-skeleton span {
+      width: 60px;
+      height: 60px;
+    }
+    #kt-toast {
+      bottom: 110px;
+    }
+  }
+
+  /* ---- Mode Hemat (lite mode) toggle ---- */
+  .kt-lite-toggle {
+    position: absolute;
+    top: 25px;
+    right: 25px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 8px 14px;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 30px;
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  }
+  .kt-lite-toggle:focus-visible {
+    outline: 3px solid #ffd700;
+    outline-offset: 3px;
+  }
+  .kt-switch {
+    position: relative;
+    width: 34px;
+    height: 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.35);
+    transition: background 0.2s;
+    flex: none;
+  }
+  .kt-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s;
+  }
+  .kt-lite-toggle[aria-pressed="true"] .kt-switch {
+    background: #25d366;
+  }
+  .kt-lite-toggle[aria-pressed="true"] .kt-switch::after {
+    transform: translateX(16px);
+  }
+  @media (max-width: 768px) {
+    .kt-lite-toggle {
+      top: 15px;
+      right: 15px;
+      padding: 6px 10px 6px 12px;
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Mode Hemat: no animations, no blur, no heavy shadows -> lighter on old phones / slow devices */
+  .kt-lite *,
+  .kt-lite *::before,
+  .kt-lite *::after {
+    animation: none !important;
+    transition: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+  .kt-lite .katedral-pill-btn,
+  .kt-lite .kt-lite-toggle,
+  .kt-lite .katedral-floating-back {
+    background: rgba(60, 60, 60, 0.65);
+  }
+  .kt-lite .kt-progress {
+    display: none;
+  }
+
+  /* Responsiveness: keep the title clear of the two floating buttons (Website / Mode Hemat) */
+  @media (max-width: 1000px) {
+    .katedral-content {
+      padding-top: 80px;
+    }
+  }
+  @media (max-width: 768px) {
+    /* leave room so the Google Translate widget (bottom right) doesn't cover the last button */
+    .katedral-content {
+      padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  @media (max-width: 360px) {
+    .katedral-title {
+      font-size: 1.5rem;
+      letter-spacing: 1px;
+    }
+    .katedral-subtitle {
+      font-size: 1.25rem;
+    }
+    .katedral-pill-btn {
+      font-size: 1.05rem;
+    }
+    .kt-lite-toggle,
+    .katedral-floating-back {
+      font-size: 0.7rem;
+    }
+  }
+</style>
+<div id="katedral-linktree-app" class="katedral-linktree-wrapper" lang="id">
+  <div class="katedral-linktree-wrapper" lang="id">
+    <div class="katedral-overlay" aria-hidden="true"></div>
+    <button
+      type="button"
+      id="kt-lite-toggle"
+      class="kt-lite-toggle"
+      aria-pressed="false"
+      onclick="toggleLite()"
+      title="Mode Hemat: mematikan animasi dan efek blur agar halaman lebih ringan di HP lama atau sinyal lambat"
+    >
+      <i class="fas fa-bolt" aria-hidden="true"></i> Mode Hemat
+      <span class="kt-switch"></span>
+    </button>
+    <a
+      href="https://katedralsemarang.or.id/"
+      class="katedral-floating-back"
+      title="Kembali ke website resmi Gereja Katedral Semarang"
+      ><i class="fas fa-chevron-left" aria-hidden="true"></i> Website</a
+    >
+
+    <main class="katedral-content">
+      <header>
+        <h1 class="katedral-title">Gereja Katedral Semarang</h1>
+        <p class="katedral-subtitle">Sub Tutela Matris</p>
+        <hr class="katedral-divider" />
+      </header>
+      <p class="katedral-desc">
+        Kumpulan tautan resmi Gereja Katedral Semarang: layanan, kegiatan,
+        dokumentasi, dan media sosial dalam satu halaman.
+      </p>
+      <noscript>
+        <p class="kt-noscript">
+          Halaman ini membutuhkan JavaScript untuk menampilkan menu. Silakan
+          kunjungi
+          <a href="https://katedralsemarang.or.id/"
+            >website resmi Gereja Katedral Semarang</a
+          >.
+        </p>
+      </noscript>
+
+      <!-- <div class="katedral-search-container">
+      <i class="fas fa-search katedral-search-icon"></i>
+      <input
+        type="text"
+        id="katedralSearch"
+        class="katedral-search-input"
+        placeholder="Cari layanan atau menu..."
+      />
+    </div> -->
+
+      <!-- VIEW: LOADING -->
+      <div id="view-loading" class="katedral-view active">
+        <i class="fas fa-spinner fa-spin kt-spinner" aria-hidden="true"></i>
+        <p class="kt-loading-text" role="status">Sinkronisasi data...</p>
+      </div>
+
+      <!-- VIEW: MAIN FOLDERS (Level 1) -->
+      <div id="view-main" class="katedral-view">
+        <div id="dynamic-grid" class="katedral-links-grid"></div>
+      </div>
+
+      <!-- VIEW: DRILL DOWN CHILDREN (Level 2+) -->
+      <div id="view-dynamic" class="katedral-view">
+        <a
+          href="#"
+          role="button"
+          class="katedral-pill-btn back-btn"
+          onclick="
+            goBack();
+            return false;
+          "
+        >
+          <i class="fas fa-arrow-left" aria-hidden="true"></i> BACK
+        </a>
+        <nav id="breadcrumb" class="kt-crumbs" aria-label="Jalur menu"></nav>
+        <h2 class="view-header" id="title-dynamic"></h2>
+
+        <div
+          id="processing-msg"
+          style="
+            display: none;
+            color: #ffd700;
+            font-size: 1.2rem;
+            margin-top: 20px;
+            font-style: italic;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+          "
+        >
+          Memproses
+          <span
+            id="processing-event-name"
+            style="font-weight: bold; color: #fff"
+          ></span
+          >... <i class="fas fa-spinner fa-spin"></i>
+          <div class="kt-progress"><span></span></div>
+          <div class="kt-status" id="kt-status" aria-live="polite"></div>
+
+          <!-- ADD THIS NEW BLOCK -->
+          <div
+            id="kt-fallback-actions"
+            style="
+              display: none;
+              margin-top: 25px;
+              flex-direction: column;
+              gap: 12px;
+              align-items: center;
+              font-style: normal;
+              text-shadow: none;
+            "
+          >
+            <p style="font-size: 0.9rem; color: #ddd; margin: 0">
+              Tidak dialihkan secara otomatis?
+            </p>
+            <div style="display: flex; gap: 10px">
+              <button
+                class="katedral-pill-btn back-btn"
+                style="
+                  margin: 0;
+                  min-height: unset;
+                  padding: 10px 20px;
+                  width: auto;
+                  font-size: 0.9rem;
+                "
+                onclick="cancelRedirect()"
+              >
+                <i class="fas fa-arrow-left"></i> Kembali
+              </button>
+              <a
+                id="btn-manual-redirect"
+                href="#"
+                class="katedral-pill-btn"
+                style="
+                  margin: 0;
+                  min-height: unset;
+                  padding: 10px 20px;
+                  width: auto;
+                  background: #25d366;
+                  border-color: #25d366;
+                  color: #fff;
+                  justify-content: center;
+                  font-weight: bold;
+                  font-size: 0.9rem;
+                "
+              >
+                Buka Manual
+                <i
+                  class="fas fa-external-link-alt"
+                  style="margin-left: 8px; font-size: 0.9rem"
+                ></i>
+              </a>
+            </div>
+          </div>
+          <!-- END NEW BLOCK -->
+        </div>
+        <div
+          id="dynamic-list"
+          style="
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+          "
+        ></div>
+        <div id="no-data-msg" class="no-data-msg">Tidak ada data ditemukan</div>
+      </div>
+    </main>
+
+    <div id="kt-toast" role="status" aria-live="polite"></div>
+
+    <!-- Modal Popup -->
+    <div id="chat-only-modal" class="katedral-modal-overlay">
+      <div class="katedral-modal-content">
+        <i
+          class="fa-brands fa-whatsapp"
+          style="font-size: 3rem; color: #25d366; margin-bottom: 15px"
+        ></i>
+        <h3
+          style="
+            margin: 0 0 10px 0;
+            font-family: &quot;Playfair Display&quot;, serif;
+          "
+        >
+          Perhatian
+        </h3>
+        <p style="margin: 0; font-size: 0.95rem; line-height: 1.4">
+          Layanan <span id="nama-layanan"></span> hanya menerima pesan teks.
+          <br />
+          <span style="color: red"><strong>(CHAT ONLY)</strong></span>
+        </p>
+        <div class="modal-buttons">
+          <button class="modal-btn btn-cancel" onclick="closeModal()">
+            Batal
+          </button>
+          <button id="modal-continue-btn" class="modal-btn btn-continue">
+            Lanjutkan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  // 1. REPLACE WITH YOUR ACTUAL GOOGLE SHEET ID
+  const SHEET_ID = "1mF9xu5UnXEloXaM6zgLPQpdHhOmFBcfy4iyXcI-xu1s";
+
+  // Short-link resolver (see link-resolver-worker.js). Leave "" to disable:
+  // short links then get a generic internet check instead of a destination check.
+  //   const RESOLVER_URL = "https://link-resolver.krisostomosabdi.workers.dev"; // e.g. "https://link-resolver.yourname.workers.dev"
+  //   // Keep in sync with SHORTENERS in the Worker.
+  //   const SHORTENER_HOSTS = ["bit.ly", "tr.ee", "tinyurl.com", "s.id", "t.ly", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "ow.ly"];
+
+  const MAX_LEVELS = 6; // Supports up to 6 folders deep automatically
+  // ---- Security helpers: spreadsheet content is treated as untrusted ----
+  // Only normal web/contact links may be opened (blocks javascript:, data:, etc.)
+  function safeUrl(u) {
+    if (!u) return "";
+    try {
+      const x = new URL(u, window.location.href);
+      return ["https:", "http:", "mailto:", "tel:"].includes(x.protocol)
+        ? x.href
+        : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  // Escape HTML from the sheet, but keep manual <br> line breaks working
+  function safeText(t) {
+    return String(t)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+  }
+  // A malformed %-sequence in the address bar would otherwise throw and break the page
+  function safeDecode(t) {
+    try {
+      return decodeURIComponent(t);
+    } catch (e) {
+      return t;
+    }
+  }
+  let redirecting = false; // stops double-taps from queuing several redirects
+
+  // ---- TREE START ----
+  // Every unique button lives once in this tree. A button is identified by its TITLE path
+  // (e.g. Dokumentasi > 2026 > JULI). Tags are only labels used to group buttons together.
+  const nodeMap = new Map();
+  const nodeList = []; // all buttons, in sheet order
+  const roots = []; // level-1 buttons
+  let navStack = []; // views the user has opened (empty = main page)
+
+  const slug = (t) =>
+    String(t)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  // Tags that group buttons ("home" and "hidden" are just labels and are ignored when grouping)
+  const topicTags = (n) =>
+    [...n.tags].filter((t) => t !== "home" && t !== "hidden");
+  // A "trigger" is the HOME of a tag: a button tagged "home" with no link and no sub-buttons
+  // (e.g. KOMSOS tagged "home, komsos"). Clicking it opens every button that shares its tag.
+  // A link-less button WITHOUT the "home" tag is only an empty placeholder: it opens nothing.
+  const isTrigger = (n) =>
+    n.tags.has("home") &&
+    !n.url &&
+    n.children.length === 0 &&
+    topicTags(n).length > 0;
+  // A button that can open something right away: it has a link, or it is a folder
+  const isOpenable = (n) => !!n.url || n.children.length > 0;
+  // "hidden" buttons are never shown while browsing the page; they only appear when their tag is
+  // opened through a link (e.g. ?komsos). A folder whose buttons are ALL hidden is hidden as well,
+  // so no empty folders are left behind.
+  const isHidden = (n) =>
+    n.tags.has("hidden") ||
+    (!n.url && n.children.length > 0 && n.children.every(isHidden));
+  const visible = (list) => list.filter((n) => !isHidden(n));
+  function nodesWithTags(tags, excludeKey, includeHidden = false) {
+    return nodeList.filter(
+      (n) =>
+        n.key !== excludeKey &&
+        !isTrigger(n) &&
+        (includeHidden || !isHidden(n)) &&
+        tags.some((t) => n.tags.has(t)),
+    );
+  }
+  // ---- SEO helpers: every button gets a REAL address so search engines can follow it ----
+  const cleanTitle = (t) =>
+    String(t)
+      .replace(/<br\s*\/?>/gi, " ")
+      .trim();
+  const BASE_TITLE = document.title;
+  const isChatOnly = (n) =>
+    n.tags.has("sekretariat-gereja") || n.tags.has("cs-komsos");
+  function nodePath(n) {
+    const parts = [];
+    for (let x = n; x; x = x.parent) parts.unshift(slug(x.title));
+    return parts.join("/");
+  }
+  // external link -> the link itself; folder -> ?path/to/folder (handled by applyRouting)
+  function nodeHref(n) {
+    if (n.url) return n.url;
+    if (n.children.length) return "?" + nodePath(n);
+    if (isTrigger(n)) return "?" + topicTags(n)[0];
+    return "#";
+  }
+  function decorateLink(a, n) {
+    a.href = nodeHref(n);
+    if (n.url) {
+      a.rel = isChatOnly(n) ? "nofollow noopener" : "noopener";
+    }
+  }
+  // let Ctrl/Cmd/Shift/middle-click open the real address in a new tab
+  const isPlainClick = (e) =>
+    e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  function setPageTitle(t) {
+    document.title = t ? `${cleanTitle(t)} - ${BASE_TITLE}` : BASE_TITLE;
+  }
+  // Machine-readable list of the main buttons (rendered once the sheet has loaded)
+  function injectItemList() {
+    const items = visible(roots).filter((n) => n.url || n.children.length);
+    if (!items.length || document.getElementById("kt-itemlist")) return;
+    const data = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: "Tautan resmi Gereja Katedral Semarang",
+      itemListElement: items
+        .filter((n) => !/^(mailto:|tel:)/.test(nodeHref(n)))
+        .map((n, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: cleanTitle(n.title),
+          url: new URL(nodeHref(n), window.location.href).href,
+        })),
+    };
+    const s = document.createElement("script");
+    s.type = "application/ld+json";
+    s.id = "kt-itemlist";
+    s.textContent = JSON.stringify(data);
+    document.head.appendChild(s);
+  }
+
+  const nodeView = (n) => ({
+    title: n.title,
+    items: () => visible(n.children),
+  });
+  const tagView = (tags, title, excludeKey, includeHidden = false) => ({
+    title,
+    items: () => nodesWithTags(tags, excludeKey, includeHidden),
+  });
+  const homeItems = () => visible(roots); // main page = level-1 buttons only; deeper buttons appear inside their own folder
+
+  function buildTree(rows) {
+    rows.forEach((cells) => {
+      const get = (idx) => (cells[idx] || "").toString().trim();
+      let parent = null;
+      let key = "";
+      for (let i = 0; i < MAX_LEVELS; i++) {
+        const b = i * 5 + 1; // 5 columns per level: Title, Tag, URL, PROBE, Icon (+1 skips Timestamp)
+        const title = get(b);
+        if (!title) continue;
+        key += "\u0001" + title.toLowerCase().replace(/\s+/g, " ");
+        let node = nodeMap.get(key);
+        if (!node) {
+          node = {
+            key,
+            title,
+            url: "",
+            icon: "empty",
+            tags: new Set(),
+            children: [],
+            parent,
+          };
+          nodeMap.set(key, node);
+          nodeList.push(node);
+          (parent ? parent.children : roots).push(node);
+        }
+        // Tag cell may hold several tags: "home, hut-98"
+        get(b + 1)
+          .split(/[,;]/)
+          .map(slug)
+          .filter(Boolean)
+          .forEach((t) => node.tags.add(t));
+        if (!node.url) {
+          node.url = safeUrl(get(b + 2));
+          // PROBE = which server the connection check should test for this link.
+          // Empty = test the URL itself.
+          const pu = node.url ? parseProbe(get(b + 3)) : null;
+          const pk = normUrl(node.url);
+          if (pu && pk && !probeMap.has(pk)) probeMap.set(pk, pu);
+        }
+        const ic = get(b + 4);
+        if (node.icon === "empty" && /^[a-z0-9 _-]+$/i.test(ic)) node.icon = ic;
+        parent = node;
+      }
+    });
+  }
+  // ---- TREE END ----
+  let activeViewId = "view-loading"; // Starts on loader
+
+  // 2. FETCH DATA FROM GOOGLE SHEETS
+  //   function initLinktree() {
+  //     // Creates a new cache ID only once every 60 seconds (60000 milliseconds)
+  //     const cacheInterval = Math.floor(Date.now() / 60000);
+  //     const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&t=${cacheInterval}`;
+  //     // 1. REPLACE WITH YOUR DEPLOYED APPS SCRIPT WEB APP URL
+  //     const APPS_SCRIPT_URL =
+  //       "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
+
+  //     fetch(url)
+  //       .then((res) => {
+  //         if (!res.ok) throw new Error("HTTP " + res.status);
+  //         return res.text();
+  //       })
+  //       .then((text) => {
+  //         // A private sheet returns a login web page instead of CSV
+  //         if (/^\s*</.test(text))
+  //           throw new Error("Sheet is not publicly readable");
+  //         const rows = parseCSV(text).slice(1);
+
+  //         buildTree(rows);
+  //         injectItemList();
+
+  //         applyRouting();
+  //       })
+  //       .catch((err) => {
+  //         console.error("Error loading spreadsheet:", err);
+  //         document.getElementById("view-loading").innerHTML =
+  //           `<p class="kt-loading-text">Gagal memuat data. Periksa koneksi internet Anda.</p>
+  //          <button class="kt-retry" onclick="location.reload()"><i class="fas fa-rotate-right"></i> Coba lagi</button>`;
+  //       });
+  //   }
+
+  // 2. FETCH DATA FROM GOOGLE SHEETS & APP SCRIPT
+  function initLinktree() {
+    const APPS_SCRIPT_URL =
+      "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
+    const cacheInterval = Math.floor(Date.now() / 60000);
+    const url = `${APPS_SCRIPT_URL}?t=${cacheInterval}`;
+
+    fetch(url)
+      .then((res) => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then((text) => {
+        if (/^\s*</.test(text))
+          throw new Error("Apps Script did not return CSV");
+        const rows = parseCSV(text).slice(1);
+
+        buildTree(rows);
+        injectItemList();
+        applyRouting();
+      })
+      .catch((err) => {
+        console.error("Error loading spreadsheet:", err);
+        document.getElementById("view-loading").innerHTML =
+          `<p class="kt-loading-text">Gagal memuat data. Periksa koneksi internet Anda.</p>
+           <button class="kt-retry" onclick="location.reload()"><i class="fas fa-rotate-right"></i> Coba lagi</button>`;
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLinktree);
+  } else {
+    initLinktree();
+  }
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [],
+      cell = "",
+      inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQ) {
+        if (c === '"') {
+          if (text[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else inQ = false;
+        } else cell += c;
+      } else if (c === '"') inQ = true;
+      else if (c === ",") {
+        row.push(cell);
+        cell = "";
+      } else if (c === "\n" || c === "\r") {
+        if (c === "\r" && text[i + 1] === "\n") i++;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = "";
+      } else cell += c;
+    }
+    if (cell !== "" || row.length) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  // 3. ROUTING LOGIC (Tag vs Path)
+  function clearQuery() {
+    if (window.location.search)
+      history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.hash,
+      );
+  }
+
+  // Open one button directly (used by ?links): redirect, show its folder, or its tag list
+  function openNodeDirect(node) {
+    const chain = [];
+    for (let n = node.parent; n; n = n.parent) chain.unshift(n);
+    navStack = chain.map(nodeView); // so BACK rebuilds the menu path
+    if (node.url) {
+      processRedirect(node.title, node.url);
+      return;
+    }
+    if (node.children.length) navStack.push(nodeView(node));
+    else if (isTrigger(node))
+      navStack.push(tagView(topicTags(node), node.title, node.key));
+    renderCurrentPath();
+  }
+
+  function applyRouting() {
+    let query = safeDecode(window.location.search.substring(1))
+      .split("&")[0] // ?tag&fbclid=... -> tag
+      .replace(/\/$/, "")
+      .trim();
+    // key=value params (e.g. menu=..., fbclid=...) are not linktree links: ignore and clean the URL
+    if (query.includes("=")) {
+      query = "";
+      clearQuery();
+    }
+    if (!query || slug(query) === "home" || slug(query) === "hidden") {
+      renderCurrentPath();
+      return;
+    }
+
+    // Path of button titles, e.g. ?dokumentasi/2026/juli
+    if (query.includes("/")) {
+      let list = visible(roots);
+      let found = null;
+      for (const seg of query.split("/")) {
+        found = list.find((n) => slug(n.title) === slug(seg));
+        if (!found) break;
+        list = visible(found.children);
+      }
+      if (found) openNodeDirect(found);
+      else renderCurrentPath();
+      return;
+    }
+
+    // A tag, e.g. ?hut-98 -> every button carrying that tag
+    const tag = slug(query);
+    const hits = nodesWithTags([tag], null, true); // a tag link also reveals hidden buttons
+    // If a "trigger" (group) button owns this tag (e.g. KOMSOS, PUTRA ALTAR), the tag is a
+    // group: ALWAYS show the list, even when only one button matches, instead of redirecting.
+    const group = nodeList.find((n) => isTrigger(n) && n.tags.has(tag));
+    if (group) {
+      navStack = [tagView([tag], group.title, null, true)];
+      renderCurrentPath();
+    } else if (hits.length === 1 && isOpenable(hits[0])) {
+      openNodeDirect(hits[0]); // plain tag with one link (e.g. ?tiktok): go straight to it
+    } else if (hits.length >= 1) {
+      // several buttons (or a single button without a link yet): list them, links or not
+      navStack = [
+        tagView([tag], tag.replace(/-/g, " ").toUpperCase(), null, true),
+      ];
+      renderCurrentPath();
+    } else {
+      // No tag found: maybe it is simply a button name
+      const byTitle = nodeList.find(
+        (n) => !isHidden(n) && slug(n.title) === tag,
+      );
+      if (byTitle) openNodeDirect(byTitle);
+      else renderCurrentPath();
+    }
+  }
+
+  // 4. DYNAMIC RENDERER
+  function renderCurrentPath() {
+    const depth = navStack.length;
+    const view = navStack[depth - 1];
+    // Always start a new level from the top of the page
+    document
+      .querySelector(".katedral-linktree-wrapper")
+      .scrollTo({ top: 0, behavior: liteMode ? "auto" : "smooth" });
+
+    const children = depth === 0 ? homeItems() : view.items();
+
+    // Empty state handling
+    document.getElementById("no-data-msg").style.display =
+      children.length === 0 ? "block" : "none";
+
+    if (depth === 0) {
+      // RENDER MAIN PAGE (Grid - Square Icons)
+      const containerGrid = document.getElementById("dynamic-grid");
+      containerGrid.innerHTML = "";
+
+      children.forEach((child, idx) => {
+        const a = document.createElement("a");
+        decorateLink(a, child);
+        a.className = "katedral-link-item";
+        a.style.setProperty("--i", idx);
+        a.onclick = (e) => {
+          if (!isPlainClick(e)) return;
+          e.preventDefault();
+          handleNodeClick(child);
+        };
+        const icon =
+          child.icon !== "empty"
+            ? child.icon
+            : isTrigger(child)
+              ? "fas fa-tags"
+              : "fas fa-link";
+        a.innerHTML = `<div class="katedral-icon"><i class="${icon}" aria-hidden="true"></i></div><span class="katedral-label">${safeText(child.title)}</span>`;
+        containerGrid.appendChild(a);
+      });
+
+      setPageTitle("");
+      switchView("view-main");
+    } else {
+      // RENDER LEVEL 2+ (Drill-down Pills - Long Buttons)
+      const containerList = document.getElementById("dynamic-list");
+      containerList.innerHTML = "";
+      containerList.style.display = "flex";
+      document.getElementById("processing-msg").style.display = "none";
+      const bb = document.querySelector("#view-dynamic .back-btn");
+      if (bb) bb.style.display = "flex";
+
+      document.getElementById("title-dynamic").innerText = view.title.replace(
+        /<br\s*\/?>/gi,
+        " ",
+      );
+
+      // Breadcrumb (Beranda › parent › ...) so users can jump up several levels at once
+      const crumbs = document.getElementById("breadcrumb");
+      crumbs.innerHTML = "";
+      crumbs.style.display = depth > 1 ? "flex" : "none";
+      if (depth > 1) {
+        const link = (label, n) => {
+          const b = document.createElement("a");
+          b.href = "#";
+          b.textContent = label;
+          b.onclick = (e) => {
+            e.preventDefault();
+            goTo(n);
+          };
+          return b;
+        };
+        const sep = () => {
+          const x = document.createElement("span");
+          x.textContent = "›";
+          x.setAttribute("aria-hidden", "true");
+          return x;
+        };
+        crumbs.appendChild(link("Beranda", 0));
+        for (let i = 0; i < depth - 1; i++) {
+          crumbs.appendChild(sep());
+          crumbs.appendChild(
+            link(navStack[i].title.replace(/<br\s*\/?>/gi, " "), i + 1),
+          );
+        }
+      }
+
+      children.forEach((child, idx) => {
+        const a = document.createElement("a");
+        decorateLink(a, child);
+        a.className = "katedral-pill-btn";
+        a.style.setProperty("--i", idx);
+        a.onclick = (e) => {
+          if (!isPlainClick(e)) return;
+          e.preventDefault();
+          handleNodeClick(child);
+        };
+        const iconHtml =
+          child.icon !== "empty"
+            ? `<i class="${child.icon} kt-pill-icon" aria-hidden="true"></i>`
+            : "";
+        // Chevron = opens a deeper level, arrow = leaves to an external link
+        const trailHtml = child.url
+          ? `<i class="fas fa-arrow-up-right-from-square kt-pill-trail" aria-hidden="true"></i>`
+          : `<i class="fas fa-chevron-right kt-pill-trail" aria-hidden="true"></i>`;
+        a.innerHTML = `${iconHtml}<span class="kt-pill-text">${safeText(child.title)}</span>${trailHtml}`;
+        containerList.appendChild(a);
+      });
+
+      setPageTitle(view.title);
+      switchView("view-dynamic");
+    }
+  }
+
+  function goBack() {
+    const loaderShowing =
+      document.getElementById("processing-msg").style.display !== "none";
+    if (redirecting || loaderShowing) {
+      resetRedirectUI(); // leaves the loader, returns to the same level
+      return;
+    }
+    if (navStack.length > 0) {
+      clearQuery();
+      navStack.pop();
+      renderCurrentPath();
+    }
+  }
+
+  // Jump straight to a level (used by the breadcrumb)
+  function goTo(n) {
+    clearQuery();
+    navStack = navStack.slice(0, n);
+    renderCurrentPath();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("kt-toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  function processRedirect(title, url) {
+    url = safeUrl(url);
+    if (!url) {
+      showToast("Link tidak valid");
+      return;
+    }
+    if (redirecting) return;
+    redirecting = true;
+    document.getElementById("title-dynamic").innerText = "";
+    document.getElementById("dynamic-list").style.display = "none";
+    document.getElementById("no-data-msg").style.display = "none";
+
+    // HIDE FALLBACK BUTTONS ON NEW CLICK AND SET THE TARGET URL
+    document.getElementById("kt-fallback-actions").style.display = "none";
+    document.getElementById("btn-manual-redirect").href = url;
+
+    const msgDiv = document.getElementById("processing-msg");
+    msgDiv.style.display = "block";
+    document.getElementById("processing-event-name").innerText = title;
+
+    if (activeViewId !== "view-dynamic") switchView("view-dynamic");
+
+    // Check the connection to the destination while the loader runs. It is
+    // informational only: it is time-boxed, and the redirect always happens.
+    const myToken = ++probeToken;
+    const startedAt = performance.now();
+    let resultAt = null;
+    renderStatus(null, url, title); // <-- Add 'title' as the 3rd parameter
+    Promise.race([
+      checkConnection(url, startedAt + CHECK_BUDGET_MS),
+      new Promise((r) =>
+        setTimeout(() => r({ state: "unknown" }), CHECK_BUDGET_MS + 200),
+      ),
+    ]).then((result) => {
+      if (myToken !== probeToken) return;
+      resultAt = performance.now() - startedAt;
+      renderStatus(result, url, title); // <-- Add 'title' as the 3rd parameter
+    });
+
+    // Redirect once the minimum time has passed AND the result has been on screen
+    // for ~700ms (or the check gave up, which is at most ~2.7s).
+    const go = () => {
+      if (myToken !== probeToken) return;
+      const elapsed = performance.now() - startedAt;
+      const target =
+        resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
+      if (elapsed >= target) {
+        window.location.href = url;
+        // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
+        document.getElementById("kt-fallback-actions").style.display = "flex";
+      } else {
+        setTimeout(go, 100);
+      }
+    };
+    setTimeout(go, 1500);
+  }
+
+  // ---- Connection check to the destination server ----
+  let probeToken = 0;
+  const CHECK_BUDGET_MS = 2500; // total time the whole check may take
+
+  // time left before the deadline, clamped to [400ms, cap]
+  const timeLeft = (deadline, cap) =>
+    Math.max(400, Math.min(cap, deadline - performance.now()));
+
+  // ---- PROBE column: link URL -> real server to test ----
+  const probeMap = new Map(); // normalized link URL -> URL object of the server to probe
+  const normUrl = (u) => {
+    try {
+      return new URL(u).href.replace(/\/$/, "");
+    } catch (e) {
+      return "";
+    }
+  };
+
+  // Accepts "https://nas.example.com/x" or just "nas.example.com". Empty/invalid = null.
+  function parseProbe(v) {
+    v = (v || "").trim();
+    if (!v) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = "https://" + v;
+    try {
+      const x = new URL(v);
+      return /^https?:$/.test(x.protocol) ? x : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Resolves {ok, ms} if the server answered at all (any HTTP status), or
+  // {ok:false, timedOut} if the request failed. no-cors = we can't read the reply,
+  // but we can time it, which is all we need.
+  async function pingOrigin(target, timeoutMs) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    const t0 = performance.now();
+    try {
+      await fetch(target, {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: ctrl.signal,
+      });
+      return { ok: true, ms: Math.round(performance.now() - t0) };
+    } catch (e) {
+      return { ok: false, timedOut: ctrl.signal.aborted };
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // Short link we couldn't resolve: only check the visitor's own internet.
+  async function checkConnection(url, deadline) {
+    let u;
+    try {
+      u = new URL(url);
+    } catch (e) {
+      return { state: "unknown" };
+    }
+    if (!/^https?:$/.test(u.protocol)) return { state: "unknown" }; // mailto:, tel:, etc.
+    if (!navigator.onLine) return { state: "offline" };
+
+    // 1) Check the PROBE column. No PROBE = test the link's own server.
+    let target = u;
+    const mapped = probeMap.get(normUrl(url));
+    if (mapped) {
+      target = mapped;
+    }
+
+    const note = target.hostname !== u.hostname ? "probe" : "";
+
+    // https page can't probe plain-http servers (mixed content): don't guess.
+    if (location.protocol === "https:" && target.protocol === "http:")
+      return { state: "unknown" };
+
+    const base = { host: target.hostname, note };
+    const r = await pingOrigin(target.origin, timeLeft(deadline, 2000));
+
+    if (r.ok) {
+      const state = r.ms < 400 ? "good" : r.ms < 1200 ? "ok" : "slow";
+      return { ...base, state, ms: r.ms };
+    }
+    if (r.timedOut) return { ...base, state: "slow", timedOut: true };
+
+    // Target failed fast. Is it us, or them? Compare against a known-good endpoint.
+    const control = await pingOrigin(
+      "https://www.gstatic.com/generate_204",
+      timeLeft(deadline, 1500),
+    );
+    return { ...base, state: control.ok ? "server-down" : "no-internet" };
+  }
+
+  function renderStatus(result, url, title = "") {
+    const el = document.getElementById("kt-status");
+    if (!el) return;
+    if (!result) {
+      el.innerHTML = '<span class="kt-dot"></span>Memeriksa koneksi...';
+      return;
+    }
+    let host = result.host || "";
+    if (!host) {
+      try {
+        host = new URL(url).hostname;
+      } catch (e) {}
+    }
+
+    // Use the button title (e.g., "Instagram") or fallback to capitalizing the domain
+    const friendlyName =
+      title ||
+      host.replace("www.", "").split(".")[0].charAt(0).toUpperCase() +
+        host.replace("www.", "").split(".")[0].slice(1);
+
+    let dot = "",
+      text = "",
+      extra = "";
+    switch (result.state) {
+      case "good":
+        dot = "good";
+        text = `Koneksi ke ${friendlyName} lancar (${result.ms} ms)`;
+        break;
+      case "ok":
+        dot = "ok";
+        text = `Koneksi ke ${friendlyName} stabil (${result.ms} ms)`;
+        break;
+      case "slow":
+        dot = "slow";
+        // User-friendly slow connection message
+        text = result.timedOut
+          ? `Koneksi sepertinya kurang stabil. Menampilkan data dari ${friendlyName} mungkin akan sedikit lebih lama...`
+          : `Koneksi ke ${friendlyName} agak lambat (${result.ms} ms). Mohon tunggu sebentar...`;
+        break;
+      case "server-down":
+        dot = "bad";
+        text = `Layanan ${friendlyName} sedang tidak dapat dijangkau.`;
+        break;
+      case "no-internet":
+        dot = "bad";
+        text = "Koneksi internet Anda bermasalah";
+        break;
+      case "offline":
+        dot = "bad";
+        text = "Anda sedang offline";
+        break;
+      default:
+        el.innerHTML = ""; // unknown: say nothing rather than guess
+        return;
+    }
+
+    // Change "Diperiksa ke" to a softer technical detail for the subtext
+    if (result.note === "probe") extra += `<small>Rute server: ${host}</small>`;
+
+    // Bonus hint, only on browsers that expose it (Chrome/Android)
+    const c = navigator.connection;
+    if (c && /^(slow-2g|2g|3g)$/.test(c.effectiveType || ""))
+      extra += `<small>Jaringan seluler lambat terdeteksi (${c.effectiveType.toUpperCase()})</small>`;
+    else if (c && c.saveData) extra += "<small>Mode hemat data aktif</small>";
+
+    el.innerHTML = `<span class="kt-dot ${dot}"></span>${text}${extra}`;
+  }
+
+  // Visual Animation Handler
+  // When the user comes back from an external site, the browser may restore this page
+  // exactly as it was (back/forward cache), leaving the "Memproses..." screen visible.
+  // Re-render the current level so the list/main menu and BACK button return.
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) resetRedirectUI();
+  });
+
+  // User returns from TikTok/Facebook app (page was only backgrounded)
+  let wentHidden = false;
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && redirecting) {
+      wentHidden = true;
+    } else if (document.visibilityState === "visible" && wentHidden) {
+      wentHidden = false;
+      resetRedirectUI();
+    }
+  });
+  function switchView(showId) {
+    if (activeViewId === showId) return;
+    const hideEl = document.getElementById(activeViewId);
+    const showEl = document.getElementById(showId);
+
+    if (hideEl) hideEl.style.opacity = "0";
+
+    setTimeout(
+      () => {
+        if (hideEl) {
+          hideEl.style.display = "none";
+          hideEl.classList.remove("active");
+        }
+        showEl.style.display = "flex";
+        showEl.classList.add("active");
+
+        setTimeout(
+          () => {
+            showEl.style.opacity = "1";
+          },
+          liteMode ? 0 : 50,
+        );
+        activeViewId = showId;
+      },
+      liteMode ? 0 : 300,
+    );
+  }
+
+  // 6. LIVE SEARCH (Searches globally across whatever buttons are currently visible)
+  const searchInput = document.getElementById("katedralSearch");
+
+  // Safety check: Only run if the search bar exists on the page
+  if (searchInput) {
+    searchInput.addEventListener("input", function (e) {
+      const searchTerm = e.target.value.toLowerCase();
+      const links = document.querySelectorAll(
+        ".katedral-link-item, .katedral-pill-btn:not(.back-btn)",
+      );
+
+      links.forEach((link) => {
+        const label = link.innerText.toLowerCase();
+        link.style.display = label.includes(searchTerm) ? "flex" : "none";
+      });
+    });
+  }
+
+  // 5. INTERACTION LOGIC
+  function handleNodeClick(node) {
+    if (node.url) {
+      // Buttons tagged like this show the "chat only" warning first
+      if (node.tags.has("sekretariat-gereja") || node.tags.has("cs-komsos")) {
+        showChatModal(node.title, node.url);
+      } else {
+        processRedirect(node.title, node.url);
+      }
+    } else if (node.children.length) {
+      navStack.push(nodeView(node));
+      renderCurrentPath();
+    } else if (isTrigger(node)) {
+      // No link, no sub-buttons: show every button sharing this button's tags
+      const tags = topicTags(node);
+      if (nodesWithTags(tags, node.key).length === 0) {
+        showToast("Belum ada isi untuk menu ini.");
+        return;
+      }
+      navStack.push(tagView(tags, node.title, node.key));
+      renderCurrentPath();
+    } else {
+      showToast("Link belum tersedia.");
+    }
+  }
+
+  // Modal Controllers
+  function showChatModal(title, url) {
+    const modal = document.getElementById("chat-only-modal");
+    const continueBtn = document.getElementById("modal-continue-btn");
+    let span = document.getElementById("nama-layanan");
+
+    span.textContent = title;
+    modal.style.display = "flex";
+    setTimeout(() => modal.classList.add("show"), 10); // Delay for animation
+
+    // Pass data to continue button
+    continueBtn.onclick = function () {
+      closeModal();
+      processRedirect(title, url);
+    };
+  }
+
+  function closeModal() {
+    const modal = document.getElementById("chat-only-modal");
+    modal.classList.remove("show");
+    setTimeout(() => {
+      modal.style.display = "none";
+    }, 300); // Matches CSS transition duration
+  }
+
+  // Modal: close with Escape or by tapping the dark area
+  document.getElementById("chat-only-modal").addEventListener("click", (e) => {
+    if (e.target.id === "chat-only-modal") closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+  // ---- Mode Hemat (lite mode) ----
+  let liteMode = false;
+  function setLite(on, message) {
+    liteMode = on;
+    document
+      .querySelector(".katedral-linktree-wrapper")
+      .classList.toggle("kt-lite", on);
+    document
+      .getElementById("kt-lite-toggle")
+      .setAttribute("aria-pressed", on ? "true" : "false");
+    try {
+      localStorage.setItem("kt-lite", on ? "1" : "0");
+    } catch (e) {}
+    if (message) showToast(message);
+  }
+  function toggleLite() {
+    setLite(
+      !liteMode,
+      !liteMode
+        ? "Mode Hemat aktif: animasi & efek dimatikan"
+        : "Mode Hemat dimatikan",
+    );
+  }
+  (function initLite() {
+    let saved = null;
+    try {
+      saved = localStorage.getItem("kt-lite");
+    } catch (e) {}
+    if (saved !== null) return setLite(saved === "1");
+    // First visit: switch on automatically for devices that look slow or want to save data
+    const conn = navigator.connection || {};
+    const weak =
+      (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+      conn.saveData === true ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLite(
+      !!weak,
+      weak ? "Mode Hemat aktif otomatis untuk perangkat Anda" : null,
+    );
+  })();
+
+  function cancelRedirect() {
+    resetRedirectUI();
+  }
+
+  function resetRedirectUI() {
+    probeToken++; // cancel in-flight check/redirect loop
+    redirecting = false;
+    document.getElementById("processing-msg").style.display = "none";
+    document.getElementById("kt-fallback-actions").style.display = "none";
+    document.getElementById("dynamic-list").style.display = "flex";
+    renderCurrentPath(); // depth 0 → switches back to view-main
+  }
+</script>
