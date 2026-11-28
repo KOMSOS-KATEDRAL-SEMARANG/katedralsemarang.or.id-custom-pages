@@ -8,8 +8,10 @@
     "run_worker_first": [
       "/teks-misa/",
       "/teks-misa/index.html",
+      "/teks-misa/loader.js",
       "/majalah-berkat/",
       "/majalah-berkat/index.html",
+      "/majalah-berkat/loader.js",
     ],
   },
 }
