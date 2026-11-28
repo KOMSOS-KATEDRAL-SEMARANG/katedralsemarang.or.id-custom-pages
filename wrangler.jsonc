@@ -1,7 +1,15 @@
 {
   "name": "katedralsemarang",
+  "main": "src/index.js",
   "compatibility_date": "2026-11-28",
   "assets": {
-    "directory": "."
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/teks-misa/",
+      "/teks-misa/index.html",
+      "/majalah-berkat/",
+      "/majalah-berkat/index.html",
+    ],
+  },
 }

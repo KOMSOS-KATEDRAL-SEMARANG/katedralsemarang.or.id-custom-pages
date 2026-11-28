@@ -1,3 +1,7 @@
 /*
   Access-Control-Allow-Origin: https://katedralsemarang.or.id
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
   Cache-Control: public, max-age=0, must-revalidate
