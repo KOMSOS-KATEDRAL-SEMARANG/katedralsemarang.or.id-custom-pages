@@ -4,10 +4,24 @@
   "compatibility_date": "2026-11-28",
   "observability": {
     "enabled": true,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+    },
     "issues": {
       "enabled": true,
     },
   },
+  "ratelimits": [
+    {
+      "name": "WIDGET_LIMITER",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 120,
+        "period": 60,
+      },
+    },
+  ],
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

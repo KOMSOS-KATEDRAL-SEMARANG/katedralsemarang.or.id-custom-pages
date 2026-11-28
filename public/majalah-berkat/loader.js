@@ -1,8 +1,6 @@
 (async function () {
   const BASE =
     "https://katedralsemarang.mkikatedral.workers.dev/majalah-berkat";
-  // Refreshes browser cache every 5 minutes after a git push
-  const ver = Math.floor(Date.now() / (5 * 60 * 1000));
 
   const root = document.getElementById("majalah-berkat-root");
   if (!root) return;
@@ -11,16 +9,28 @@
   if (root.dataset.majalahLoaded === "1") return;
   root.dataset.majalahLoaded = "1";
 
-  let html;
+  const ver = Math.floor(Date.now() / (5 * 60 * 1000));
+  const cacheKey = `katedral_widget_${BASE}_v${ver}`;
+
+  let html = null;
   try {
-    const res = await fetch(`${BASE}/index.html?v=${ver}`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    html = await res.text();
-  } catch (err) {
-    console.error("[majalah-berkat] gagal memuat widget:", err);
-    root.textContent =
-      "Gagal memuat Perpustakaan Majalah Berkat. Silakan muat ulang halaman.";
-    return;
+    html = sessionStorage.getItem(cacheKey);
+  } catch (_) {}
+
+  if (!html) {
+    try {
+      const res = await fetch(`${BASE}/index.html?v=${ver}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      html = await res.text();
+      try {
+        sessionStorage.setItem(cacheKey, html);
+      } catch (_) {}
+    } catch (err) {
+      console.error("[majalah-berkat] gagal memuat widget:", err);
+      root.textContent =
+        "Gagal memuat Perpustakaan Majalah Berkat. Silakan muat ulang halaman.";
+      return;
+    }
   }
 
   const doc = new DOMParser().parseFromString(html, "text/html");

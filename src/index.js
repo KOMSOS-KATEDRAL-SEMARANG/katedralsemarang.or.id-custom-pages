@@ -10,18 +10,30 @@ function isAllowedReferer(referer) {
   );
 }
 
-function forbiddenResponse() {
+function forbiddenResponse(request, reason) {
+  const url = new URL(request.url);
+  console.warn(
+    `[403 Blocked] ${reason} | path=${url.pathname} | origin=${request.headers.get("Origin") || "none"} | referer=${request.headers.get("Referer") || "none"}`,
+  );
+
   return new Response("403 Forbidden", {
     status: 403,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "X-Robots-Tag": "noindex, nofollow",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
 
 export default {
   async fetch(request, env) {
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const { success } = await env.WIDGET_LIMITER.limit({ key: ip });
+    if (!success) {
+      return new Response("429 Too Many Requests", { status: 429 });
+    }
+
     const url = new URL(request.url);
     const origin = request.headers.get("Origin");
     const referer = request.headers.get("Referer");
@@ -36,18 +48,19 @@ export default {
         isAllowedReferer(referer) || (!referer && fetchDest === "script");
 
       if (isDirectNavigation || !hasValidSource) {
-        return forbiddenResponse();
+        return forbiddenResponse(request, "Invalid JS request");
       }
 
       const assetResponse = await env.ASSETS.fetch(request);
       const response = new Response(assetResponse.body, assetResponse);
       response.headers.set("X-Robots-Tag", "noindex, nofollow");
+      response.headers.set("X-Content-Type-Options", "nosniff");
       return response;
     }
 
     // 2. Protect index.html (must be loaded via fetch() from katedralsemarang.or.id)
     if (!ALLOWED_ORIGINS.includes(origin) || fetchMode === "navigate") {
-      return forbiddenResponse();
+      return forbiddenResponse(request, "Invalid HTML request");
     }
 
     const assetResponse = await env.ASSETS.fetch(request);
@@ -55,6 +68,7 @@ export default {
     response.headers.set("Access-Control-Allow-Origin", origin);
     response.headers.set("Vary", "Origin");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    response.headers.set("X-Content-Type-Options", "nosniff");
     return response;
   },
 };
