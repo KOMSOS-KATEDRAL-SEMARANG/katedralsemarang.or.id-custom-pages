@@ -1,0 +1,3712 @@
+<!-- Perpustakaan Digital Majalah Berkat - WordPress "Custom HTML" embed -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+/>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  #komsos-embed-wrapper {
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background: transparent;
+    color: #2c1d11;
+    overflow-x: hidden;
+    width: 100%;
+    position: relative;
+    isolation: isolate;
+  }
+  #komsos-embed-wrapper > main {
+    background: transparent;
+  }
+  @media (min-width: 640px) {
+    #komsos-embed-wrapper > main {
+      background: linear-gradient(
+        to bottom,
+        #faf6f0 0%,
+        #faf6f0 12%,
+        rgba(250, 246, 240, 0.72) 34%,
+        rgba(146, 86, 36, 0.045) 72%,
+        #faf6f0 100%
+      );
+    }
+  }
+  @media (max-width: 639px) {
+    #komsos-embed-wrapper > main > section:first-of-type {
+      background: #faf6f0 !important;
+    }
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(146, 86, 36, 0.15);
+  }
+  .pdf-wrapper-container {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(146, 86, 36, 0.12);
+    border: 2px solid rgba(146, 86, 36, 0.2);
+    background: #ffffff;
+  }
+  .komsos-watermark-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: clamp(280px, 60vw, 550px);
+    height: auto;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.8;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.08));
+  }
+  .pdf-iframe-element {
+    position: relative;
+    z-index: 2;
+    background: transparent;
+    width: 100%;
+    min-height: 800px; /* Optimized height for PDF/Flipbook viewers */
+    border: none;
+  }
+  /* Magazine Cover Mockup */
+  .magazine-frame {
+    aspect-ratio: 1 / 1.414; /* A4 Ratio */
+    border-radius: 8px;
+    border: 1px solid rgba(146, 86, 36, 0.2);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  }
+  /* Cover gallery: plain scrolling row (same behaviour as the old Lite Mode) */
+  #komsos-embed-wrapper .gallery-wrapper {
+    position: relative;
+    width: 100%;
+  }
+  #komsos-embed-wrapper .gallery-row {
+    display: flex;
+    gap: 24px;
+    padding: 8px 16px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  #komsos-embed-wrapper .gallery-row::-webkit-scrollbar {
+    display: none;
+  }
+  /* centres the row when everything fits, scrolls normally when it doesn't */
+  #komsos-embed-wrapper .gallery-row > :first-child {
+    margin-left: auto;
+  }
+  #komsos-embed-wrapper .gallery-row > :last-child {
+    margin-right: auto;
+  }
+  #komsos-embed-wrapper .gallery-item {
+    position: relative;
+    flex: 0 0 auto;
+    width: 176px;
+    aspect-ratio: 1 / 1.414;
+    padding: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    background: #f2e8dc;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    scroll-snap-align: start;
+    cursor: pointer;
+  }
+  @media (min-width: 640px) {
+    #komsos-embed-wrapper .gallery-item {
+      width: 224px;
+    }
+  }
+  #komsos-embed-wrapper .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s;
+  }
+  #komsos-embed-wrapper .gallery-item:hover img {
+    transform: scale(1.04);
+  }
+  #komsos-embed-wrapper .gallery-item:focus-visible {
+    outline: 3px solid #d99b26;
+    outline-offset: 3px;
+  }
+  #komsos-embed-wrapper .gallery-read {
+    position: absolute;
+    left: 50%;
+    bottom: 10px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(110, 62, 24, 0.92);
+    color: #faf6f0;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #komsos-embed-wrapper .gallery-scroll-btn {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 20;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.95);
+    color: #925624;
+    border: 1px solid rgba(146, 86, 36, 0.25);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  }
+  #komsos-embed-wrapper .gallery-scroll-btn.prev {
+    left: 8px;
+  }
+  #komsos-embed-wrapper .gallery-scroll-btn.next {
+    right: 8px;
+  }
+  #komsos-embed-wrapper .gallery-wrapper.has-overflow .gallery-scroll-btn {
+    display: flex;
+  }
+
+  /* Lite Mode Overrides */
+  #komsos-embed-wrapper.lite-mode-active *,
+  #komsos-embed-wrapper.lite-mode-active *::before,
+  #komsos-embed-wrapper.lite-mode-active *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  #komsos-embed-wrapper.lite-mode-active .blur-3xl {
+    display: none !important;
+  }
+  #komsos-embed-wrapper.lite-mode-active .gallery-row {
+    scroll-behavior: smooth !important;
+  }
+
+  #komsos-embed-wrapper ::-webkit-scrollbar {
+    width: 8px;
+  }
+  #komsos-embed-wrapper ::-webkit-scrollbar-track {
+    background: #faf6f0;
+  }
+  #komsos-embed-wrapper ::-webkit-scrollbar-thumb {
+    background: #925624;
+    border-radius: 4px;
+  }
+
+  /* ===== Flipbook reader (modal) ===== */
+  #buku-misa-container.kf-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    min-height: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 0;
+    padding: max(6px, env(safe-area-inset-top, 0px)) 6px
+      max(10px, env(safe-area-inset-bottom, 0px));
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #buku-misa-container .kf-head {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #f7f5f0;
+    padding-bottom: 6px;
+  }
+  #buku-misa-container.kf-modal .toolbar {
+    position: static;
+    margin-bottom: 0;
+  }
+  #buku-misa-container .kf-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 2px 6px;
+  }
+  #buku-misa-container .kf-title {
+    min-width: 0;
+    font-weight: 800;
+    font-size: 15px;
+    color: #5f3f1f;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #buku-misa-container .kf-actions {
+    display: flex;
+    gap: 8px;
+    flex: 0 0 auto;
+  }
+  #buku-misa-container .kf-help,
+  #buku-misa-container .kf-close,
+  #buku-misa-container .kf-loading-close {
+    flex: 0 0 auto;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid #966331;
+    background: #fff;
+    color: #5f3f1f;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-help:hover,
+  #buku-misa-container .kf-close:hover,
+  #buku-misa-container .kf-loading-close:hover {
+    background: #966331;
+    color: #fff;
+  }
+  #buku-misa-container.is-fs .kf-bar {
+    display: none;
+  }
+  #buku-misa-container.is-fs .kf-head {
+    padding-bottom: 0;
+  }
+  /* Petunjuk cubit-untuk-zoom (hanya HP) */
+  #buku-misa-container .kf-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 26px;
+    padding: 24px;
+    background: rgba(31, 20, 12, 0.72);
+    color: #fff;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-hint.show {
+    display: flex;
+    animation: kfHintIn 0.3s ease-out;
+  }
+  #buku-misa-container .kf-hint small {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  #buku-misa-container .kf-pinch {
+    position: relative;
+    width: 180px;
+    height: 180px;
+  }
+  #buku-misa-container .kf-pinch-page {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 54px;
+    height: 76px;
+    margin: -38px 0 0 -27px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    animation: kfPage 2.4s ease-in-out infinite;
+  }
+  #buku-misa-container .kf-pinch-page::before,
+  #buku-misa-container .kf-pinch-page::after {
+    content: "";
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    height: 4px;
+    border-radius: 2px;
+    background: #d9cdbd;
+  }
+  #buku-misa-container .kf-pinch-page::before {
+    top: 14px;
+  }
+  #buku-misa-container .kf-pinch-page::after {
+    top: 26px;
+  }
+  #buku-misa-container .kf-finger {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0;
+    height: 0;
+  }
+  #buku-misa-container .kf-finger i {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 8px rgba(217, 155, 38, 0.25);
+  }
+  #buku-misa-container .kf-finger i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 26px;
+    height: 70px;
+    margin-left: -13px;
+    border-radius: 13px 13px 6px 6px;
+    background: linear-gradient(#f6d6b8, #e7b78f);
+    opacity: 0.9;
+  }
+  #buku-misa-container .kf-finger.a {
+    animation: kfFingerA 2.4s ease-in-out infinite;
+  }
+  #buku-misa-container .kf-finger.b {
+    animation: kfFingerB 2.4s ease-in-out infinite;
+  }
+  @keyframes kfFingerA {
+    0%,
+    15% {
+      transform: translate(-14px, 14px);
+    }
+    60%,
+    100% {
+      transform: translate(-62px, 62px);
+    }
+  }
+  @keyframes kfFingerB {
+    0%,
+    15% {
+      transform: translate(14px, -14px);
+    }
+    60%,
+    100% {
+      transform: translate(62px, -62px);
+    }
+  }
+  @keyframes kfPage {
+    0%,
+    15% {
+      transform: scale(1);
+    }
+    60%,
+    100% {
+      transform: scale(1.9);
+    }
+  }
+  @keyframes kfHintIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Petunjuk geser kiri/kanan (hanya HP) */
+  #buku-misa-container .kf-swipe {
+    position: relative;
+    width: 220px;
+    height: 170px;
+  }
+  #buku-misa-container .kf-swipe-page {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    width: 76px;
+    height: 106px;
+    margin-left: -38px;
+    border-radius: 3px;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    animation: kfSwipePage 2.4s ease-in-out infinite;
+  }
+  #buku-misa-container .kf-swipe-page::before,
+  #buku-misa-container .kf-swipe-page::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 5px;
+    border-radius: 2px;
+    background: #d9cdbd;
+  }
+  #buku-misa-container .kf-swipe-page::before {
+    top: 18px;
+  }
+  #buku-misa-container .kf-swipe-page::after {
+    top: 32px;
+  }
+  #buku-misa-container .kf-swipe-finger {
+    position: absolute;
+    left: 50%;
+    top: 92px;
+    width: 0;
+    height: 0;
+    animation: kfSwipeFinger 2.4s ease-in-out infinite;
+  }
+  #buku-misa-container .kf-swipe-finger i {
+    position: absolute;
+    left: -22px;
+    top: -22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 8px rgba(217, 155, 38, 0.25);
+  }
+  #buku-misa-container .kf-swipe-finger i::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 26px;
+    height: 70px;
+    margin-left: -13px;
+    border-radius: 13px 13px 6px 6px;
+    background: linear-gradient(#f6d6b8, #e7b78f);
+    opacity: 0.9;
+  }
+  #buku-misa-container .kf-swipe-arrow {
+    position: absolute;
+    top: 62px;
+    font-size: 26px;
+    color: #d99b26;
+    animation: kfArrow 2.4s ease-in-out infinite;
+  }
+  #buku-misa-container .kf-swipe-arrow.l {
+    left: 0;
+  }
+  #buku-misa-container .kf-swipe-arrow.r {
+    right: 0;
+    animation-delay: 1.2s;
+  }
+  @keyframes kfSwipeFinger {
+    0%,
+    12% {
+      transform: translateX(60px);
+    }
+    62%,
+    100% {
+      transform: translateX(-60px);
+    }
+  }
+  @keyframes kfSwipePage {
+    0%,
+    12% {
+      transform: translateX(60px) rotate(4deg);
+    }
+    62%,
+    100% {
+      transform: translateX(-60px) rotate(-6deg);
+    }
+  }
+  @keyframes kfArrow {
+    0%,
+    100% {
+      opacity: 0.25;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  /* Panduan tombol */
+  #buku-misa-container .kf-tut {
+    position: fixed;
+    inset: 0;
+    z-index: 9995;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: max(14px, env(safe-area-inset-top, 0px)) 14px
+      max(14px, env(safe-area-inset-bottom, 0px));
+    background: rgba(31, 20, 12, 0.78);
+  }
+  #buku-misa-container .kf-tut.show {
+    display: flex;
+    animation: kfHintIn 0.25s ease-out;
+  }
+  #buku-misa-container .kf-tut-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 460px;
+    max-height: 100%;
+    background: #fffdf9;
+    color: #2c1d11;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #buku-misa-container .kf-tut-card h3 {
+    margin: 0;
+    padding: 16px 52px 12px 18px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #5f3f1f;
+    border-bottom: 1px solid #eadfce;
+  }
+  #buku-misa-container .kf-tut-x {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 0;
+    background: #f2e8dc;
+    color: #5f3f1f;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-tut-list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 18px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #buku-misa-container .kf-tut-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f2e8dc;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  #buku-misa-container .kf-tut-list li:last-child {
+    border-bottom: 0;
+  }
+  #buku-misa-container .kf-tut-list strong {
+    display: block;
+    font-size: 14px;
+    color: #5f3f1f;
+  }
+  #buku-misa-container .kf-chips {
+    flex: 0 0 82px;
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+  #buku-misa-container .kf-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 6px;
+    background: #966331;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  #buku-misa-container .kf-chip.plain {
+    background: #f2e8dc;
+    color: #5f3f1f;
+  }
+  #buku-misa-container .kf-m-only {
+    display: none !important;
+  }
+  #buku-misa-container .kf-tut-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 18px 16px;
+    border-top: 1px solid #eadfce;
+    background: #faf6f0;
+  }
+  #buku-misa-container .kf-tut-foot label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-tut-foot input {
+    width: 20px;
+    height: 20px;
+    accent-color: #966331;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-tut-ok {
+    height: 42px;
+    padding: 0 26px;
+    border: 0;
+    border-radius: 8px;
+    background: #966331;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #buku-misa-container .kf-tut-ok:hover {
+    background: #5f3f1f;
+  }
+  @media (max-width: 768px) {
+    #buku-misa-container .kf-d-only {
+      display: none !important;
+    }
+    #buku-misa-container .kf-m-only {
+      display: flex !important;
+    }
+    #buku-misa-container .kf-tut-ok {
+      flex: 1 1 100%;
+    }
+  }
+  #buku-misa-container #loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 22px;
+    background: rgba(247, 245, 240, 0.96);
+    font-size: 20px;
+    color: #966331;
+    text-align: center;
+  }
+  #buku-misa-container .kf-retry {
+    background: #966331;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 6px;
+    border: none;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  #buku-misa-container * {
+    box-sizing: border-box;
+  }
+
+  #buku-misa-container {
+    font-family: "Roboto", "Inter", sans-serif;
+    background: #f7f5f0;
+    min-height: 80vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 6px 6px 10px;
+    position: relative;
+    border-radius: 8px;
+  }
+
+  #buku-misa-container .viewer {
+    width: 100%;
+    max-width: 1500px;
+    transition: max-width 0.4s ease-in-out;
+  }
+
+  /* === COMPACT TOOLBAR === */
+  #buku-misa-container .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #966331;
+    border-bottom: 2px solid #5f3f1f;
+    color: #fdfbf7;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 12px rgba(91, 35, 38, 0.15);
+  }
+
+  #buku-misa-container .toolbar button,
+  #buku-misa-container .toolbar select {
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 6px;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    font-family: "Roboto", "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    cursor: pointer;
+    outline: none;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+    touch-action: manipulation; /* tidak ada delay / zoom ganda saat ketuk cepat */
+    -webkit-tap-highlight-color: transparent;
+  }
+  #buku-misa-container .toolbar button:hover,
+  #buku-misa-container .toolbar button:active {
+    background: #fff;
+    color: #000;
+  }
+  #buku-misa-container .toolbar select {
+    background: #966331;
+    font-weight: 600;
+    min-width: 0;
+    padding: 0 10px;
+    text-overflow: ellipsis;
+  }
+  #buku-misa-container .toolbar select option {
+    background: #f7f5f0;
+    color: #333;
+  }
+
+  #buku-misa-container #pageNumber {
+    font-size: 14px;
+    font-weight: 600;
+    color: #fdfbf7;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    padding: 0 4px;
+    text-align: center;
+  }
+  #buku-misa-container .pn-m {
+    display: none;
+  }
+
+  #buku-misa-container .tb-spacer {
+    flex: 1 1 auto;
+  }
+
+  #buku-misa-container .zoom-controls,
+  #buku-misa-container .quality-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    position: relative;
+  }
+  #buku-misa-container #zoomSlider {
+    width: 120px;
+    height: 26px;
+    margin: 0;
+    cursor: pointer;
+    accent-color: #f7f5f0;
+  }
+
+  /* Tooltip zoom (muncul di bawah toolbar) */
+  #buku-misa-container .zoom-tooltip {
+    position: absolute;
+    top: 135%;
+    right: 0;
+    background-color: #5f3f1f;
+    color: #fdfbf7;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    width: 250px;
+    line-height: 1.4;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+    z-index: 150;
+    pointer-events: none;
+  }
+  #buku-misa-container .zoom-tooltip.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Placeholder halus selama gambar halaman belum siap (bukan putih polos) */
+  #buku-misa-container .page:not(.loaded) {
+    background: linear-gradient(110deg, #f1ede4 30%, #faf8f2 50%, #f1ede4 70%);
+    background-size: 200% 100%;
+    animation: misaShimmer 1.2s linear infinite;
+  }
+  @keyframes misaShimmer {
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  /* Mode layar penuh: tanpa celah di atas / samping */
+  #buku-misa-container.is-fs {
+    padding: 0;
+    border-radius: 0;
+    min-height: 100vh;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  #buku-misa-container.is-fs .toolbar {
+    top: 0;
+    margin-bottom: 0;
+    border-radius: 0 0 6px 6px;
+  }
+  #buku-misa-container.is-fs #flipbook-wrapper {
+    box-shadow: none;
+  }
+
+  @media (max-width: 768px) {
+    #buku-misa-container .toolbar {
+      top: 6px;
+      padding: 5px;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    #buku-misa-container.is-fs .toolbar {
+      top: 0;
+    }
+    #buku-misa-container .tb-label {
+      display: none;
+    }
+    #buku-misa-container .tb-spacer {
+      display: none;
+    }
+    #buku-misa-container .zoom-controls {
+      display: none;
+    } /* cukup cubit layar untuk zoom */
+    #buku-misa-container .toolbar button,
+    #buku-misa-container .toolbar select {
+      height: 50px;
+      font-size: 16px;
+    }
+    #buku-misa-container #prevBtn,
+    #buku-misa-container #nextBtn,
+    #buku-misa-container #fullscreenBtn {
+      flex: 0 0 52px;
+      width: 52px;
+      padding: 0;
+      font-size: 18px;
+    }
+    #buku-misa-container #pageNumber {
+      flex: 1 1 auto;
+      font-size: 15px;
+      padding: 0;
+    }
+    #buku-misa-container .pn-d {
+      display: none;
+    }
+    #buku-misa-container .pn-m {
+      display: inline;
+    }
+    #buku-misa-container .quality-wrap {
+      flex: 0 1 96px;
+      min-width: 0;
+    }
+    #buku-misa-container #qualitySelect {
+      width: 100%;
+      font-size: 15px;
+      padding: 0 6px;
+    }
+  }
+  /* === FIX: ALLOW NATIVE HORIZONTAL SCROLLING WHEN ZOOMED === */
+  #buku-misa-container.is-zoomed #flipbook,
+  #buku-misa-container.is-zoomed .st-page {
+    touch-action: auto !important;
+  }
+
+  /* === UPDATE EXISTING FLIPBOOK WRAPPER === */
+  #buku-misa-container #flipbook-wrapper {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+
+    /* FIX: Start alignment at the top so tall books don't push into unscrollable negative space */
+    align-items: flex-start;
+
+    padding: 0;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+
+    /* CHANGE: Allow all native scrolling directions */
+    touch-action: auto;
+
+    overflow-anchor: none;
+    overflow: auto;
+    transform: translateZ(0);
+  }
+
+  /* === ADD TRANSITION TO FLIPBOOK === */
+  #buku-misa-container #flipbook {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+
+    /* THE FIX: Force native vertical scroll (pan-y) and pinch-zoom */
+    touch-action: pan-y pinch-zoom !important;
+
+    transition: transform 0.2s ease-out;
+    transform-origin: top left;
+  }
+
+  /* THE FIX: Also apply to the dynamically generated page-flip elements */
+  #buku-misa-container .st-page {
+    touch-action: pan-y pinch-zoom !important;
+  }
+
+  #buku-misa-container .page {
+    background: white;
+    border-radius: 2px;
+    overflow: hidden;
+    box-shadow:
+      inset -1px 0 5px rgba(0, 0, 0, 0.05),
+      0 5px 15px rgba(0, 0, 0, 0.15);
+  }
+
+  #buku-misa-container .page img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* FIX: Ensure canvas doesn't blur on resize */
+    object-fit: contain;
+  }
+
+  /* === EXTRACTED LINKS SECTION === */
+  #buku-misa-container #pdf-links-section {
+    width: 100%;
+    margin-top: 30px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #966331;
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(91, 35, 38, 0.05);
+  }
+  #buku-misa-container #pdf-links-section h3 {
+    color: #966331;
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 2px solid #f7f5f0;
+    padding-bottom: 10px;
+  }
+  #buku-misa-container #pdf-links-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  #buku-misa-container #pdf-links-list li a {
+    display: block;
+    padding: 12px 15px;
+    background: #f7f5f0;
+    color: #5f3f1f;
+    text-decoration: none;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.3s ease;
+    word-break: break-all;
+    border-left: 4px solid #966331;
+  }
+  #buku-misa-container #pdf-links-list li a:hover {
+    background: #966331;
+    color: #ffffff;
+    border-left-color: #5f3f1f;
+  }
+  @media (max-width: 768px) {
+    #buku-misa-container {
+      padding: 4px 4px 10px;
+      align-items: safe center;
+    }
+  }
+
+  /* WordPress embed layer */
+  #komsos-app {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    min-height: 420px;
+    background: #faf6f0;
+    box-sizing: border-box;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  :where(#komsos-app) *,
+  :where(#komsos-app) ::before,
+  :where(#komsos-app) ::after {
+    box-sizing: border-box;
+    border: 0 solid #e5e7eb;
+  }
+  #komsos-app h1,
+  #komsos-app h2,
+  #komsos-app h3,
+  #komsos-app p {
+    margin: 0;
+  }
+  #komsos-app h1,
+  #komsos-app h2,
+  #komsos-app h3 {
+    font: inherit;
+    color: inherit;
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  #komsos-app a {
+    color: inherit;
+    text-decoration: none;
+  }
+  #komsos-app img,
+  #komsos-app iframe,
+  #komsos-app svg {
+    display: block;
+    vertical-align: middle;
+  }
+  #komsos-app img {
+    max-width: 100%;
+    height: auto;
+  }
+  #komsos-app button {
+    font: inherit;
+    color: inherit;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    text-transform: none;
+    cursor: pointer;
+  }
+  #komsos-app .komsos-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #925624;
+    font:
+      700 13px/1.4 "Plus Jakarta Sans",
+      system-ui,
+      sans-serif;
+  }
+  #komsos-app .komsos-spinner {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 4px solid rgba(146, 86, 36, 0.2);
+    border-top-color: #925624;
+    animation: komsosSpin 0.8s linear infinite;
+  }
+  @keyframes komsosSpin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  /* ===== LATEST (promo) section ===== */
+  #komsos-embed-wrapper .lt-section {
+    position: relative;
+    padding: 56px 16px 64px;
+    background: linear-gradient(
+      to bottom,
+      #ffffff 0%,
+      #faf6f0 55%,
+      #f2e8dc 100%
+    );
+    border-top: 1px solid rgba(146, 86, 36, 0.1);
+    overflow: hidden;
+  }
+  #komsos-embed-wrapper .lt-section[hidden] {
+    display: none;
+  }
+  #komsos-embed-wrapper .lt-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  #komsos-embed-wrapper .lt-head {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 36px;
+  }
+  #komsos-embed-wrapper .lt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(146, 86, 36, 0.1);
+    border: 1px solid rgba(146, 86, 36, 0.2);
+    color: #925624;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  #komsos-embed-wrapper .lt-pill i {
+    color: #d99b26;
+  }
+  #komsos-embed-wrapper .lt-title {
+    font-size: clamp(1.6rem, 4.2vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1.15;
+    color: #2c1d11;
+    max-width: 860px;
+    overflow-wrap: anywhere;
+  }
+  #komsos-embed-wrapper .lt-sub {
+    margin-top: 10px;
+    font-size: clamp(1rem, 2.2vw, 1.35rem);
+    font-weight: 700;
+    color: #925624;
+    max-width: 860px;
+    overflow-wrap: anywhere;
+  }
+  /* Stage: [features] [book] [features]; rows grow to fit the features */
+  #komsos-embed-wrapper .lt-stage {
+    --bw: 260px; /* book width, set by script */
+    --lt-gap: 28px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: var(--lt-gap);
+  }
+  #komsos-embed-wrapper .lt-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 10px; /* minimum gap; extra room is spread out evenly (few features = centred, many = tight) */
+    min-width: 0;
+  }
+  #komsos-embed-wrapper .lt-feat {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(146, 86, 36, 0.16);
+    box-shadow: 0 6px 18px rgba(146, 86, 36, 0.08);
+    font-size: 0.92rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: #2c1d11;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+  }
+  #komsos-embed-wrapper .lt-feat .lt-ico {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #e7b247, #d99b26);
+    color: #fff;
+    font-size: 12px;
+  }
+  #komsos-embed-wrapper .lt-feat span.lt-txt {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  /* mirror the left column so icons sit next to the book */
+  #komsos-embed-wrapper .lt-stage:not(.lt-stack) .lt-col.left .lt-feat {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  #komsos-embed-wrapper .lt-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px calc(var(--bw) * 0.16) 34px;
+  }
+  #komsos-embed-wrapper .lt-scene-wrap {
+    position: relative;
+    width: var(--bw);
+    height: calc(var(--bw) * 1.414);
+    flex: 0 0 auto;
+  }
+  #komsos-embed-wrapper .lt-scene {
+    width: 100%;
+    height: 100%;
+    perspective: 1500px;
+  }
+  #komsos-embed-wrapper .lt-book {
+    --bt: calc(var(--bw) * 0.085); /* book thickness */
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(-4deg) rotateY(24deg);
+    animation: ltFloat 6s ease-in-out infinite;
+  }
+  @keyframes ltFloat {
+    0%,
+    100% {
+      transform: rotateX(-4deg) rotateY(24deg) translateY(0);
+    }
+    50% {
+      transform: rotateX(-4deg) rotateY(24deg) translateY(-8px);
+    }
+  }
+  #komsos-embed-wrapper .lt-face {
+    position: absolute;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  #komsos-embed-wrapper .lt-front {
+    inset: 0;
+    transform: translateZ(calc(var(--bt) / 2));
+    border-radius: 2px 5px 5px 2px;
+    overflow: hidden;
+    background: #6e3e18;
+  }
+  #komsos-embed-wrapper .lt-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #komsos-embed-wrapper .lt-front::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.22) 0,
+        rgba(255, 255, 255, 0.12) 3%,
+        rgba(0, 0, 0, 0) 7%
+      ),
+      linear-gradient(
+        115deg,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0) 38%
+      );
+    pointer-events: none;
+  }
+  #komsos-embed-wrapper .lt-noimg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    color: #faf6f0;
+    font-weight: 800;
+    font-size: 1rem;
+    background: linear-gradient(160deg, #925624, #6e3e18);
+  }
+  #komsos-embed-wrapper .lt-back {
+    inset: 0;
+    transform: translateZ(calc(var(--bt) / -2)) rotateY(180deg);
+    background: #5f3f1f;
+    border-radius: 5px 2px 2px 5px;
+  }
+  #komsos-embed-wrapper .lt-spine {
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: var(--bt);
+    transform: translateX(-50%) rotateY(-90deg);
+    background: linear-gradient(90deg, #4d2c10, #7d4d22 55%, #5f3f1f);
+  }
+  #komsos-embed-wrapper .lt-pages {
+    top: 1.2%;
+    bottom: 1.2%;
+    right: 0;
+    width: calc(var(--bt) - 2px);
+    transform: translateX(50%) rotateY(90deg);
+    background: repeating-linear-gradient(
+      90deg,
+      #fffdf9 0 2px,
+      #e4d8c6 2px 3px
+    );
+  }
+  #komsos-embed-wrapper .lt-top,
+  #komsos-embed-wrapper .lt-bottom {
+    left: 1%;
+    right: 1%;
+    height: calc(var(--bt) - 2px);
+    background: repeating-linear-gradient(0deg, #fffdf9 0 2px, #e4d8c6 2px 3px);
+  }
+  #komsos-embed-wrapper .lt-top {
+    top: 0;
+    transform: translateY(-50%) rotateX(90deg);
+  }
+  #komsos-embed-wrapper .lt-bottom {
+    bottom: 0;
+    transform: translateY(50%) rotateX(-90deg);
+  }
+  #komsos-embed-wrapper .lt-shadow {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: -26px;
+    height: 26px;
+    background: radial-gradient(
+      ellipse at center,
+      rgba(60, 35, 12, 0.35),
+      rgba(60, 35, 12, 0) 70%
+    );
+    filter: blur(3px);
+    pointer-events: none;
+  }
+  /* Price sticker (stays flat, like a supermarket tag) */
+  #komsos-embed-wrapper .lt-tag {
+    position: absolute;
+    z-index: 5;
+    top: calc(var(--bw) * -0.07);
+    right: calc(var(--bw) * -0.17);
+    width: calc(var(--bw) * 0.5);
+    height: calc(var(--bw) * 0.5);
+    min-width: 92px;
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    transform: rotate(12deg);
+    filter: drop-shadow(0 6px 8px rgba(120, 20, 20, 0.35));
+    animation: ltPulse 2.4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes ltPulse {
+    0%,
+    100% {
+      transform: rotate(12deg) scale(1);
+    }
+    50% {
+      transform: rotate(12deg) scale(1.06);
+    }
+  }
+  #komsos-embed-wrapper .lt-tag svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  #komsos-embed-wrapper .lt-tag b,
+  #komsos-embed-wrapper .lt-tag em {
+    position: relative;
+    display: block;
+    font-style: normal;
+    line-height: 1.05;
+  }
+  #komsos-embed-wrapper .lt-tag .t-top,
+  #komsos-embed-wrapper .lt-tag .t-bot {
+    font-size: clamp(10px, calc(var(--bw) * 0.052), 15px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  #komsos-embed-wrapper .lt-tag .t-price {
+    font-size: clamp(17px, calc(var(--bw) * 0.105), 30px);
+    font-weight: 800;
+    color: #fff35c;
+    margin: 2px 0;
+    max-width: 78%;
+    overflow-wrap: anywhere;
+  }
+  #komsos-embed-wrapper .lt-footer {
+    margin: 40px auto 0;
+    max-width: 760px;
+    text-align: center;
+    padding: 14px 22px;
+    border-radius: 14px;
+    background: #925624;
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(0.82rem, 2vw, 1rem);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  #komsos-embed-wrapper .lt-footer i {
+    color: #f6c453;
+    margin-right: 8px;
+  }
+  /* stacked (narrow) layout: book on top, features below in sheet order */
+  #komsos-embed-wrapper .lt-stage.lt-stack {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  #komsos-embed-wrapper .lt-stage.lt-stack .lt-cell {
+    order: -1;
+  }
+  #komsos-embed-wrapper .lt-stage.lt-stack .lt-col {
+    display: contents;
+  }
+  #komsos-embed-wrapper .lt-stage.lt-stack .lt-feat {
+    margin-bottom: 0;
+  }
+  #komsos-embed-wrapper .lt-stage.lt-stack .lt-cell + .lt-col,
+  #komsos-embed-wrapper .lt-stage.lt-stack .lt-col {
+    gap: 10px;
+  }
+
+  /* Lite mode: flat 2D cover, no motion */
+  #komsos-embed-wrapper.lite-mode-active .lt-book {
+    transform: none !important;
+    animation: none !important;
+  }
+  #komsos-embed-wrapper.lite-mode-active .lt-face:not(.lt-front),
+  #komsos-embed-wrapper.lite-mode-active .lt-shadow {
+    display: none !important;
+  }
+  #komsos-embed-wrapper.lite-mode-active .lt-front {
+    transform: none !important;
+    border-radius: 4px;
+    border: 1px solid #e5e7eb;
+  }
+  #komsos-embed-wrapper.lite-mode-active .lt-front::after {
+    display: none;
+  }
+  #komsos-embed-wrapper.lite-mode-active .lt-tag {
+    transform: rotate(12deg) !important;
+    filter: none;
+  }
+  #komsos-embed-wrapper.lite-mode-active .lt-cell {
+    padding-left: calc(var(--bw) * 0.1);
+    padding-right: calc(var(--bw) * 0.1);
+  }
+
+  #komsos-app[data-ready="0"] > :not(.komsos-loader) {
+    display: none;
+  }
+  #komsos-app[data-ready="1"] .komsos-loader {
+    display: none;
+  }
+</style>
+
+<div id="komsos-app" data-ready="0">
+  <div class="komsos-loader" role="status" aria-live="polite">
+    <div class="komsos-spinner"></div>
+    <span>Memuat Halaman...</span>
+    <i
+      class="komsos-probe fixed bg-komsos-brown"
+      style="width: 0; height: 0"
+      aria-hidden="true"
+    ></i>
+  </div>
+
+  <div
+    id="komsos-embed-wrapper"
+    class="scroll-smooth min-h-screen flex flex-col justify-between"
+  >
+    <main class="flex-grow">
+      <!-- Hero Banner Section -->
+      <section
+        class="relative bg-gradient-to-b from-komsos-cream via-komsos-cream to-white pt-12 pb-16 px-4 overflow-hidden transform-gpu isolate"
+      >
+        <div
+          class="absolute -top-12 -left-12 w-64 h-64 bg-komsos-brown/10 rounded-full blur-3xl pointer-events-none"
+        ></div>
+        <div
+          class="absolute top-1/2 -right-12 w-80 h-80 bg-komsos-gold/15 rounded-full blur-3xl pointer-events-none"
+        ></div>
+        <div class="max-w-6xl mx-auto text-center relative z-10">
+          <div
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-komsos-brown/10 text-komsos-brown font-bold text-xs uppercase tracking-wider mb-6 border border-komsos-brown/20 shadow-sm"
+          >
+            <i class="fa-solid fa-book-open text-komsos-gold"></i>
+            HOMEPAGE MAJALAH BERKAT
+          </div>
+          <h1
+            class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-komsos-textDark tracking-tight mb-6 leading-tight"
+          >
+            Jelajahi Koleksi Digital <br />
+            <span
+              class="text-komsos-brown underline decoration-komsos-gold decoration-4 underline-offset-8"
+              >Majalah Berkat</span
+            >
+          </h1>
+          <p
+            class="max-w-3xl mx-auto text-base sm:text-lg text-gray-700 leading-relaxed mb-10 font-normal"
+          >
+            Akses
+            <span class="font-bold text-komsos-brown">
+              Majalah Berkat edisi lama</span
+            >
+            secara online dan gratis. Baca, renungkan, dan bagikan kabar baik
+            dari Paroki Katedral Semarang di mana saja dan kapan saja.
+          </p>
+
+          <div
+            class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 max-w-4xl mx-auto mb-5"
+          >
+            <button
+              id="liteModeBtn"
+              onclick="toggleLiteMode()"
+              class="flex items-center bg-gray-100 hover:bg-gray-200 text-gray-700 px-5 py-2.5 rounded-xl text-sm font-bold transition-colors border border-komsos-brown/30 shadow-sm active:scale-95"
+            >
+              <i id="liteModeIcon" class="fa-solid fa-bolt text-amber-500"></i>
+              <span id="liteModeText"> Mode Lite: OFF</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LATEST promo section (filled by script; hidden when the sheet has no valid LATEST row) -->
+      <section
+        id="latestSection"
+        class="lt-section"
+        hidden
+        aria-live="polite"
+      ></section>
+
+      <!-- Cover Gallery Section -->
+      <section
+        id="activities-section"
+        class="py-16 bg-white overflow-hidden border-t border-komsos-brown/10"
+      >
+        <div
+          class="max-w-6xl mx-auto px-4 mb-12 text-center flex flex-col items-center"
+        >
+          <span
+            class="text-xs font-extrabold text-komsos-brown uppercase tracking-wider bg-komsos-brown/10 px-3.5 py-1.5 rounded-full mb-3"
+            >E-Library</span
+          >
+          <h2
+            class="text-2xl sm:text-4xl font-extrabold text-komsos-textDark mb-4"
+          >
+            Galeri Edisi Sebelumnya
+          </h2>
+          <p class="text-gray-600 max-w-xl mx-auto text-sm sm:text-base mb-6">
+            Hanya menyediakan Majalah Berkat edisi lama. Tekan pada sampul untuk
+            membaca secara online.
+          </p>
+          <div
+            class="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 -mt-2 text-xs sm:text-sm text-gray-500"
+          >
+            <span id="libUpdated"></span>
+            <button
+              id="libRefreshBtn"
+              type="button"
+              onclick="refreshLibrary()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-komsos-brown/25 text-komsos-brown font-bold hover:bg-komsos-brown/10 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <i id="libRefreshIcon" class="fa-solid fa-rotate"></i> Perbarui
+            </button>
+          </div>
+          <div
+            id="libStatus"
+            role="status"
+            aria-live="polite"
+            style="display: none"
+            class="mt-4 max-w-xl text-sm text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3"
+          ></div>
+        </div>
+        <div id="galleryContainer" class="space-y-10"></div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        const root = document.getElementById("komsos-embed-wrapper");
+
+        // setTimeout(() => {
+        //   const floatingBtn = document.getElementById("floatingReadWrapper");
+        //   if (floatingBtn) {
+        //     floatingBtn.classList.remove(
+        //       "translate-y-24",
+        //       "opacity-0",
+        //       "pointer-events-none",
+        //     );
+        //     floatingBtn.classList.add("translate-y-0", "opacity-100");
+        //   }
+        // }, 8000); // Show earlier for readers
+
+        // function closeFloatingBtn() {
+        //   const floatingBtn = document.getElementById("floatingReadWrapper");
+        //   if (floatingBtn) {
+        //     floatingBtn.style.display = "none";
+        //   }
+        // }
+
+        // ---------------------------------------------------------------
+        // DATA SOURCE: Google Sheets
+        // Sheet columns: Timestamp | TITLE | Link cover | Encrypted link zip majalah
+        // `zip` is the flipbook zip URL, obfuscated (XOR + base64) so the raw
+        // URL never appears in the page source or as a clickable link.
+        // (Obfuscation only; the browser still requests the file when a reader opens.)
+        // To encrypt a new link, run this in the browser console and paste the
+        // output into the "Encrypted link zip majalah" column:
+        //   const k="mb-katedral-26",u="https://.../flipbook-2.zip";
+        //   btoa([...u].map((c,i)=>String.fromCharCode(c.charCodeAt(0)^k.charCodeAt(i%k.length))).join(""))
+        // ---------------------------------------------------------------
+        const KEY = "mb-katedral-26";
+
+        // Where to read the data from. Use ONE of these:
+        //  A) Sheet shared as "Anyone with the link: Viewer" (works right now):
+        // const SHEET_URL =
+        //   "https://docs.google.com/spreadsheets/d/1HMTaUZfxMZOt4x1z0H8MpJSE_hGlWZb8Q1VUJiWhzDs/gviz/tq?tqx=out:csv";
+        //  B) Private sheet via Google Apps Script web app (see instructions):
+        const SHEET_URL =
+          "https://script.google.com/macros/s/AKfycby4vLIxZdQ1wBk3g3mftHGYR_ZnEztsmtEX7F5djZXrSAw2EMzcSNWyga0aCp9TY0MnTw/exec";
+        // Both return the same columns; the loader detects CSV or JSON by itself.
+
+        const OTHER_GROUP = "EDISI LAIN-LAIN"; // used when the title has no year
+        const NEWEST_GROUP_FIRST = false; // true = EDISI 2026 above EDISI 2025
+
+        // Caching + soft rate limit (per browser, stored in localStorage).
+        // Normal visitors never notice: the saved list is reused for CACHE_MINUTES,
+        // and the sheet is only contacted again when it expires or "Perbarui" is pressed.
+        const CACHE_MINUTES = 10; // reuse the saved list this long
+        const MAX_REFRESHES = 5; // allowed sheet requests ...
+        const WINDOW_MINUTES = 30; // ... per this many minutes
+
+        // Offline backup, shown only if the sheet cannot be loaded.
+        // Safe to delete once the sheet works.
+        const FALLBACK_GROUPS = [
+          {
+            title: "EDISI 2025",
+            items: [
+              {
+                name: "Majalah Berkat no. 130, Februari - Maret 2025",
+                cover:
+                  "https://katedralsemarang.or.id/wp-content/uploads/2026/11/Cover-BERKAT-no.-130-x7.webp",
+                zip: "BRZZGxJOSksZABhIVkQMDl4ODBUXBRwGQkJAGAQGAhwRWQYLHBUJQ0YZGBJBBAAQFktAUV4bHQdcTW8uMz8kMF8PAwMfB15SAC0oLEgHBgIcAEoBQxhEGw==",
+              },
+              {
+                name: "Majalah Berkat no. 135, Desember 2025 - Januari 2026",
+                cover:
+                  "https://katedralsemarang.or.id/wp-content/uploads/2026/11/sampul-maber-135.webp",
+                zip: "BRZZGxJOSksZABhIVkQMDl4ODBUXBRwGQkJAGAQGAhwRWQYLHBUJQ0YZGBJBBAAQFktAUV4bHQdcTUsHCAQHCx0KQRwcTAQS",
+              },
+            ],
+          },
+          {
+            title: "EDISI 2026",
+            items: [
+              {
+                name: "Majalah Berkat no. 136, Februari - Maret 2026",
+                cover:
+                  "https://katedralsemarang.or.id/wp-content/uploads/2026/11/sampul-maber-136.webp",
+                zip: "BRZZGxJOSksZABhIVkQMDl4ODBUXBRwGQkJAGAQGAhwRWQYLHBUJQ0YZGBJBBAAQFktAUV4bHQdcTW8uMz8kMF8PAwMfB15UABNWWQYQERFCV1tG",
+              },
+              {
+                name: "Majalah Berkat no. 137, April - Mei 2026",
+                cover:
+                  "https://katedralsemarang.or.id/wp-content/uploads/2026/11/sampul-maber-137.webp",
+                zip: "BRZZGxJOSksZABhIVkQMDl4ODBUXBRwGQkJAGAQGAhwRWQYLHBUJQ0YZGBJBBAAQFktAUV4bHQdcTW8uMz8kMF8PAwMfB15VAAgVFxVKCAgc",
+              },
+              {
+                name: "Majalah Berkat no. 138, Juni - Juli 2026",
+                cover:
+                  "https://katedralsemarang.or.id/wp-content/uploads/2026/11/cover-maber-138.webp",
+                zip: "BRZZGxJOSksZABhIVkQMDl4ODBUXBRwGQkJAGAQGAhwRWQYLHBUJQ0YZGBJBBAAQFktAUV4bHQdcTW8uMz8kMF8PAwMfB15aAAgVFxVKCAgc",
+              },
+            ],
+          },
+        ];
+        const FALLBACK_ITEMS = FALLBACK_GROUPS.flatMap((g) => g.items);
+        let activityData = [];
+
+        // ---- helpers: parsing + grouping ----
+        function parseCSV(text) {
+          text = text.replace(/^\uFEFF/, "");
+          const rows = [];
+          let row = [],
+            cell = "",
+            q = false;
+          for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (q) {
+              if (c === '"') {
+                if (text[i + 1] === '"') {
+                  cell += '"';
+                  i++;
+                } else q = false;
+              } else cell += c;
+            } else if (c === '"') q = true;
+            else if (c === ",") {
+              row.push(cell);
+              cell = "";
+            } else if (c === "\n" || c === "\r") {
+              if (c === "\r" && text[i + 1] === "\n") i++;
+              row.push(cell);
+              cell = "";
+              rows.push(row);
+              row = [];
+            } else cell += c;
+          }
+          if (cell !== "" || row.length) {
+            row.push(cell);
+            rows.push(row);
+          }
+          return rows.filter((r) => r.some((x) => x.trim() !== ""));
+        }
+
+        function parseItems(text) {
+          const t = text.trim();
+          let list = [];
+          if (t[0] === "[" || t[0] === "{") {
+            // JSON from Apps Script: [{title, cover, zip}, ...] or {items:[...]}
+            const j = JSON.parse(t);
+            list = (Array.isArray(j) ? j : j.items || []).map((r) => ({
+              name: r.title ?? r.name,
+              cover: r.cover,
+              zip: r.zip,
+              details: r.details,
+            }));
+          } else {
+            const rows = parseCSV(t);
+            const head = (rows[0] || []).map((h) => h.trim().toLowerCase());
+            const find = (re, fallback) => {
+              const i = head.findIndex((h) => re.test(h));
+              return i >= 0 ? i : fallback;
+            };
+            const iTitle = find(/title|judul/, 1);
+            const iCover = find(/cover|sampul/, 2);
+            const iZip = find(/zip/, 3);
+            const iDetails = find(/deskripsi|detail|keterangan/, -1);
+            list = rows.slice(1).map((r) => ({
+              name: r[iTitle],
+              cover: r[iCover],
+              zip: r[iZip],
+              details: iDetails >= 0 ? r[iDetails] : "",
+            }));
+          }
+          return list
+            .map((r) => {
+              const name = String(r.name || "").trim();
+              const latest = LATEST_RE.test(name);
+              return {
+                name,
+                cover: String(r.cover || "").trim(),
+                // LATEST rows are promo only: never a zip, and only they keep DETAILS
+                zip: latest ? "" : String(r.zip || "").replace(/\s+/g, ""),
+                latest,
+                details: latest ? String(r.details || "") : "",
+              };
+            })
+            .filter((r) => r.name && (r.latest || r.zip));
+        }
+
+        // ---------------------------------------------------------------
+        // LATEST (promo) section
+        // ---------------------------------------------------------------
+        const LATEST_RE = /^\s*latest\b\s*[-–—:]?\s*/i; // same rule as the Apps Script
+        const LATEST_PILL = "Terbaru";
+        const LATEST_TITLE = "Telah Terbit Majalah Berkat Edisi Terbaru";
+        const LATEST_FOOTER =
+          "Bisa dibeli di Sekretariat Gereja setiap jam kerja";
+        const LATEST_TAG = { top: "Hanya", price: "5 Ribu", bottom: "saja!" };
+
+        const MONTHS = {
+          jan: 1,
+          feb: 2,
+          mar: 3,
+          apr: 4,
+          mei: 5,
+          may: 5,
+          jun: 6,
+          jul: 7,
+          agu: 8,
+          agt: 8,
+          aug: 8,
+          sep: 9,
+          okt: 10,
+          oct: 10,
+          nov: 11,
+          des: 12,
+          dec: 12,
+        };
+        const MONTH_RE =
+          /\b(jan(?:uari|uary)?|feb(?:ruari|ruary)?|mar(?:et|ch)?|apr(?:il)?|mei|may|jun[ie]?|jul[iy]?|agu(?:stus)?|agt|aug(?:ust)?|sep(?:t(?:ember)?)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|des(?:ember)?|dec(?:ember)?)\b\.?|\b((?:19|20)\d{2})\b/gi;
+
+        // "Februari - Maret 2025" -> { start: 2025*12+1, end: 2025*12+2 }  (null if no month / no year)
+        function monthRange(title) {
+          const toks = [];
+          let m;
+          MONTH_RE.lastIndex = 0;
+          while ((m = MONTH_RE.exec(title))) {
+            if (m[2]) toks.push({ y: +m[2] });
+            else toks.push({ m: MONTHS[m[1].toLowerCase().slice(0, 3)] });
+          }
+          const months = [];
+          for (let k = toks.length - 1; k >= 0; k--) {
+            const t = toks[k];
+            if (!t.m) continue;
+            const nxt = toks[k + 1];
+            let year = null;
+            if (nxt && nxt.y)
+              year = nxt.y; // "Desember 2025"
+            else if (nxt && nxt.m && months.length) {
+              // "Desember - Januari 2026": inherit, and roll back if the month is "later" in the year
+              const after = months[0];
+              if (after.year != null)
+                year = t.m > after.m ? after.year - 1 : after.year;
+            }
+            months.unshift({ m: t.m, year });
+          }
+          if (!months.length) return null;
+          const a = months[0],
+            z = months[months.length - 1];
+          if (a.year == null || z.year == null) return null;
+          return { start: a.year * 12 + a.m, end: z.year * 12 + z.m };
+        }
+
+        // The LATEST row that is "current": a newer row replaces it only when its
+        // first month is AFTER the last month of the current one.
+        function pickLatest(items) {
+          const cand = [];
+          items.forEach((it, idx) => {
+            if (!it.latest) return;
+            const r = monthRange(it.name.replace(LATEST_RE, ""));
+            if (r) cand.push({ it, idx, start: r.start, end: r.end });
+          });
+          cand.sort((a, b) => a.start - b.start || a.idx - b.idx);
+          let cur = null;
+          cand.forEach((c) => {
+            if (!cur) cur = c;
+            else if (c.start > cur.end) cur = c;
+            else if (c.start === cur.start && c.end === cur.end) cur = c; // same issue re-entered: newest row wins
+          });
+          return cur ? cur.it : null;
+        }
+
+        // DETAILS: only lines starting with "#" become features. Other lines are
+        // ignored, except an optional "Harga: ..." line (price tag) and a footer-looking line.
+        function parseDetails(details, rowTitle) {
+          const raw = String(details || "")
+            .split(/\r?\n/)
+            .map((l) => l.trim())
+            .filter(Boolean);
+          const features = [];
+          const others = [];
+          raw.forEach((l) => {
+            if (l[0] === "#") {
+              const t = l.replace(/^#+\s*/, "").trim();
+              if (t) features.push(t);
+            } else others.push(l);
+          });
+          let tag = { ...LATEST_TAG };
+          let footer = LATEST_FOOTER;
+          others.forEach((l) => {
+            const m = l.match(/^(?:harga|promo)\s*[:=-]\s*(.+)$/i);
+            if (m) {
+              const v = m[1]
+                .replace(/^\s*hanya\s+/i, "")
+                .replace(/\s+saja\s*!?\s*$/i, "")
+                .trim();
+              tag = { top: "Hanya", price: v || tag.price, bottom: "saja!" };
+            } else if (
+              /dibeli|dijual|tersedia|sekretariat|hubungi|pesan|^bisa\b|^dapat\b/i.test(
+                l,
+              ) ||
+              (l === l.toUpperCase() &&
+                /[A-Z]/.test(l) &&
+                l.split(/\s+/).length >= 4)
+            ) {
+              footer = l;
+            }
+          });
+          return { title: LATEST_TITLE, sub: rowTitle, features, footer, tag };
+        }
+
+        function burstPoints(n, rOut, rIn) {
+          const pts = [];
+          for (let i = 0; i < n * 2; i++) {
+            const a = (Math.PI * i) / n - Math.PI / 2;
+            const r = i % 2 ? rIn : rOut;
+            pts.push(
+              (50 + r * Math.cos(a)).toFixed(2) +
+                "," +
+                (50 + r * Math.sin(a)).toFixed(2),
+            );
+          }
+          return pts.join(" ");
+        }
+
+        let latestRO = null;
+        let latestLastW = 0;
+
+        function fitLatest() {
+          const sec = document.getElementById("latestSection");
+          const stage = sec && sec.querySelector(".lt-stage");
+          if (!stage || sec.hidden) return;
+          const W = stage.clientWidth;
+          if (!W) return;
+          const gap = 28;
+          const narrow = W < 760;
+          stage.classList.toggle("lt-stack", narrow);
+          stage.style.setProperty("--lt-gap", gap + "px");
+          if (narrow) {
+            stage.style.setProperty(
+              "--bw",
+              Math.round(Math.min(W * 0.58, 270)) + "px",
+            );
+            return;
+          }
+          const minSide = 210; // narrowest comfortable feature column
+          const maxBw = Math.max(180, (W - 2 * (minSide + gap)) / 1.32); // cell = bw * 1.32 (padding)
+          let bw = Math.min(300, maxBw);
+          const cols = [...stage.querySelectorAll(".lt-col")];
+          for (let pass = 0; pass < 4; pass++) {
+            stage.style.setProperty("--bw", Math.round(bw) + "px");
+            let need = 0;
+            cols.forEach((c) => {
+              const kids = [...c.children];
+              if (!kids.length) return;
+              const h =
+                kids.reduce((s, k) => s + k.offsetHeight, 0) +
+                (kids.length - 1) * 10;
+              need = Math.max(need, h);
+            });
+            const bookCell = bw * 1.414 + 58;
+            if (need <= bookCell + 1 || bw >= maxBw - 1) break;
+            bw = Math.min(maxBw, Math.max(bw, (need - 58) / 1.414));
+          }
+        }
+
+        function renderLatest(item) {
+          const sec = document.getElementById("latestSection");
+          if (!sec) return;
+          if (latestRO) {
+            latestRO.disconnect();
+            latestRO = null;
+          }
+          if (!item) {
+            sec.hidden = true;
+            sec.innerHTML = "";
+            return;
+          }
+          const rowTitle = item.name.replace(LATEST_RE, "").trim();
+          const d = parseDetails(item.details, rowTitle);
+          const half = Math.ceil(d.features.length / 2);
+          const feat = (t) =>
+            `<div class="lt-feat"><i class="lt-ico fa-solid fa-star" aria-hidden="true"></i><span class="lt-txt">${esc(t)}</span></div>`;
+          const left = d.features.slice(0, half).map(feat).join("");
+          const right = d.features.slice(half).map(feat).join("");
+          const cover = safeUrl(item.cover);
+          const front = cover
+            ? `<img src="${esc(cover)}" alt="Sampul ${esc(rowTitle)}" decoding="async" draggable="false">`
+            : `<div class="lt-noimg">${esc(rowTitle)}</div>`;
+          const tag = `
+            <div class="lt-tag" aria-label="${esc(d.tag.top + " " + d.tag.price + " " + d.tag.bottom)}">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <polygon points="${burstPoints(16, 49, 41)}" fill="#d62828"/>
+                <circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 2.4" opacity=".85"/>
+              </svg>
+              <b class="t-top">${esc(d.tag.top)}</b>
+              <em class="t-price">${esc(d.tag.price)}</em>
+              <b class="t-bot">${esc(d.tag.bottom)}</b>
+            </div>`;
+          sec.innerHTML = `
+            <div class="lt-inner">
+              <div class="lt-head">
+                <span class="lt-pill"><i class="fa-solid fa-fire"></i> ${esc(LATEST_PILL)}</span>
+                <h2 class="lt-title">${esc(d.title)}</h2>
+                ${d.sub ? `<p class="lt-sub">${esc(d.sub)}</p>` : ""}
+              </div>
+              <div class="lt-stage">
+                <div class="lt-col left">${left}</div>
+                <div class="lt-cell">
+                  <div class="lt-scene-wrap">
+                    <div class="lt-scene">
+                      <div class="lt-book">
+                        <div class="lt-face lt-back"></div>
+                        <div class="lt-face lt-spine"></div>
+                        <div class="lt-face lt-pages"></div>
+                        <div class="lt-face lt-top"></div>
+                        <div class="lt-face lt-bottom"></div>
+                        <div class="lt-face lt-front">${front}</div>
+                      </div>
+                    </div>
+                    <div class="lt-shadow"></div>
+                    ${tag}
+                  </div>
+                </div>
+                <div class="lt-col right">${right}</div>
+              </div>
+              <p class="lt-footer"><i class="fa-solid fa-store"></i>${esc(d.footer)}</p>
+            </div>`;
+          sec.hidden = false;
+          fitLatest();
+          const img = sec.querySelector(".lt-front img");
+          if (img) img.addEventListener("load", fitLatest);
+          if ("ResizeObserver" in window) {
+            latestLastW = 0;
+            latestRO = new ResizeObserver((es) => {
+              const w = es[0].contentRect.width;
+              if (w && Math.abs(w - latestLastW) > 1) {
+                latestLastW = w;
+                fitLatest();
+              }
+            });
+            latestRO.observe(sec.querySelector(".lt-stage"));
+          }
+          if (document.fonts && document.fonts.ready)
+            document.fonts.ready.then(fitLatest);
+        }
+        window.addEventListener("resize", fitLatest);
+
+        // First 4-digit year in the title: "Desember 2025 - Januari 2026" -> 2025
+        function yearOf(name) {
+          const m = name.match(/\b(?:19|20)\d{2}\b/);
+          return m ? m[0] : null;
+        }
+        // "Majalah Berkat no. 130, ..." -> 130 (for ordering inside a group)
+        function issueNo(name) {
+          const m = name.match(/\bno\.?\s*(\d+)/i);
+          return m ? parseInt(m[1], 10) : Infinity;
+        }
+
+        function buildGroups(items) {
+          const byYear = new Map();
+          items.forEach((it, idx) => {
+            const key = yearOf(it.name) || OTHER_GROUP;
+            if (!byYear.has(key)) byYear.set(key, []);
+            byYear.get(key).push({ ...it, _idx: idx });
+          });
+          const years = [...byYear.keys()]
+            .filter((k) => k !== OTHER_GROUP)
+            .sort((x, y) => (NEWEST_GROUP_FIRST ? y - x : x - y));
+          if (byYear.has(OTHER_GROUP)) years.push(OTHER_GROUP);
+          return years.map((k) => ({
+            title: k === OTHER_GROUP ? OTHER_GROUP : "EDISI " + k,
+            items: byYear
+              .get(k)
+              .sort(
+                (x, y) => issueNo(x.name) - issueNo(y.name) || x._idx - y._idx,
+              ),
+          }));
+        }
+
+        function esc(s) {
+          return String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
+        }
+        function safeUrl(u) {
+          return /^https?:\/\//i.test(u) ? u : "";
+        }
+
+        // ---- cache + rate limit ----
+        const LS_CACHE = "mb-lib-cache-v2";
+        const LS_HITS = "mb-lib-hits-v1";
+        const mem = {}; // fallback when localStorage is blocked (private mode etc.)
+        function lsGet(k) {
+          try {
+            const v = localStorage.getItem(k);
+            if (v !== null) return JSON.parse(v);
+          } catch (e) {}
+          return mem[k] ?? null;
+        }
+        function lsSet(k, v) {
+          mem[k] = v;
+          try {
+            localStorage.setItem(k, JSON.stringify(v));
+          } catch (e) {}
+        }
+
+        // Minutes the visitor must wait (0 = allowed). Oldest request leaves the window first.
+        function rateLimitWaitMs(now) {
+          const win = WINDOW_MINUTES * 60000;
+          const hits = (lsGet(LS_HITS) || []).filter((t) => now - t < win);
+          lsSet(LS_HITS, hits);
+          if (hits.length < MAX_REFRESHES) return 0;
+          return Math.min(...hits) + win - now;
+        }
+        function recordHit(now) {
+          lsSet(LS_HITS, [...(lsGet(LS_HITS) || []), now]);
+        }
+        function waitText(ms) {
+          const m = Math.ceil(ms / 60000);
+          return m <= 1 ? "kurang dari 1 menit" : "sekitar " + m + " menit";
+        }
+
+        function setStatus(msg) {
+          const el = document.getElementById("libStatus");
+          if (!el) return;
+          el.textContent = msg || "";
+          el.style.display = msg ? "block" : "none";
+        }
+        function setRefreshing(on) {
+          const btn = document.getElementById("libRefreshBtn");
+          const icon = document.getElementById("libRefreshIcon");
+          if (btn) btn.disabled = on;
+          if (icon) icon.classList.toggle("fa-spin", on);
+        }
+        function formatUpdated(ms) {
+          try {
+            return (
+              new Intl.DateTimeFormat("id-ID", {
+                dateStyle: "long",
+                timeStyle: "short",
+                timeZone: "Asia/Jakarta",
+              })
+                .format(new Date(ms))
+                .replace(/\./g, ":") + " WIB"
+            );
+          } catch (e) {
+            return new Date(ms).toLocaleString();
+          }
+        }
+
+        function showLibrary(items, updatedMs, isBackup) {
+          const latestPick = pickLatest(items);
+          if (!latestPick) {
+            const n = items.filter((it) => it.latest).length;
+            console.info(
+              n
+                ? "LATEST: " +
+                    n +
+                    " baris ditemukan tetapi tidak ada yang punya bulan + tahun yang terbaca di kolom TITLE."
+                : "LATEST: tidak ada baris LATEST di data (cek URL SHEET_URL / versi deployment Apps Script).",
+            );
+          }
+          renderLatest(latestPick);
+          activityData = buildGroups(
+            items.filter((it) => !it.latest && it.zip),
+          );
+          renderGallery();
+          const el = document.getElementById("libUpdated");
+          if (el) {
+            el.textContent = isBackup
+              ? "Menampilkan daftar cadangan"
+              : updatedMs
+                ? "Terakhir diperbarui: " + formatUpdated(updatedMs)
+                : "";
+          }
+        }
+
+        function fromCache(c) {
+          return c && Array.isArray(c.items) && c.items.length ? c : null;
+        }
+
+        async function loadData(force) {
+          const container = document.getElementById("galleryContainer");
+          const now = Date.now();
+          const cached = fromCache(lsGet(LS_CACHE));
+
+          // 1) fresh enough: no request to the sheet at all
+          if (
+            !force &&
+            cached &&
+            now - cached.fetchedAt < CACHE_MINUTES * 60000
+          ) {
+            setStatus("");
+            showLibrary(cached.items, cached.updated, false);
+            return;
+          }
+
+          // 2) too many requests: keep showing what we have, explain kindly
+          const waitMs = rateLimitWaitMs(now);
+          if (waitMs > 0) {
+            const wait = waitText(waitMs);
+            if (cached) showLibrary(cached.items, cached.updated, false);
+            else showLibrary(FALLBACK_ITEMS, null, true);
+            setStatus(
+              "Anda sudah beberapa kali memperbarui daftar majalah dalam waktu singkat. " +
+                "Mohon tunggu " +
+                wait +
+                " sebelum memperbarui lagi. " +
+                "Sementara itu, daftar yang tersimpan tetap bisa dibaca seperti biasa.",
+            );
+            return;
+          }
+
+          // 3) ask the sheet
+          recordHit(now);
+          setStatus("");
+          setRefreshing(true);
+          if (!activityData.length) {
+            container.innerHTML =
+              '<p class="text-center text-sm text-gray-500 py-10"><i class="fa-solid fa-spinner fa-spin"></i> Memuat daftar majalah...</p>';
+          }
+          try {
+            const res = await fetch(SHEET_URL, { cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const text = await res.text();
+            // A private sheet answers with a Google login HTML page
+            if (/^\s*<(!doctype|html)/i.test(text))
+              throw new Error("Spreadsheet tidak publik / butuh login");
+            const items = parseItems(text);
+            if (!items.length) throw new Error("Spreadsheet kosong");
+
+            // Apps Script JSON carries the date of the newest row; CSV does not.
+            let updated = null;
+            if (text.trim()[0] === "{") {
+              const t = Date.parse(JSON.parse(text).updated);
+              if (!isNaN(t)) updated = t;
+            }
+            lsSet(LS_CACHE, { fetchedAt: now, updated, items });
+            showLibrary(items, updated, false);
+
+            if (force) setStatus("Data sudah terbaru.");
+          } catch (e) {
+            console.warn("Gagal memuat Google Sheet:", e);
+            if (cached) {
+              showLibrary(cached.items, cached.updated, false);
+              setStatus(
+                "Belum bisa memeriksa pembaruan saat ini. Menampilkan data terakhir yang tersimpan.",
+              );
+            } else {
+              showLibrary(FALLBACK_ITEMS, null, true);
+            }
+          } finally {
+            setRefreshing(false);
+          }
+        }
+
+        const LIBS = {
+          pageflip:
+            "https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.min.js",
+        };
+
+        function decode(s) {
+          const b = atob(s);
+          let out = "";
+          for (let i = 0; i < b.length; i++) {
+            out += String.fromCharCode(
+              b.charCodeAt(i) ^ KEY.charCodeAt(i % KEY.length),
+            );
+          }
+          return out;
+        }
+
+        const scriptCache = {};
+        function loadScript(src) {
+          if (!scriptCache[src]) {
+            scriptCache[src] = new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = src;
+              s.onload = resolve;
+              s.onerror = () => {
+                delete scriptCache[src];
+                reject(new Error("Gagal memuat komponen pembaca."));
+              };
+              document.head.appendChild(s);
+            });
+          }
+          return scriptCache[src];
+        }
+
+        // ---------------------------------------------------------------
+        // GALLERY (plain scrolling row, no marquee / no clones)
+        // ---------------------------------------------------------------
+        function scrollGallery(btn, direction) {
+          const row = btn.parentElement.querySelector(".gallery-row");
+          if (row) {
+            const amount = window.innerWidth > 640 ? 320 : 260;
+            row.scrollBy({ left: direction * amount, behavior: "smooth" });
+          }
+        }
+
+        function updateGalleryOverflow() {
+          root.querySelectorAll(".gallery-wrapper").forEach((w) => {
+            const row = w.querySelector(".gallery-row");
+            w.classList.toggle(
+              "has-overflow",
+              row.scrollWidth > row.clientWidth + 2,
+            );
+          });
+        }
+
+        function renderGallery() {
+          const container = document.getElementById("galleryContainer");
+          container.innerHTML = activityData
+            .map((group, gi) => {
+              const items = group.items
+                .map((it, ii) => {
+                  const eager = ii < 3;
+                  return `
+                <button type="button" class="gallery-item" data-g="${gi}" data-i="${ii}" aria-label="Baca ${esc(it.name)}">
+                  ${
+                    safeUrl(it.cover)
+                      ? `<img src="${esc(safeUrl(it.cover))}" alt="Cover ${esc(it.name)}" loading="${eager ? "eager" : "lazy"}" fetchpriority="${eager ? "high" : "auto"}" decoding="async" draggable="false">`
+                      : `<span class="flex items-center justify-center h-full p-3 text-center text-sm font-bold text-komsos-brownDark">${esc(it.name)}</span>`
+                  }
+                  <span class="gallery-read"><i class="fa-solid fa-book-open"></i> BACA</span>
+                </button>`;
+                })
+                .join("");
+              return `
+              <div class="flex flex-col gap-3">
+                <div class="px-4 max-w-6xl mx-auto w-full text-center flex flex-col items-center">
+                  <h3 class="text-lg font-extrabold text-komsos-textDark mb-5 flex items-center gap-2">
+                    <i class="fa-solid fa-bookmark text-komsos-brown"></i> ${group.title}
+                  </h3>
+                </div>
+                <div class="gallery-wrapper">
+                  <button type="button" class="gallery-scroll-btn prev" onclick="scrollGallery(this, -1)" aria-label="Geser kiri"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button type="button" class="gallery-scroll-btn next" onclick="scrollGallery(this, 1)" aria-label="Geser kanan"><i class="fa-solid fa-chevron-right"></i></button>
+                  <div class="gallery-row">${items}</div>
+                </div>
+              </div>`;
+            })
+            .join("");
+
+          container.onclick = (e) => {
+            const card = e.target.closest(".gallery-item");
+            if (!card) return;
+            const group = activityData[+card.dataset.g];
+            openReader(group.items[+card.dataset.i]);
+          };
+          updateGalleryOverflow();
+          if (window.observeGalleryRows) window.observeGalleryRows();
+        }
+        window.addEventListener("resize", updateGalleryOverflow);
+        window.addEventListener("load", updateGalleryOverflow);
+        // The page is hidden (display:none) while the loader runs, so the first
+        // measurement reads 0. Re-measure whenever the rows get a real size.
+        if ("ResizeObserver" in window) {
+          const galleryRO = new ResizeObserver(updateGalleryOverflow);
+          const observeGalleryRows = () =>
+            root
+              .querySelectorAll(".gallery-row")
+              .forEach((r) => galleryRO.observe(r));
+          window.observeGalleryRows = observeGalleryRows;
+        }
+
+        // ---------------------------------------------------------------
+        // FLIPBOOK READER (full viewer from flipbook-maber.html, shown as a modal)
+        // ---------------------------------------------------------------
+        const bookCache = new Map(); // decoded url -> opened book (directory + page cache)
+        let reader = null; // { destroy }
+
+        const READER_HTML = `
+<div id="buku-misa-container" class="kf-modal" role="dialog" aria-modal="true" aria-label="Pembaca majalah">
+  <div id="loading"><div id="loadingMsg"></div><button type="button" class="kf-loading-close">Tutup</button></div>
+  <div class="kf-tut" role="dialog" aria-label="Panduan penggunaan">
+    <div class="kf-tut-card">
+      <h3>Cara menggunakan pembaca</h3>
+      <button type="button" class="kf-tut-x" aria-label="Tutup panduan">&times;</button>
+      <ul class="kf-tut-list">
+        <li>
+          <span class="kf-chips"><b class="kf-chip">&#9664;</b><b class="kf-chip">&#9654;</b></span>
+          <div><strong>Sebelumnya / Selanjutnya</strong>Pindah ke halaman sebelum atau sesudahnya.<span class="kf-d-only"> Bisa juga dengan tombol panah &larr; &rarr; di keyboard.</span></div>
+        </li>
+        <li class="kf-m-only">
+          <span class="kf-chips"><b class="kf-chip plain">&#8596;</b></span>
+          <div><strong>Geser dengan satu jari</strong>Geser halaman ke kiri atau kanan untuk membuka halaman berikutnya atau sebelumnya.</div>
+        </li>
+        <li>
+          <span class="kf-chips"><b class="kf-chip plain">3 / 40</b></span>
+          <div><strong>Nomor halaman</strong>Menunjukkan halaman yang sedang dibaca dan jumlah seluruh halaman.</div>
+        </li>
+        <li class="kf-d-only">
+          <span class="kf-chips"><b class="kf-chip plain">&minus; &#9473; +</b></span>
+          <div><strong>Zoom</strong>Geser untuk memperbesar atau memperkecil tampilan. Saat diperbesar, pakai tombol Sebelumnya / Selanjutnya untuk pindah halaman.</div>
+        </li>
+        <li class="kf-m-only">
+          <span class="kf-chips"><b class="kf-chip plain">&#129292;</b></span>
+          <div><strong>Cubit dengan dua jari</strong>Renggangkan dua jari untuk memperbesar, rapatkan untuk memperkecil. Saat diperbesar, pakai tombol panah untuk pindah halaman.</div>
+        </li>
+        <li>
+          <span class="kf-chips"><b class="kf-chip">Auto</b></span>
+          <div><strong>Kualitas</strong>Auto menyesuaikan dengan layar dan koneksi. Pilih Rendah jika internet lambat, atau Tinggi agar tulisan lebih tajam.</div>
+        </li>
+        <li>
+          <span class="kf-chips"><b class="kf-chip">&#x26F6;</b></span>
+          <div><strong>Layar penuh</strong>Tampilkan majalah memenuhi layar. <strong>Tekan lagi untuk keluar.</strong></div>
+        </li>
+        <li>
+          <span class="kf-chips"><b class="kf-chip plain">&times;</b></span>
+          <div><strong>Tutup</strong>Kembali ke galeri majalah.</div>
+        </li>
+      </ul>
+      <div class="kf-tut-foot">
+        <label><input type="checkbox" class="kf-tut-check" /> Jangan tampilkan animasi petunjuk lagi</label>
+        <button type="button" class="kf-tut-ok">Mengerti</button>
+      </div>
+    </div>
+  </div>
+  <div class="kf-hint" aria-hidden="true">
+    <div class="kf-pinch"><div class="kf-pinch-page"></div><div class="kf-finger a"><i></i></div><div class="kf-finger b"><i></i></div></div>
+    <div>Cubit layar dengan dua jari<br />untuk memperbesar / memperkecil. </br> <strong>-Ketuk untuk menutup-</strong></div>
+  </div>
+  <div class="kf-hint" aria-hidden="true">
+    <div class="kf-swipe"><span class="kf-swipe-arrow l">&#9664;</span><span class="kf-swipe-arrow r">&#9654;</span><div class="kf-swipe-page"></div><div class="kf-swipe-finger"><i></i></div></div>
+    <div>Geser dengan satu jari ke kiri atau kanan<br />untuk pindah halaman. </br> <strong>-Ketuk untuk menutup-</strong></div>
+  </div>
+  <div class="viewer">
+    <div class="kf-head">
+      <div class="kf-bar">
+        <span class="kf-title"></span>
+        <div class="kf-actions">
+          <button type="button" class="kf-help" aria-label="Panduan penggunaan" title="Panduan">?<span class="tb-label"> PANDUAN</span></button>
+          <button type="button" class="kf-close" aria-label="Tutup pembaca" title="Tutup">&times;<span class="tb-label"> TUTUP</span></button>
+        </div>
+      </div>
+      <div class="toolbar" id="toolbar">
+        <button type="button" id="prevBtn" aria-label="Sebelumnya" title="Sebelumnya">&#9664;<span class="tb-label"> SEBELUMNYA</span></button>
+        <div id="pageNumber">1 / 1</div>
+        <button type="button" id="nextBtn" aria-label="Selanjutnya" title="Selanjutnya"><span class="tb-label">SELANJUTNYA </span>&#9654;</button>
+        <div class="tb-spacer"></div>
+        <div class="zoom-controls">
+          <label for="zoomSlider" class="tb-label">Zoom</label>
+          <input type="range" id="zoomSlider" min="1" max="3" step="0.1" value="1" />
+          <span id="zoomTooltip" class="zoom-tooltip">Saat halaman diperbesar, gunakan tombol <strong>SEBELUMNYA</strong> dan <strong>SELANJUTNYA</strong> untuk pindah halaman.</span>
+        </div>
+        <div class="quality-wrap">
+          <label for="qualitySelect" class="tb-label">Kualitas</label>
+          <select id="qualitySelect" aria-label="Kualitas gambar" title="Kualitas gambar"><option value="auto">Auto</option></select>
+        </div>
+        <button type="button" id="fullscreenBtn" aria-label="Layar penuh" title="Layar penuh">&#x26F6;<span class="tb-label lbl"> LAYAR PENUH</span></button>
+      </div>
+    </div>
+    <div id="flipbook-wrapper"><div id="flipbook"></div></div>
+    <div id="pdf-links-section" style="display: none">
+      <h3>Tautan Terkait (Links)</h3>
+      <ul id="pdf-links-list"></ul>
+    </div>
+  </div>
+</div>`;
+
+        /* ---------- Baca ZIP: hanya byte yang dibutuhkan (HTTP Range) ---------- */
+        function openSource(u) {
+          return fetch(u, { headers: { Range: "bytes=-65536" } }).then((r) => {
+            if (r.status === 206) {
+              const total = +r.headers.get("Content-Range").split("/")[1];
+              return r.arrayBuffer().then((buf) => ({
+                size: total,
+                tail: new Uint8Array(buf),
+                read: (a, e) =>
+                  fetch(u, { headers: { Range: `bytes=${a}-${e - 1}` } })
+                    .then((x) => {
+                      if (x.status !== 206)
+                        throw new Error("Range tidak didukung");
+                      return x.arrayBuffer();
+                    })
+                    .then((x) => new Uint8Array(x)),
+              }));
+            }
+            if (!r.ok)
+              throw new Error("ZIP tidak ditemukan (" + r.status + ")");
+            // Server tanpa dukungan Range: unduh seluruh ZIP satu kali
+            return r.arrayBuffer().then((buf) => {
+              const all = new Uint8Array(buf);
+              return {
+                size: all.length,
+                tail: all,
+                read: (a, e) => Promise.resolve(all.slice(a, e)),
+              };
+            });
+          });
+        }
+
+        async function readDirectory(b) {
+          const s = b.src,
+            t = s.tail,
+            tv = new DataView(t.buffer, t.byteOffset, t.byteLength);
+          let p = t.length - 22;
+          while (p >= 0 && tv.getUint32(p, true) !== 0x06054b50) p--;
+          if (p < 0) throw new Error("ZIP tidak valid");
+          const count = tv.getUint16(p + 10, true),
+            cdSize = tv.getUint32(p + 12, true),
+            cdOff = tv.getUint32(p + 16, true),
+            tailStart = s.size - t.length;
+          const cd =
+            cdOff >= tailStart
+              ? t.subarray(cdOff - tailStart, cdOff - tailStart + cdSize)
+              : await s.read(cdOff, cdOff + cdSize);
+          const dv = new DataView(cd.buffer, cd.byteOffset, cd.byteLength),
+            dec = new TextDecoder();
+          let o = 0;
+          for (
+            let n = 0;
+            n < count && dv.getUint32(o, true) === 0x02014b50;
+            n++
+          ) {
+            const nl = dv.getUint16(o + 28, true),
+              el = dv.getUint16(o + 30, true),
+              cl = dv.getUint16(o + 32, true);
+            const name = dec.decode(cd.subarray(o + 46, o + 46 + nl));
+            const ent = {
+              off: dv.getUint32(o + 42, true),
+              comp: dv.getUint32(o + 20, true),
+              method: dv.getUint16(o + 10, true),
+            };
+            const m = /(?:^|\/)w(\d+)\/p(\d+)\.webp$/i.exec(name);
+            if (m) {
+              if (!b.files[+m[1]]) b.files[+m[1]] = {};
+              b.files[+m[1]][+m[2]] = ent;
+              b.P = Math.max(b.P, +m[2]);
+            } else if (/(?:^|\/)links\.json$/i.test(name)) {
+              b.linksEntry = ent;
+            }
+            o += 46 + nl + el + cl;
+          }
+          b.sizes = Object.keys(b.files)
+            .map(Number)
+            .sort((x, y) => x - y);
+          if (!b.sizes.length) throw new Error("Gambar tidak ditemukan di ZIP");
+        }
+
+        async function entryBytes(b, e) {
+          const s = b.src;
+          let buf = await s.read(e.off, Math.min(s.size, e.off + 630 + e.comp));
+          const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+          const start = 30 + dv.getUint16(26, true) + dv.getUint16(28, true);
+          if (start + e.comp > buf.length) {
+            buf = await s.read(e.off, e.off + start + e.comp);
+          }
+          let data = buf.subarray(start, start + e.comp);
+          if (e.method === 8) {
+            data = new Uint8Array(
+              await new Response(
+                new Blob([data])
+                  .stream()
+                  .pipeThrough(new DecompressionStream("deflate-raw")),
+              ).arrayBuffer(),
+            );
+          }
+          return data;
+        }
+
+        async function openBook(url) {
+          const b = {
+            src: await openSource(url),
+            files: {},
+            sizes: [],
+            P: 0,
+            cache: {},
+            linksEntry: null,
+            links: null,
+          };
+          await readDirectory(b);
+          return b;
+        }
+
+        // URL gambar halaman i pada level kualitas lvl (cadangan: level terdekat yang ada)
+        function getUrl(b, lvl, i) {
+          let l = lvl;
+          for (
+            let d = 0;
+            d < b.sizes.length &&
+            !(b.files[b.sizes[l]] && b.files[b.sizes[l]][i + 1]);
+            d++
+          ) {
+            l = (l + 1) % b.sizes.length;
+          }
+          const e = b.files[b.sizes[l]] && b.files[b.sizes[l]][i + 1];
+          if (!e)
+            return Promise.reject(
+              new Error("halaman " + (i + 1) + " tidak ada"),
+            );
+          const key = l + ":" + i;
+          return (
+            b.cache[key] ||
+            (b.cache[key] = entryBytes(b, e)
+              .then((d) =>
+                URL.createObjectURL(new Blob([d], { type: "image/webp" })),
+              )
+              .catch((err) => {
+                delete b.cache[key];
+                throw err;
+              }))
+          );
+        }
+
+        function qLabel(b, i) {
+          return b.sizes.length === 3
+            ? ["Rendah", "Sedang", "Tinggi"][i]
+            : b.sizes[i] + "px";
+        }
+
+        function errorHtml(text) {
+          return `<div style="text-align:center;padding:0 20px;"><p style="margin-bottom:15px;"></p><button type="button" class="kf-retry">Coba Lagi</button></div>`;
+        }
+
+        /* ---------- Satu sesi pembaca (satu majalah yang sedang dibuka) ---------- */
+        function mountViewer(el, item, onClose) {
+          const $ = (s) => el.querySelector(s);
+          const prevBtn = $("#prevBtn");
+          const nextBtn = $("#nextBtn");
+          const pageNumberEl = $("#pageNumber");
+          const zoomSlider = $("#zoomSlider");
+          const zoomTooltip = $("#zoomTooltip");
+          const qualitySelect = $("#qualitySelect");
+          const fullscreenBtn = $("#fullscreenBtn");
+          const loadingEl = $("#loading");
+          const loadingMsg = $("#loadingMsg");
+          const wrapper = $("#flipbook-wrapper");
+          const linksSection = $("#pdf-links-section");
+          const linksList = $("#pdf-links-list");
+          const viewer = $(".viewer");
+          const head = $(".kf-head");
+          const lite = root.classList.contains("lite-mode-active");
+          const conn = navigator.connection || {};
+
+          let alive = true;
+          let pageFlip = null;
+          let curBook = null;
+          let quality = "auto";
+          let level = 0;
+          let pageImgs = [];
+          let bookRatio = 1.414; // tinggi/lebar satu halaman
+          let loadToken = 0;
+          let tooltipTimer;
+          let hintTimer;
+          let hintQueue = [];
+          const hintEls = Array.from(el.querySelectorAll(".kf-hint"));
+          const tutEl = $(".kf-tut");
+          const tutCheck = $(".kf-tut-check");
+          const TUT_KEY = "misa-tut-off";
+          let resizeTimer;
+          let lastMobile = window.innerWidth < 768;
+          let lastW = window.innerWidth;
+          let isPinching = false;
+          let touchStartX = 0;
+          let touchStartY = 0;
+          let isVerticalScroll = false;
+          let flipTouchActive = false; // PageFlip sudah menerima awal sentuhan 1 jari
+          let flipTouchTarget = null;
+          let gestureMulti = false; // gestur ini melibatkan 2 jari
+          let pinchStartDistance = 0;
+          let pinchStartZoom = 1;
+          const queue = [];
+          let active = 0;
+          const MAX_CONC = 4;
+          let focusIdx = 0; // halaman yang sedang / akan dituju
+          let targetIdx = 0; // tujuan terjauh dari ketukan tombol beruntun
+          try {
+            quality = localStorage.getItem("misa-q") || "auto";
+          } catch (e) {}
+
+          $(".kf-title").textContent = item.name;
+          const isFsNow = () =>
+            !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+          /* ---------- Petunjuk cubit (hanya HP) lalu panduan tombol ---------- */
+          const tutOff = () => {
+            try {
+              return localStorage.getItem(TUT_KEY) === "1";
+            } catch (e) {
+              return false;
+            }
+          };
+          // Petunjuk gerakan: cubit (zoom) lalu geser (pindah halaman), satu per satu
+          function showNextHint() {
+            const h = hintQueue.shift();
+            if (!h || !alive) return;
+            h.classList.add("show");
+            clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => dismissHint(h), 5000);
+          }
+          function dismissHint(h) {
+            clearTimeout(hintTimer);
+            h.classList.remove("show");
+            // jeda agar ketukan tidak "tembus" ke layer berikutnya
+            if (hintQueue.length) hintTimer = setTimeout(showNextHint, 250);
+          }
+          function hideHints() {
+            clearTimeout(hintTimer);
+            hintQueue = [];
+            hintEls.forEach((h) => h.classList.remove("show"));
+          }
+          const hintVisible = () =>
+            hintEls.some((h) => h.classList.contains("show"));
+          hintEls.forEach((h) =>
+            h.addEventListener("click", () => dismissHint(h)),
+          );
+
+          function showTutorial() {
+            if (!alive) return;
+            tutCheck.checked = tutOff();
+            tutEl.classList.add("show");
+            $(".kf-tut-ok").focus();
+          }
+          function hideTutorial() {
+            if (!tutEl.classList.contains("show")) return;
+            tutEl.classList.remove("show");
+            try {
+              if (tutCheck.checked) localStorage.setItem(TUT_KEY, "1");
+              else localStorage.removeItem(TUT_KEY);
+            } catch (e) {}
+          }
+          // Hanya animasi petunjuk yang tampil otomatis (HP saja); panduan tombol lewat tombol "?"
+          function startOnboarding() {
+            if (tutOff()) return;
+            const phone =
+              window.innerWidth < 768 &&
+              window.matchMedia("(pointer: coarse)").matches;
+            if (!phone || !alive) return;
+            hintQueue = hintEls.slice();
+            showNextHint();
+          }
+          $(".kf-tut-ok").addEventListener("click", hideTutorial);
+          $(".kf-tut-x").addEventListener("click", hideTutorial);
+          $(".kf-help").addEventListener("click", () => {
+            hideHints();
+            showTutorial();
+          });
+
+          /* ---------- Layar penuh ---------- */
+          fullscreenBtn.addEventListener("click", () => {
+            try {
+              if (!isFsNow()) {
+                const p =
+                  el.requestFullscreen || el.webkitRequestFullscreen
+                    ? (el.requestFullscreen || el.webkitRequestFullscreen).call(
+                        el,
+                      )
+                    : null;
+                if (p && p.catch) p.catch(() => {});
+              } else {
+                const p =
+                  document.exitFullscreen || document.webkitExitFullscreen
+                    ? (
+                        document.exitFullscreen || document.webkitExitFullscreen
+                      ).call(document)
+                    : null;
+                if (p && p.catch) p.catch(() => {});
+              }
+            } catch (e) {}
+          });
+
+          // Atur lebar area baca. Di layar penuh: pas satu layar (tinggi - toolbar), tanpa celah.
+          function fitViewer() {
+            const mobile = window.innerWidth < 768;
+            if (isFsNow()) {
+              const tb = head.offsetHeight + 2;
+              const availH = window.innerHeight - tb;
+              const across = mobile ? 1 : 2;
+              const w = Math.min(
+                window.innerWidth,
+                (availH / bookRatio) * across,
+              );
+              viewer.style.maxWidth = Math.max(280, Math.floor(w)) + "px";
+            } else {
+              viewer.style.maxWidth = mobile ? "600px" : "1200px";
+            }
+          }
+
+          function handleFullscreenStyles() {
+            zoomSlider.value = 1;
+            zoomSlider.dispatchEvent(new Event("input"));
+            const isFs = isFsNow();
+            el.classList.toggle("is-fs", isFs);
+            fullscreenBtn.querySelector(".lbl").textContent = isFs
+              ? " TUTUP LAYAR PENUH"
+              : " LAYAR PENUH";
+            // ukuran layar baru muncul beberapa saat setelah event: sesuaikan dua kali
+            [0, 250].forEach((ms) =>
+              setTimeout(() => {
+                if (!alive) return;
+                fitViewer();
+                if (pageFlip) pageFlip.update();
+              }, ms),
+            );
+          }
+
+          /* ---------- Kualitas gambar ---------- */
+          function buildQualityOptions(b) {
+            qualitySelect.innerHTML = '<option value="auto">Auto</option>';
+            b.sizes.forEach((_, i) => {
+              const o = document.createElement("option");
+              o.value = i;
+              o.textContent = qLabel(b, i);
+              qualitySelect.appendChild(o);
+            });
+            if (
+              quality !== "auto" &&
+              !(+quality >= 0 && +quality < b.sizes.length)
+            )
+              quality = "auto";
+          }
+
+          // Lebar halaman di layar (px), tanpa zoom
+          function pageCssWidth() {
+            const fb = $("#flipbook");
+            if (!fb) return 400;
+            let portrait = true;
+            try {
+              portrait = pageFlip.getOrientation() === "portrait";
+            } catch (e) {}
+            return portrait ? fb.offsetWidth : fb.offsetWidth / 2;
+          }
+
+          // Otomatis: cukup tajam untuk layar + zoom saat ini, lebih hemat jika koneksi lambat
+          function autoLevel(b) {
+            const zoom = parseFloat(zoomSlider.value) || 1;
+            const need =
+              pageCssWidth() *
+              zoom *
+              Math.min(window.devicePixelRatio || 1, 2) *
+              1.6;
+            let l = b.sizes.length - 1;
+            for (let i = 0; i < b.sizes.length; i++) {
+              if (b.sizes[i] >= need) {
+                l = i;
+                break;
+              }
+            }
+            if (
+              conn.saveData ||
+              /^(slow-2g|2g|3g)$/.test(conn.effectiveType || "")
+            )
+              l = Math.min(l, 1);
+            return l;
+          }
+
+          function applyQuality(save) {
+            const b = curBook;
+            if (!b) return;
+            level =
+              quality === "auto"
+                ? autoLevel(b)
+                : Math.min(+quality, b.sizes.length - 1);
+            qualitySelect.value = quality;
+            qualitySelect.title =
+              quality === "auto"
+                ? "Kualitas otomatis: " + qLabel(b, level)
+                : "Kualitas: " + qLabel(b, level);
+            if (save) {
+              try {
+                localStorage.setItem("misa-q", quality);
+              } catch (e) {}
+            }
+          }
+
+          qualitySelect.addEventListener("change", () => {
+            quality = qualitySelect.value;
+            applyQuality(true);
+            refreshPages();
+          });
+
+          // Dipanggil dari applyZoom: saat zoom berubah, mode Otomatis bisa naik/turun level
+          function onZoomChanged() {
+            if (!curBook || quality !== "auto") return;
+            const old = level;
+            applyQuality(false);
+            if (old !== level) refreshPages();
+          }
+
+          /* ---------- Muat gambar: antrean berprioritas (halaman terdekat dulu) ---------- */
+          function pump() {
+            while (active < MAX_CONC && queue.length) {
+              let bi = 0,
+                bd = Infinity;
+              for (let k = 0; k < queue.length; k++) {
+                const d = Math.abs(queue[k].i - focusIdx);
+                if (d < bd) {
+                  bd = d;
+                  bi = k;
+                }
+              }
+              const job = queue.splice(bi, 1)[0];
+              const img = pageImgs[job.i];
+              if (
+                !alive ||
+                job.token !== loadToken ||
+                !img ||
+                img.dataset.l !== String(job.lvl)
+              )
+                continue; // usang
+              active++;
+              getUrl(curBook, job.lvl, job.i)
+                .then(async (u) => {
+                  if (
+                    !alive ||
+                    job.token !== loadToken ||
+                    img.dataset.l !== String(job.lvl)
+                  )
+                    return;
+                  img.src = u;
+                  try {
+                    await img.decode(); // decode di belakang layar, jadi saat halaman dibuka sudah siap
+                  } catch (e) {}
+                })
+                .catch(() => {
+                  if (img.dataset.l === String(job.lvl)) img.dataset.l = "";
+                })
+                .finally(() => {
+                  active--;
+                  pump();
+                });
+            }
+          }
+
+          function wantPage(i, lvl) {
+            const img = pageImgs[i];
+            if (!img || img.dataset.l === String(lvl)) return;
+            img.dataset.l = lvl;
+            queue.push({ i, lvl, token: loadToken });
+            pump();
+          }
+
+          function stepSize() {
+            try {
+              return pageFlip.getOrientation() === "portrait" ? 1 : 2;
+            } catch (e) {
+              return 1;
+            }
+          }
+
+          // Dipanggil tiap tombol ditekan: langsung siapkan halaman yang akan dituju
+          function nudge(dir) {
+            if (!pageFlip || !pageImgs.length) return;
+            const cur = pageFlip.getCurrentPageIndex();
+            const base =
+              dir > 0 ? Math.max(cur, targetIdx) : Math.min(cur, targetIdx);
+            targetIdx = Math.max(
+              0,
+              Math.min(pageImgs.length - 1, base + dir * stepSize()),
+            );
+            refreshPages();
+          }
+
+          function refreshPages() {
+            if (!curBook || !pageImgs.length) return;
+            const cur = pageFlip ? pageFlip.getCurrentPageIndex() : 0;
+            focusIdx = targetIdx;
+            const ahead = level === 0 ? 6 : 8;
+            const lo = Math.max(0, Math.min(cur, targetIdx) - 3);
+            const hi = Math.min(
+              pageImgs.length - 1,
+              Math.max(cur, targetIdx) + ahead,
+            );
+            for (let i = lo; i <= hi; i++) wantPage(i, level);
+          }
+
+          function goPrev() {
+            if (!pageFlip) return;
+            nudge(-1);
+            pageFlip.flipPrev();
+          }
+          function goNext() {
+            if (!pageFlip) return;
+            nudge(1);
+            pageFlip.flipNext();
+          }
+          prevBtn.onclick = (e) => {
+            e.preventDefault();
+            goPrev();
+          };
+          nextBtn.onclick = (e) => {
+            e.preventDefault();
+            goNext();
+          };
+
+          /* ---------- Tautan di dalam majalah (links.json di dalam ZIP) ---------- */
+          async function showLinks(b) {
+            linksList.innerHTML = "";
+            linksSection.style.display = "none";
+            if (!b.linksEntry) return;
+            try {
+              if (!b.links) {
+                b.links = JSON.parse(
+                  new TextDecoder().decode(await entryBytes(b, b.linksEntry)),
+                );
+              }
+              if (!alive) return;
+              const seen = new Set();
+              b.links.forEach((lk) => {
+                if (!lk || !/^https?:\/\//i.test(lk.url) || seen.has(lk.url))
+                  return;
+                seen.add(lk.url);
+                const li = document.createElement("li");
+                const a = document.createElement("a");
+                a.href = lk.url;
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+                a.innerText = `[Halaman ${lk.page}] ${lk.url}`;
+                li.appendChild(a);
+                linksList.appendChild(li);
+              });
+              if (seen.size) linksSection.style.display = "block";
+            } catch (e) {
+              console.error("Gagal membaca links.json:", e);
+            }
+          }
+
+          function setPageNum(n, total) {
+            pageNumberEl.innerHTML = `<span class="pn-d">Halaman </span>${n}<span class="pn-d"> dari </span><span class="pn-m">/</span>${total}`;
+          }
+
+          function showLoading(html) {
+            loadingEl.style.display = "flex";
+            loadingMsg.innerHTML = html;
+          }
+
+          function showError(text) {
+            showLoading(errorHtml());
+            loadingMsg.querySelector("p").textContent = text;
+            loadingMsg.querySelector(".kf-retry").onclick = () => loadBook();
+          }
+
+          /* ---------- Muat majalah ---------- */
+          async function loadBook() {
+            const token = ++loadToken;
+            showLoading(
+              "Mempersiapkan Majalah...<br><span style='font-size:14px;font-weight:normal;'>Harap menunggu sebentar.</span>",
+            );
+
+            queue.length = 0;
+            targetIdx = 0;
+            focusIdx = 0;
+            const isMobile = window.innerWidth < 768;
+            fitViewer();
+
+            if (pageFlip) {
+              try {
+                pageFlip.destroy();
+              } catch (e) {}
+              pageFlip = null;
+            }
+            wrapper.innerHTML = "";
+            const containerWrapper = document.createElement("div");
+            containerWrapper.id = "flipbook";
+            wrapper.appendChild(containerWrapper);
+
+            try {
+              let b = bookCache.get(item.zip);
+              const libReady = loadScript(LIBS.pageflip);
+              if (!b) {
+                loadingMsg.textContent = "Mengunduh Majalah...";
+                b = await openBook(decode(item.zip));
+                bookCache.set(item.zip, b);
+              }
+              await libReady;
+              if (!alive || token !== loadToken) return;
+
+              curBook = b;
+              loadingMsg.textContent = "Mempersiapkan Halaman...";
+              buildQualityOptions(b);
+              applyQuality(false);
+
+              // Wadah halaman kosong dibuat sekarang; gambar dimuat sesuai kebutuhan
+              const pages = [];
+              pageImgs = [];
+              for (let i = 0; i < b.P; i++) {
+                const div = document.createElement("div");
+                div.className = "page";
+                const img = document.createElement("img");
+                img.alt = "Halaman " + (i + 1);
+                img.decoding = "async";
+                img.draggable = false;
+                img.onload = () => div.classList.add("loaded");
+                div.appendChild(img);
+                containerWrapper.appendChild(div);
+                pages.push(div);
+                pageImgs.push(img);
+              }
+
+              // Halaman 1 dan 2 dulu agar pembaca bisa langsung mulai
+              const firstUrl = await getUrl(b, level, 0);
+              if (b.P >= 2) await getUrl(b, level, 1);
+              if (!alive || token !== loadToken) return;
+              wantPage(0, level);
+              if (b.P >= 2) wantPage(1, level);
+
+              const ratio = await new Promise((resolve) => {
+                const im = new Image();
+                im.onload = () => resolve(im.naturalHeight / im.naturalWidth);
+                im.onerror = () => resolve(1.414);
+                im.src = firstUrl;
+              });
+
+              loadingMsg.textContent = "Memproses tampilan...";
+              await new Promise((resolve) => setTimeout(resolve, 100));
+              if (!alive || token !== loadToken) return;
+
+              bookRatio = ratio;
+              fitViewer();
+
+              const baseWidth = isMobile ? window.innerWidth - 20 : 550;
+              const baseHeight = baseWidth * ratio;
+
+              pageFlip = new window.St.PageFlip(containerWrapper, {
+                width: baseWidth,
+                height: baseHeight,
+                size: "stretch",
+                usePortrait: isMobile,
+                minWidth: 280,
+                maxWidth: 1000,
+                minHeight: 380,
+                maxHeight: 1500,
+                showCover: false,
+                mobileScrollSupport: true,
+                swipeDistance: 70,
+                drawShadow: !lite,
+                flippingTime: lite ? 250 : 600, // animasi singkat -> ketukan beruntun terasa lancar
+              });
+              pageFlip.loadFromHTML(pages);
+
+              pageFlip.on("flip", (e) => {
+                setPageNum(e.data + 1, pageFlip.getPageCount());
+                targetIdx = e.data;
+                refreshPages();
+              });
+              pageFlip.on("changeState", () => refreshPages());
+
+              applyQuality(false); // ukuran halaman sudah diketahui
+              refreshPages();
+              showLinks(b);
+              setPageNum(1, b.P);
+
+              setTimeout(() => {
+                if (!alive) return;
+                loadingEl.style.display = "none";
+                startOnboarding();
+                requestAnimationFrame(() => {
+                  if (pageFlip) pageFlip.update();
+                  window.dispatchEvent(new Event("resize"));
+                });
+              }, 600);
+            } catch (error) {
+              if (!alive || token !== loadToken) return;
+              console.error("Failed to load book:", error && error.message);
+              showError("Gagal memuat majalah.");
+            }
+          }
+
+          /* ---------- Zoom ---------- */
+          // Dipakai bersama oleh slider dan cubit layar
+          function applyZoom(scaleValue) {
+            const min = parseFloat(zoomSlider.min);
+            const max = parseFloat(zoomSlider.max);
+            const clamped = Math.min(max, Math.max(min, scaleValue));
+            const flipbookElement = $("#flipbook");
+
+            zoomSlider.value = clamped;
+            onZoomChanged(); // mode kualitas Otomatis ikut zoom
+
+            if (!flipbookElement) return;
+            flipbookElement.style.transform = `scale(${clamped})`;
+            const currentWidth = flipbookElement.offsetWidth;
+            const currentHeight = flipbookElement.offsetHeight;
+
+            if (clamped > 1) {
+              el.classList.add("is-zoomed");
+              wrapper.style.alignItems = "flex-start";
+              wrapper.style.justifyContent = "flex-start";
+              // kompensasi ukuran hasil transform agar area scroll benar
+              flipbookElement.style.marginRight = `${currentWidth * (clamped - 1)}px`;
+              flipbookElement.style.marginBottom = `${currentHeight * (clamped - 1)}px`;
+              zoomTooltip.classList.add("show");
+              clearTimeout(tooltipTimer);
+              tooltipTimer = setTimeout(
+                () => zoomTooltip.classList.remove("show"),
+                3500,
+              );
+            } else {
+              el.classList.remove("is-zoomed");
+              wrapper.style.alignItems = "center";
+              wrapper.style.justifyContent = "center";
+              flipbookElement.style.marginRight = "0px";
+              flipbookElement.style.marginBottom = "0px";
+              zoomTooltip.classList.remove("show");
+              clearTimeout(tooltipTimer);
+            }
+          }
+          zoomSlider.addEventListener("input", (e) =>
+            applyZoom(parseFloat(e.target.value)),
+          );
+
+          /* ---------- Swipe pintar ---------- */
+          function blockPageFlipWhenZoomed(e) {
+            const currentZoom = parseFloat(zoomSlider.value);
+            const isMultiTouch = e.touches && e.touches.length > 1;
+            if (currentZoom > 1 || isMultiTouch || isPinching)
+              e.stopPropagation();
+          }
+          // Jari pertama sudah sampai ke PageFlip sebelum jari kedua mendarat.
+          // Saat jari kedua muncul, kirim "touchend" tiruan di titik awal supaya
+          // PageFlip membatalkan sentuhannya (jarak 0 = bukan swipe) dan tidak
+          // membalik halaman ketika cubitan dilepas.
+          function cancelFlipTouch() {
+            if (!flipTouchActive) return;
+            flipTouchActive = false;
+            const t = flipTouchTarget || wrapper;
+            const ev = new Event("touchend", {
+              bubbles: true,
+              cancelable: true,
+            });
+            const pt = {
+              identifier: 0,
+              target: t,
+              clientX: touchStartX,
+              clientY: touchStartY,
+              pageX: touchStartX,
+              pageY: touchStartY,
+              screenX: touchStartX,
+              screenY: touchStartY,
+            };
+            Object.defineProperty(ev, "changedTouches", { value: [pt] });
+            Object.defineProperty(ev, "touches", { value: [] });
+            Object.defineProperty(ev, "targetTouches", { value: [] });
+            ev.kfSynthetic = true;
+            try {
+              t.dispatchEvent(ev);
+            } catch (err) {}
+          }
+
+          function handleTouchStartCapture(e) {
+            if (e.touches && e.touches.length >= 2) {
+              gestureMulti = true;
+              cancelFlipTouch();
+            } else if (e.touches && e.touches.length === 1) {
+              touchStartX = e.touches[0].clientX;
+              touchStartY = e.touches[0].clientY;
+              isVerticalScroll = false;
+              gestureMulti = false;
+              flipTouchActive =
+                parseFloat(zoomSlider.value) === 1 && !isPinching;
+              flipTouchTarget = e.target;
+            }
+            blockPageFlipWhenZoomed(e);
+          }
+          function handleTouchMoveCapture(e) {
+            const currentZoom = parseFloat(zoomSlider.value);
+            if (e.touches && e.touches.length === 1 && currentZoom === 1) {
+              const deltaX = Math.abs(e.touches[0].clientX - touchStartX);
+              const deltaY = Math.abs(e.touches[0].clientY - touchStartY);
+              if (!isVerticalScroll && deltaY > 5 && deltaY > deltaX)
+                isVerticalScroll = true;
+              // scroll vertikal: sembunyikan event dari PageFlip agar layar tidak terkunci
+              if (isVerticalScroll) {
+                e.stopPropagation();
+                return;
+              }
+            }
+            blockPageFlipWhenZoomed(e);
+          }
+          wrapper.addEventListener("touchstart", handleTouchStartCapture, true);
+          wrapper.addEventListener("touchmove", handleTouchMoveCapture, true);
+          wrapper.addEventListener("mousedown", blockPageFlipWhenZoomed, true);
+          wrapper.addEventListener("mousemove", blockPageFlipWhenZoomed, true);
+
+          /* ---------- Cubit untuk zoom (layar sentuh) ---------- */
+          function getTouchDistance(touches) {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+          }
+          function handlePinchStart(e) {
+            if (e.touches.length !== 2) return;
+            isPinching = true;
+            pinchStartDistance = getTouchDistance(e.touches);
+            pinchStartZoom = parseFloat(zoomSlider.value) || 1;
+            const fbEl = $("#flipbook");
+            if (fbEl) fbEl.style.transition = "none"; // zoom mengikuti jari tanpa jeda
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          function handlePinchMove(e) {
+            if (!isPinching || e.touches.length !== 2) return;
+            e.preventDefault();
+            e.stopPropagation();
+            applyZoom(
+              pinchStartZoom *
+                (getTouchDistance(e.touches) / pinchStartDistance),
+            );
+          }
+          function handlePinchEnd(e) {
+            if (e.kfSynthetic) return; // touchend tiruan: biarkan sampai ke PageFlip
+            // seluruh gestur 2 jari tidak boleh sampai ke PageFlip (mencegah salah baca sebagai swipe)
+            if (gestureMulti) e.stopPropagation();
+            if (e.touches.length === 0) {
+              gestureMulti = false;
+              flipTouchActive = false;
+            }
+            if (e.touches.length >= 2) return;
+            isPinching = e.touches.length === 1;
+            const fbEl = $("#flipbook");
+            if (fbEl && !isPinching) fbEl.style.transition = "";
+          }
+          const nonPassive = { capture: true, passive: false };
+          wrapper.addEventListener("touchstart", handlePinchStart, nonPassive);
+          wrapper.addEventListener("touchmove", handlePinchMove, nonPassive);
+          wrapper.addEventListener("touchend", handlePinchEnd, nonPassive);
+          wrapper.addEventListener("touchcancel", handlePinchEnd, nonPassive);
+
+          // klik kanan dinonaktifkan di area baca
+          wrapper.addEventListener("contextmenu", (e) => e.preventDefault());
+
+          /* ---------- Resize pintar ---------- */
+          // Muat ulang hanya saat berpindah mode HP <-> desktop; selain itu cukup sesuaikan ukuran.
+          function onResize() {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+              if (!alive) return;
+              const mobile = window.innerWidth < 768;
+              const widthChanged = window.innerWidth !== lastW;
+              lastW = window.innerWidth;
+              if (mobile !== lastMobile) {
+                lastMobile = mobile;
+                loadBook();
+                return;
+              }
+              if (widthChanged || isFsNow()) {
+                fitViewer();
+                if (pageFlip) {
+                  pageFlip.update();
+                  applyQuality(false);
+                  refreshPages();
+                }
+              }
+            }, 200);
+          }
+
+          function onKey(e) {
+            if (e.key === "Escape") {
+              if (tutEl.classList.contains("show")) hideTutorial();
+              else if (hintVisible()) hideHints();
+              else if (!isFsNow()) onClose();
+              return;
+            }
+            const tag = (e.target && e.target.tagName) || "";
+            if (tag === "INPUT" || tag === "SELECT") return;
+            if (e.key === "ArrowRight") goNext();
+            else if (e.key === "ArrowLeft") goPrev();
+          }
+
+          $(".kf-close").addEventListener("click", onClose);
+          $(".kf-loading-close").addEventListener("click", onClose);
+          document.addEventListener("fullscreenchange", handleFullscreenStyles);
+          document.addEventListener(
+            "webkitfullscreenchange",
+            handleFullscreenStyles,
+          );
+          window.addEventListener("resize", onResize);
+          document.addEventListener("keydown", onKey);
+
+          loadBook();
+          $(".kf-close").focus();
+
+          return function destroy() {
+            alive = false;
+            loadToken++;
+            clearTimeout(tooltipTimer);
+            clearTimeout(resizeTimer);
+            clearTimeout(hintTimer);
+            hintQueue = [];
+            queue.length = 0;
+            document.removeEventListener(
+              "fullscreenchange",
+              handleFullscreenStyles,
+            );
+            document.removeEventListener(
+              "webkitfullscreenchange",
+              handleFullscreenStyles,
+            );
+            window.removeEventListener("resize", onResize);
+            document.removeEventListener("keydown", onKey);
+            try {
+              if (isFsNow()) {
+                (document.exitFullscreen || document.webkitExitFullscreen).call(
+                  document,
+                );
+              }
+            } catch (e) {}
+            try {
+              if (pageFlip) pageFlip.destroy();
+            } catch (e) {}
+            el.remove();
+          };
+        }
+
+        function closeReader() {
+          if (!reader) return;
+          const r = reader;
+          reader = null;
+          r.destroy();
+        }
+
+        function openReader(item) {
+          closeReader();
+          const tpl = document.createElement("template");
+          tpl.innerHTML = READER_HTML.trim();
+          const el = tpl.content.firstElementChild;
+          const prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = "hidden";
+          document.body.appendChild(el);
+          const destroy = mountViewer(el, item, closeReader);
+          reader = {
+            destroy() {
+              destroy();
+              document.body.style.overflow = prevOverflow;
+            },
+          };
+        }
+
+        function toggleLiteMode() {
+          const wrapper = document.getElementById("komsos-embed-wrapper");
+          const liteBtn = document.getElementById("liteModeBtn");
+          const liteText = document.getElementById("liteModeText");
+          const liteIcon = document.getElementById("liteModeIcon");
+          wrapper.classList.toggle("lite-mode-active");
+          const isLite = wrapper.classList.contains("lite-mode-active");
+          if (isLite) {
+            liteBtn.classList.replace("bg-gray-100", "bg-green-100");
+            liteBtn.classList.replace("text-gray-700", "text-green-800");
+            liteIcon.classList.replace("fa-bolt", "fa-leaf");
+            liteIcon.classList.replace("text-amber-500", "text-green-600");
+            liteText.innerText = "Mode Lite: ON";
+          } else {
+            liteBtn.classList.replace("bg-green-100", "bg-gray-100");
+            liteBtn.classList.replace("text-green-800", "text-gray-700");
+            liteIcon.classList.replace("fa-leaf", "fa-bolt");
+            liteIcon.classList.replace("text-green-600", "text-amber-500");
+            liteText.innerText = "Mode Lite: OFF";
+          }
+        }
+
+        function autoDetectAndEnableLiteMode() {
+          let isLowSpec = false;
+          if ("deviceMemory" in navigator && navigator.deviceMemory <= 4) {
+            isLowSpec = true;
+          }
+          if (
+            "hardwareConcurrency" in navigator &&
+            navigator.hardwareConcurrency <= 4
+          ) {
+            isLowSpec = true;
+          }
+          if ("connection" in navigator) {
+            if (
+              navigator.connection.saveData === true ||
+              navigator.connection.effectiveType === "3g" ||
+              navigator.connection.effectiveType === "2g"
+            ) {
+              isLowSpec = true;
+            }
+          }
+          const wrapper = document.getElementById("komsos-embed-wrapper");
+          if (
+            isLowSpec &&
+            wrapper &&
+            !wrapper.classList.contains("lite-mode-active")
+          ) {
+            setTimeout(() => {
+              toggleLiteMode();
+            }, 100);
+          }
+        }
+
+        function hidePdfLoader() {
+          const loader = document.getElementById("pdfLoader");
+          if (loader) {
+            loader.style.opacity = "0";
+            setTimeout(() => {
+              loader.style.display = "none";
+            }, 500);
+          }
+        }
+
+        window.toggleLiteMode = toggleLiteMode;
+        // window.closeFloatingBtn = closeFloatingBtn;
+        window.scrollGallery = scrollGallery;
+        window.hidePdfLoader = hidePdfLoader;
+
+        window.refreshLibrary = () => loadData(true);
+        loadData();
+        autoDetectAndEnableLiteMode();
+      })();
+    </script>
+    <script
+      defer
+      src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"
+      onload="lucide.createIcons()"
+    ></script>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.getElementById("komsos-app");
+      if (!root) return;
+
+      function clippedByAncestor(el) {
+        for (
+          var p = el.parentElement;
+          p && p !== document.body && p !== document.documentElement;
+          p = p.parentElement
+        ) {
+          if (/(hidden|clip|auto|scroll)/.test(getComputedStyle(p).overflowX))
+            return true;
+        }
+        return false;
+      }
+      function edgeGap(side) {
+        var sib =
+          side === "top" ? "previousElementSibling" : "nextElementSibling";
+        var pad = side === "top" ? "paddingTop" : "paddingBottom";
+        var bor = side === "top" ? "borderTopWidth" : "borderBottomWidth";
+        var total = 0,
+          el = root;
+        while (
+          el &&
+          el.parentElement &&
+          el.parentElement !== document.body &&
+          el.parentElement !== document.documentElement
+        ) {
+          var n = el[sib];
+          while (n && getComputedStyle(n).display === "none") n = n[sib];
+          if (n) break;
+          var cs = getComputedStyle(el.parentElement);
+          total += (parseFloat(cs[pad]) || 0) + (parseFloat(cs[bor]) || 0);
+          el = el.parentElement;
+        }
+        return total;
+      }
+      function fit() {
+        [
+          "width",
+          "max-width",
+          "margin-left",
+          "margin-right",
+          "margin-top",
+          "margin-bottom",
+        ].forEach(function (k) {
+          root.style.removeProperty(k);
+        });
+        root.style.setProperty(
+          "margin-top",
+          -edgeGap("top") + "px",
+          "important",
+        );
+        root.style.setProperty(
+          "margin-bottom",
+          -edgeGap("bottom") + "px",
+          "important",
+        );
+        if (clippedByAncestor(root)) return;
+        var vw = document.documentElement.clientWidth;
+        var left = root.getBoundingClientRect().left;
+        root.style.setProperty("width", vw + "px", "important");
+        root.style.setProperty("max-width", "none", "important");
+        root.style.setProperty("margin-left", -left + "px", "important");
+        root.style.setProperty("margin-right", "0", "important");
+      }
+      fit();
+      window.addEventListener("resize", fit);
+      window.addEventListener("orientationchange", fit);
+      window.addEventListener("load", fit);
+      if (document.readyState === "loading")
+        document.addEventListener("DOMContentLoaded", fit);
+
+      var BLEND_PAGE = true;
+      var BLEND_COLOR = "#faf6f0";
+      function blendPage() {
+        if (!BLEND_PAGE) return;
+        var im = "important";
+        document.documentElement.style.setProperty(
+          "background-color",
+          BLEND_COLOR,
+          im,
+        );
+        document.body.style.setProperty("background-color", BLEND_COLOR, im);
+        for (
+          var p = root.parentElement;
+          p && p !== document.body;
+          p = p.parentElement
+        ) {
+          p.style.setProperty("background-color", "transparent", im);
+          p.style.setProperty("background-image", "none", im);
+        }
+      }
+      blendPage();
+
+      function reveal() {
+        if (root.getAttribute("data-ready") === "1") return;
+        root.setAttribute("data-ready", "1");
+        fit();
+      }
+      var t0 = Date.now();
+      function waitForStyles() {
+        var ok = false;
+        try {
+          var cs = getComputedStyle(root.querySelector(".komsos-probe"));
+          ok =
+            cs.position === "fixed" &&
+            cs.backgroundColor === "rgb(146, 86, 36)";
+        } catch (e) {}
+        if (ok || Date.now() - t0 > 6000) reveal();
+        else setTimeout(waitForStyles, 50);
+      }
+      function setTailwindConfig() {
+        tailwind.config = {
+          important: "#komsos-app",
+          corePlugins: { preflight: false },
+          theme: {
+            extend: {
+              fontFamily: { sans: ['"Plus Jakarta Sans"', "sans-serif"] },
+              colors: {
+                komsos: {
+                  brown: "#925624",
+                  brownDark: "#6e3e18",
+                  brownLight: "#b67439",
+                  cream: "#FAF6F0",
+                  creamDark: "#F2E8DC",
+                  creamAccent: "#FFFDF9",
+                  gold: "#D99B26",
+                  textDark: "#2C1D11",
+                },
+              },
+              animation: {
+                "float-slow": "float 5s ease-in-out infinite",
+                "float-delay": "float 5s ease-in-out 2.5s infinite",
+              },
+              keyframes: {
+                float: {
+                  "0%, 100%": { transform: "translateY(0px)" },
+                  "50%": { transform: "translateY(-10px)" },
+                },
+              },
+            },
+          },
+        };
+      }
+      if (window.tailwind) {
+        setTailwindConfig();
+        waitForStyles();
+      } else {
+        var tw = document.createElement("script");
+        tw.src = "https://cdn.tailwindcss.com";
+        tw.async = true;
+        tw.onload = function () {
+          setTailwindConfig();
+          waitForStyles();
+        };
+        tw.onerror = reveal;
+        document.head.appendChild(tw);
+      }
+    })();
+  </script>
+</div>
