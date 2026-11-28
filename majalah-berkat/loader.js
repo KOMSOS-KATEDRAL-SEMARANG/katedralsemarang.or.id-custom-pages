@@ -1,5 +1,5 @@
 (async function () {
-  const BASE = "https://katedralsemarang.workers.dev/majalah-berkat";
+  const BASE = "https://katedralsemarang.mkikatedral.workers.dev/majalah-berkat";
   // Refreshes browser cache every 5 minutes after a git push
   const ver = Math.floor(Date.now() / (5 * 60 * 1000));
   const root = document.getElementById("misa-widget-root");
