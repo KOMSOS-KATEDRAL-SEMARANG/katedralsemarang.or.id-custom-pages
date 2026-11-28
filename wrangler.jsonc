@@ -35,6 +35,9 @@
       "/linktree/",
       "/linktree/index.html",
       "/linktree/loader.js",
+      "/pernikahan/",
+      "/pernikahan/index.html",
+      "/pernikahan/loader.js",
     ],
   },
 }

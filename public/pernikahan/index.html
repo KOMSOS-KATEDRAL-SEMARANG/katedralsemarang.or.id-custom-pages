@@ -1,0 +1,2008 @@
+<!-- ===== PENGUMUMAN PERNIKAHAN — paste into a WordPress "Custom HTML" block ===== -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- the announcement data comes from Google Apps Script: connect early -->
+<link rel="preconnect" href="https://script.google.com" crossorigin />
+<link
+  rel="preconnect"
+  href="https://script.googleusercontent.com"
+  crossorigin
+/>
+<!-- Structured data (invisible). The script below refreshes it with the live list + last-updated date -->
+<script type="application/ld+json" id="pp-jsonld">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Pengumuman Pernikahan - Gereja Katedral Semarang",
+        "description": "Pengumuman Sakramen Pernikahan umat Gereja Katedral Semarang.",
+        "inLanguage": "id",
+        "publisher": {
+          "@type": "Church",
+          "name": "Gereja Katedral Semarang",
+          "url": "https://katedralsemarang.or.id/"
+        }
+      }
+    ]
+  }
+</script>
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Great+Vibes&display=swap"
+  rel="stylesheet"
+/>
+<style>
+  #pp-app {
+    --pp-navy: #1f2b46;
+    --pp-brass: #a37f2e;
+    --pp-brass-soft: #d9c28a;
+    --pp-paper: #f6f3ec;
+    --pp-ink: #2b2f3a;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    color: var(--pp-ink);
+    box-sizing: border-box;
+  }
+  #pp-app * {
+    box-sizing: border-box;
+  }
+  /* ---------- header ---------- */
+  #pp-app .pp-head {
+    text-align: center;
+    margin: 0 0 36px;
+  }
+  #pp-app .pp-title {
+    margin: 0 0 10px;
+    padding: 0;
+    border: 0;
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-weight: 700;
+    font-size: clamp(26px, 4.4vw, 42px);
+    letter-spacing: 0.14em;
+    line-height: 1.15;
+    color: var(--pp-navy);
+  }
+  #pp-app .pp-rule {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    color: var(--pp-brass);
+    margin: 0 auto 12px;
+    max-width: 360px;
+  }
+  #pp-app .pp-rule::before,
+  #pp-app .pp-rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pp-brass));
+  }
+  #pp-app .pp-rule::after {
+    transform: scaleX(-1);
+  }
+  #pp-app .pp-rule svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  #pp-app .pp-updated {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #5b6070;
+  }
+  #pp-app .pp-status {
+    text-align: center;
+    font-size: 20px;
+    font-style: italic;
+    color: #5b6070;
+    padding: 40px 0;
+  }
+  /* ---------- gallery: 2 large cards per row, 1 on tablet/phone ---------- */
+  #pp-app .pp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 32px;
+    grid-auto-rows: 1fr; /* DYNAMIC HEIGHT: every row = height of the tallest card */
+  }
+  @media (max-width: 899px) {
+    #pp-app .pp-grid {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 580px;
+      margin: 0 auto;
+    }
+  }
+  #pp-app .pp-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  /* --u = 1% of the card width (set by JS), so all type scales with the card */
+  /* Front and back are stacked in the same grid cell, so they always have the
+     same size: the card is --h units tall at minimum and grows if the back
+     needs more room (nothing gets clipped). */
+  #pp-app .pp-card {
+    --u: 5px;
+    --h: 80; /* MINIMUM height (in --u units); the card grows beyond this to fit the longest back */
+    width: 100%;
+    display: flex;
+    flex: 1 1 auto;
+    perspective: 1600px;
+    cursor: pointer;
+    outline: none;
+  }
+  @media (max-width: 560px) {
+    #pp-app .pp-card {
+      --h: 140; /* Keeps the phone card taller */
+    }
+    #pp-app .pp-front {
+      justify-content: center; /* ADDED: Centers everything vertically */
+    }
+    #pp-app .pp-front .pp-pbox {
+      flex: 0 1 60%; /* CHANGED: Limits image box height so it doesn't push names down */
+      width: 100%;
+    }
+    #pp-app .pp-front .pp-fnames {
+      flex: 0 0 auto; /* CHANGED: Allows names to sit naturally at their exact size */
+    }
+    #pp-app .pp-card .pp-intro {
+      font-size: max(14.5px, calc(var(--u) * 4));
+      line-height: 1.35;
+    }
+    #pp-app .pp-card .pp-parents {
+      font-size: max(12px, calc(var(--u) * 1));
+      line-height: 1.35;
+    }
+    #pp-app .pp-card .pp-ling {
+      font-size: max(12px, calc(var(--u) * 1));
+      line-height: 1.35;
+    }
+    #pp-app .pp-card .pp-kicker {
+      font-size: max(14.5px, calc(var(--u) * 4.5));
+      line-height: 1.35;
+    }
+    #pp-app .pp-card .pp-foot {
+      font-size: max(12px, calc(var(--u) * 1));
+      line-height: 1.35;
+    }
+  }
+  #pp-app .pp-inner {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    display: grid;
+    transform-style: preserve-3d;
+    transition: transform 0.85s cubic-bezier(0.45, 0.1, 0.2, 1);
+  }
+  @media (hover: hover) {
+    #pp-app .pp-card:hover .pp-inner {
+      transform: rotateY(180deg);
+    }
+  }
+  #pp-app .pp-card:focus-visible .pp-inner,
+  #pp-app .pp-card.is-flipped .pp-inner {
+    transform: rotateY(180deg);
+  }
+  #pp-app .pp-card:focus-visible {
+    outline: 2px solid var(--pp-brass);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #pp-app .pp-inner {
+      transition-duration: 0.01s;
+    }
+  }
+  #pp-app .pp-face {
+    position: relative;
+    grid-area: 1 / 1;
+    min-height: calc(var(--u) * var(--h));
+    overflow: hidden;
+    border-radius: calc(var(--u) * 1.2);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    box-shadow:
+      0 12px 30px rgba(31, 43, 70, 0.22),
+      0 2px 6px rgba(31, 43, 70, 0.14);
+  }
+  /* ---------- photo box (gallery front): transparent, so it blends into the card.
+     The photo is never cropped and the border hugs the photo itself. ---------- */
+  /* ---------- photo box (gallery front) ---------- */
+  #pp-app .pp-pbox {
+    position: relative;
+    overflow: hidden;
+    background: transparent;
+  }
+  /* brass loading spinner shown while the photo is downloading */
+  #pp-app .pp-pbox.is-loading::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: calc(var(--u) * 8);
+    height: calc(var(--u) * 8);
+    border: calc(var(--u) * 0.5) solid rgba(217, 194, 138, 0.25);
+    border-top-color: var(--pp-brass-soft);
+    border-radius: 50%;
+    animation: pp-spin 0.85s linear infinite !important;
+    pointer-events: none;
+  }
+  @keyframes pp-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  #pp-app .pp-pbox .pp-img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    border: calc(var(--u) * 0.5) solid var(--pp-brass-soft);
+    border-radius: calc(var(--u) * 0.4);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  #pp-app .pp-pbox.is-loaded .pp-img {
+    opacity: 1;
+  }
+  #pp-app .pp-pbox.pp-noimg {
+    background: radial-gradient(circle at 50% 40%, #34456d 0%, #1f2b46 75%);
+  }
+  /* ---------- front ---------- */
+  #pp-app .pp-front {
+    contain: size; /* front ignores its own content size and stretches to the back's height */
+    background: var(--pp-navy);
+    display: flex;
+    flex-direction: column;
+    justify-content: center; /* ADDED: Centers contents vertically */
+    gap: calc(var(--u) * 2.2);
+    padding: calc(var(--u) * 3.6);
+  }
+  #pp-app .pp-front::before {
+    /* brass inner frame */
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * 1.5);
+    border: 1px solid rgba(217, 194, 138, 0.8);
+    border-radius: calc(var(--u) * 0.5);
+    pointer-events: none;
+  }
+  #pp-app .pp-front .pp-pbox {
+    flex: 0 1 60%; /* CHANGED: Limits photo height to allow space for names */
+    width: 100%; /* ADDED */
+    min-height: 0;
+    border-radius: calc(var(--u) * 0.5);
+  }
+  /* names stacked and centered:  GROOM / & / BRIDE */
+  #pp-app .pp-fnames {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #fff;
+    gap: calc(var(--u) * 0.2);
+    padding: calc(var(--u) * 0.8) calc(var(--u) * 1.5);
+  }
+  #pp-app .pp-fname {
+    font-family: "Great Vibes", cursive, Georgia, serif;
+    font-size: calc(var(--u) * 7);
+    line-height: 1.2;
+    font-weight: 400;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: normal !important; /* CHANGED */
+    word-break: keep-all !important; /* CHANGED: Prevents slicing, triggers JS shrinker */
+  }
+  #pp-app .pp-amp {
+    font-style: italic;
+    font-size: calc(
+      var(--u) * 7
+    ); /* CHANGED: Was 4.5. Now matches the name size */
+    color: var(--pp-brass-soft);
+    line-height: 1;
+  }
+  /* ---------- paper (card back + downloaded card) ---------- */
+  #pp-app .pp-paper {
+    position: relative;
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0) 60%
+      ),
+      var(--pp-paper);
+    color: var(--pp-ink);
+  }
+  #pp-app .pp-paper::before {
+    /* double brass border */
+    content: "";
+    position: absolute;
+    inset: calc(var(--u) * 2.2);
+    border: calc(var(--u) * 0.45) double var(--pp-brass);
+    pointer-events: none;
+  }
+  #pp-app .pp-back {
+    transform: rotateY(180deg);
+    display: flex;
+  }
+  #pp-app .pp-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: auto;
+    padding: calc(var(--u) * 5) calc(var(--u) * 6);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: calc(var(--u) * 1.1);
+  }
+  #pp-app .pp-cross {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+    color: var(--pp-brass);
+  }
+  #pp-app .pp-cross svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #pp-app .pp-kicker {
+    font-weight: 700;
+    font-size: calc(var(--u) * 3.3);
+    letter-spacing: 0.2em;
+    color: var(--pp-navy);
+  }
+  #pp-app .pp-intro {
+    font-style: italic;
+    font-size: calc(var(--u) * 3.2);
+    line-height: 1.3;
+    color: #5b6070;
+  }
+  #pp-app .pp-couple {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: calc(var(--u) * 1);
+    font-weight: lighter;
+  }
+  #pp-app .pp-person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--u) * 0.5);
+    margin-top: calc(var(--u) * 0.6);
+    width: 100%;
+    min-width: 0;
+  }
+  #pp-app .pp-name {
+    /* words never break mid-word; JS (fitNames) shrinks the font if one word is too wide */
+    font-family: "Great Vibes", cursive, Georgia, serif;
+    font-size: calc(var(--u) * 7);
+    line-height: 1.12;
+    color: var(--pp-navy);
+    font-weight: 400;
+    width: 100%;
+    text-align: center;
+    overflow-wrap: normal !important; /* CHANGED */
+    word-break: keep-all !important; /* CHANGED: Prevents slicing, triggers JS shrinker */
+  }
+  #pp-app .pp-parents {
+    font-size: calc(var(--u) * 3.4);
+    line-height: 1.28;
+    font-weight: 500;
+  }
+  #pp-app .pp-ling {
+    font-size: calc(var(--u) * 3.4);
+    font-style: italic;
+    color: var(--pp-brass);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+  #pp-app .pp-dengan {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 2.2);
+    width: 70%;
+    margin: calc(var(--u) * 1.2) 0;
+    font-size: calc(var(--u) * 3.1);
+    letter-spacing: 0.35em;
+    color: var(--pp-brass);
+    font-weight: 700;
+  }
+  #pp-app .pp-dengan::before,
+  #pp-app .pp-dengan::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--pp-brass-soft);
+  }
+  /* landscape cards: groom | DENGAN | bride side by side */
+  @media (min-width: 561px) {
+    #pp-app .pp-card .pp-content {
+      padding: calc(var(--u) * 4.2) calc(var(--u) * 6);
+    }
+    #pp-app .pp-card .pp-couple {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 0 calc(var(--u) * 1.5);
+    }
+    #pp-app .pp-card .pp-dengan {
+      flex-direction: column;
+      width: auto;
+      align-self: stretch;
+      margin: 0;
+      letter-spacing: 0.15em;
+      gap: calc(var(--u) * 1.2);
+    }
+    #pp-app .pp-card .pp-dengan::before,
+    #pp-app .pp-card .pp-dengan::after {
+      width: 1px;
+      height: auto;
+      min-height: calc(var(--u) * 3);
+    }
+  }
+  #pp-app .pp-when {
+    margin-top: calc(var(--u) * 1.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--u) * 0.3);
+  }
+  #pp-app .pp-when small {
+    font-size: calc(var(--u) * 3.8);
+    font-style: italic;
+    color: #5b6070;
+  }
+  #pp-app .pp-when strong {
+    font-size: calc(var(--u) * 4.4);
+    font-weight: 700;
+    color: var(--pp-navy);
+    letter-spacing: 0.03em;
+  }
+  #pp-app .pp-foot {
+    margin-top: calc(var(--u) * 0.8);
+    font-style: italic;
+    font-size: calc(var(--u) * 2.9);
+    color: #6d7282;
+    line-height: 1.3;
+  }
+  /* hint lives on <body> (outside #pp-app's stacking context) so no theme navbar can cover it */
+  .pp-hint {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    z-index: 2147483000;
+    max-width: min(92vw, 540px);
+    padding: 12px 22px;
+    border-radius: 18px;
+    background: #1f2b46;
+    color: #fff;
+    border: 1px solid #d9c28a;
+    box-shadow: 0 10px 28px rgba(31, 43, 70, 0.35);
+    font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+    opacity: 0;
+    transform: translate(-50%, 16px);
+    transition:
+      opacity 0.4s,
+      transform 0.4s;
+    pointer-events: none;
+  }
+  .pp-hint.is-on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  /* ---------- download button ---------- */
+  #pp-app .pp-dl {
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    padding: 9px 24px;
+    border-radius: 999px;
+    border: 1px solid var(--pp-brass);
+    background: transparent;
+    color: var(--pp-navy);
+    transition:
+      background 0.2s,
+      color 0.2s;
+  }
+  #pp-app .pp-dl:not([disabled]):hover,
+  #pp-app .pp-dl:not([disabled]):focus-visible {
+    background: var(--pp-navy);
+    color: #fff;
+    border-color: var(--pp-navy);
+  }
+  #pp-app .pp-dl[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  /* ---------- off-screen full card used for PNG export (portrait, 600px wide) ---------- */
+  #pp-app .pp-offscreen {
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    pointer-events: none;
+  }
+  #pp-app .pp-full {
+    --u: 6px;
+    width: 600px;
+  }
+  /* small watermark on the lower border of the downloaded card */
+  #pp-app .pp-full .pp-content {
+    padding-bottom: calc(var(--u) * 8);
+  }
+  /* remove the solid bottom border on the exported card so the split border replaces it */
+  #pp-app .pp-full::before {
+    border-bottom: none;
+  }
+  /* sits BETWEEN two flex border lines on the bottom edge with a transparent background */
+  #pp-app .pp-watermark {
+    position: absolute;
+    left: calc(var(--u) * 2.2);
+    right: calc(var(--u) * 2.2);
+    bottom: calc(var(--u) * 2.425); /* centre of the bottom border line */
+    transform: translateY(50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 1.2);
+    white-space: nowrap;
+    background: transparent;
+    font-size: calc(var(--u) * 2.7);
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--pp-brass);
+    pointer-events: none;
+  }
+  #pp-app .pp-watermark::before,
+  #pp-app .pp-watermark::after {
+    content: "";
+    flex: 1;
+    height: 0;
+    border-bottom: calc(var(--u) * 0.45) double var(--pp-brass);
+  }
+  #pp-app .pp-gold .pp-watermark {
+    color: #7a5b14;
+  }
+  /* downloaded card: no box, just the photo with its own border */
+  #pp-app .pp-full .pp-xphoto {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: calc(var(--u) * 0.5) solid var(--pp-brass);
+    margin: calc(var(--u) * 0.8) 0;
+  }
+  /* ==================================================================
+     SPECIAL EDITION: golden rose background, "today" cards, lite mode
+     ================================================================== */
+  #pp-app {
+    position: relative;
+    isolation: isolate;
+  }
+  #pp-app .pp-head,
+  #pp-app .pp-status,
+  #pp-app .pp-grid {
+    position: relative;
+    z-index: 1;
+  }
+  /* ---------- golden outline roses in the background (subtle) ---------- */
+  #pp-app .pp-bgdeco {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #pp-app .pp-deco {
+    position: absolute;
+    width: 190px;
+    opacity: 0.28;
+    transform-origin: 50% 90%;
+    animation: pp-sway 9s ease-in-out infinite alternate;
+  }
+  #pp-app .pp-deco svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  #pp-app .pp-deco-tl {
+    top: -6px;
+    left: -12px;
+    --r: -18deg;
+  }
+  #pp-app .pp-deco-tr {
+    top: -6px;
+    right: -12px;
+    --r: 18deg;
+    transform: scaleX(-1);
+    animation-name: pp-sway-r;
+  }
+  #pp-app .pp-strip {
+    display: none;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 150px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 620' width='280' height='620' fill='none' stroke='%23a37f2e' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cdefs%3E%3Cg id='r'%3E%3Cpath vector-effect='non-scaling-stroke' d='M77.4 39.2 L79.6 41.6 L81.3 44.5 L82.0 47.6 L81.9 49.2 L81.5 50.8 L79.3 55.2 L78.7 61.4 L77.5 64.3 L75.6 66.9 L74.4 68.0 L71.5 69.7 L69.6 70.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M77.6 42.1 L79.1 44.9 L79.7 47.8 L79.2 50.7 L76.9 54.7 L76.6 60.5 L75.5 63.3 L73.9 65.8 L72.8 66.8 L70.4 68.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M77.0 54.8 L71.6 53.8'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M71.1 61.6 L71.5 62.2 L71.3 65.2 L70.5 68.3 L69.1 71.2 L67.2 73.9 L66.0 75.1 L64.6 76.0 L61.5 77.4 L58.1 78.2 L54.7 78.5 L47.9 78.9 L44.5 78.8 L41.2 78.1 L39.6 77.4 L36.8 75.6 L34.7 73.2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M69.9 65.9 L68.0 70.0 L66.1 72.4 L63.6 74.2 L60.6 75.4 L54.4 76.4 L44.9 76.7 L41.8 76.1 L40.3 75.6 L37.6 73.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M43.6 72.1 L42.4 73.2 L40.6 73.8 L38.9 74.0 L35.7 73.6 L32.7 72.3 L30.0 70.7 L23.7 65.7 L22.7 64.4 L20.9 60.0 L18.7 55.7 L18.6 52.5 L20.2 46.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M37.9 72.7 L35.1 71.7 L32.6 70.2 L26.7 65.5 L24.7 63.3 L23.2 59.2 L21.0 55.3 L20.9 52.3 L21.5 49.8'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M24.2 58.9 L28.6 57.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M26.8 54.1 L24.8 53.5 L22.3 51.0 L20.6 48.2 L20.2 46.7 L20.0 45.1 L20.3 42.0 L21.3 39.1 L23.6 35.0 L28.2 28.3 L30.7 26.0 L32.1 25.1 L33.7 24.4 L37.1 23.5 L40.6 23.4 L45.3 23.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M22.7 49.7 L21.9 46.8 L21.8 45.4 L22.2 42.5 L24.0 38.6 L28.9 31.1 L32.1 27.8 L34.9 26.2 L38.0 25.3 L42.2 25.2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M39.1 30.0 L39.4 27.6 L40.4 26.4 L41.6 25.4 L44.4 24.1 L50.6 22.5 L55.7 21.7 L59.2 21.8 L60.9 22.2 L65.1 25.1 L69.4 27.5 L70.6 28.5 L73.6 32.3 L76.1 36.2 L77.3 39.0 L77.6 40.5 L77.4 43.5 L76.9 45.1 L75.9 46.6 L74.4 47.6'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M43.3 26.0 L47.6 24.9 L55.3 23.7 L58.5 23.8 L60.1 24.3 L63.9 27.1 L68.0 29.2 L70.1 31.3 L73.7 35.9 L75.2 38.3 L76.1 41.0 L76.3 42.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M63.4 27.9 L61.5 31.1'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M71.5 54.0 L71.9 56.9 L71.8 59.4 L71.1 61.8 L69.6 63.9 L68.6 64.7 L64.9 66.3 L62.1 68.7 L58.8 70.6 L55.0 71.6 L52.4 71.5 L50.9 71.1'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M70.4 55.3 L70.5 57.6 L70.0 59.9 L69.0 62.0 L68.2 62.9 L67.2 63.6 L63.7 65.0 L60.3 68.0 L58.2 69.1 L55.9 69.9 L52.8 70.2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M63.6 64.9 L60.9 61.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M58.0 65.2 L57.6 66.8 L56.8 67.6 L54.9 69.0 L51.6 70.8 L49.1 71.8 L46.5 72.2 L42.5 71.8 L40.0 70.8 L37.8 69.4 L31.9 64.6 L29.7 61.7 L28.9 59.4 L28.8 57.7'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M54.7 68.1 L50.4 70.0 L47.9 70.6 L45.4 70.7 L43.0 70.2 L39.7 68.6 L34.1 64.3 L31.6 61.9 L30.7 60.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M37.1 62.4 L35.1 62.8 L33.7 62.5 L32.6 62.0 L30.8 60.5 L27.6 55.6 L25.6 51.1 L25.7 48.6 L26.4 46.3 L27.0 42.7 L29.1 39.7 L33.1 35.8'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M32.5 60.7 L30.6 58.1 L28.6 54.2 L27.7 52.1 L27.3 49.9 L28.2 46.6 L28.7 43.3 L29.9 41.3 L32.5 38.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M29.1 46.7 L31.7 47.1'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M33.7 42.5 L32.8 41.2 L32.4 38.6 L32.6 37.4 L33.5 35.1 L35.9 32.4 L40.4 30.0 L46.4 27.6 L50.4 27.0 L54.4 27.8 L56.7 29.0 L59.2 30.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M33.4 38.0 L34.4 35.9 L36.9 33.5 L40.0 31.9 L46.7 29.3 L49.1 28.7 L51.6 28.7 L54.1 29.3 L57.2 31.0'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M52.4 33.3 L53.2 32.4 L54.4 31.8 L57.0 31.1 L61.1 31.0 L63.6 31.7 L65.7 33.1 L67.6 34.8 L68.9 36.9 L70.4 40.2 L73.1 42.9 L73.8 44.0 L74.2 45.2 L74.4 47.6 L73.3 51.2 L71.2 54.4 L68.8 57.0 L67.8 57.6 L66.2 57.9'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M56.7 32.0 L59.2 31.9 L61.6 32.5 L64.7 34.3 L67.0 36.9 L68.7 40.9 L71.4 43.4 L72.1 44.4 L72.7 46.6 L72.5 48.9 L71.2 52.2 L69.4 55.0'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M68.8 40.9 L65.1 42.7'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M65.2 43.0 L66.9 46.4 L67.9 49.6 L68.2 53.0 L67.7 55.3 L66.6 57.3 L65.0 59.1 L62.2 61.2 L58.7 63.1'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M65.2 45.4 L66.8 50.7 L66.9 52.8 L66.4 54.9 L65.4 56.8 L63.9 58.5 L60.0 61.3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M60.8 57.1 L61.2 58.4 L60.9 59.4 L59.4 62.2 L57.9 63.9 L54.9 65.9 L51.4 66.7 L48.9 66.6 L45.4 65.9 L39.8 63.7 L37.0 61.5 L35.8 59.5 L35.4 58.1'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M59.5 60.7 L57.4 63.1 L55.6 64.4 L53.5 65.2 L51.3 65.5 L47.9 65.2 L42.5 63.6 L39.6 62.1 L37.5 60.2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M43.2 60.8 L41.7 61.4 L40.5 61.4 L38.2 60.7 L36.4 59.4 L34.4 56.8 L33.0 53.8 L31.9 50.6 L31.6 48.3 L32.3 44.9 L34.2 41.9 L37.9 39.0 L41.7 37.0'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M38.8 60.2 L36.6 58.0 L35.0 55.4 L33.3 50.5 L33.0 47.4 L33.5 45.3 L35.3 42.5 L36.9 41.0 L40.2 38.8'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M39.1 42.6 L38.9 41.2 L39.7 39.4 L41.8 36.9 L44.4 34.7 L46.6 33.7 L49.0 33.1 L51.5 33.2 L53.9 33.7 L57.3 35.1 L60.4 36.7 L63.1 38.9 L64.5 40.7 L65.2 42.8 L65.3 45.1 L64.3 48.2 L63.1 49.2'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M40.8 39.2 L43.9 36.3 L46.9 34.8 L49.1 34.3 L52.5 34.6 L55.7 35.7 L58.7 37.2 L62.2 39.6 L64.0 42.3 L64.5 45.3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M61.4 47.2 L61.9 48.2 L62.3 50.2 L61.8 53.2 L59.9 56.9 L57.8 59.4 L54.8 61.1 L52.6 61.6 L50.3 61.5 L46.9 60.5'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M51.7 58.4 L50.9 59.4 L49.0 60.3 L46.9 60.5 L44.7 60.1 L42.8 59.1 L41.1 57.8 L38.5 54.5 L37.2 51.5 L37.1 48.3 L38.4 45.3 L39.8 43.7 L41.5 42.4'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M41.1 47.7 L40.5 46.7 L40.8 43.8 L42.5 41.2 L44.2 39.9 L46.3 39.0 L49.6 38.6 L53.0 38.8 L55.2 39.3 L57.3 40.2 L59.1 41.5 L60.4 43.3 L61.1 45.3 L61.4 47.3 L61.0 50.2 L59.9 52.7 L58.9 53.3'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M55.3 44.8 L56.5 45.9 L57.5 47.6 L58.1 50.2 L58.0 52.3 L57.1 54.2 L56.1 55.2 L54.1 56.3 L52.1 56.7'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M54.1 54.4 L54.0 55.2 L53.1 56.1 L50.6 57.1 L47.1 56.9 L44.4 55.7 L42.8 54.2 L42.1 52.2 L42.1 50.2 L42.8 47.6'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M44.0 51.9 L43.3 51.6 L42.6 49.8 L43.1 46.7 L44.0 44.9 L45.0 43.9 L46.2 43.0 L47.6 42.5 L49.1 42.4 L51.3 42.7 L54.5 44.1 L55.9 45.5 L56.5 46.7 L56.5 48.0 L56.0 48.7'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M50.5 50.3 L50.3 50.9 L49.7 51.3 L48.9 51.2 L48.1 50.8 L47.6 49.5 L48.1 48.0 L48.9 47.3 L50.0 46.9 L51.3 46.9 L52.6 47.4 L53.6 48.3 L54.3 49.5 L54.4 51.0 L54.1 52.2'/%3E%3C/g%3E%3C/defs%3E%3Cpath d='M138 178C200 240 120 320 174 390'/%3E%3Cpath d='M198 462C192 500 135 490 100 512'/%3E%3Cpath d='M165.0 250.0 L165.5 244.0 L167.6 241.5 L169.3 237.9 L172.0 236.7 L174.2 234.3 L177.5 234.1 L180.1 232.6 L183.6 233.2 L186.6 232.4 L190.4 233.5 L193.5 233.1 L197.6 234.8 L197.6 234.8 L196.3 239.0 L194.0 241.2 L192.4 244.8 L189.9 246.5 L188.0 249.6 L185.2 250.7 L182.9 253.0 L179.7 253.1 L177.0 254.5 L173.2 253.5 L169.9 253.4 L165.0 250.0Z'/%3E%3Cpath d='M165.0 250.0 L195.3 235.9M170.4 247.5 L173.2 243.1M170.4 247.5 L175.5 248.2M175.9 244.9 L177.7 238.7M175.9 244.9 L181.8 247.5M181.3 242.4 L182.9 235.5M181.3 242.4 L187.6 245.7M186.8 239.9 L188.6 233.6M186.8 239.9 L192.7 242.4M192.2 237.3 L194.9 233.0M192.2 237.3 L197.3 238.0'/%3E%3Cpath d='M146.0 312.0 L145.5 317.6 L143.5 320.1 L141.9 323.4 L139.3 324.5 L137.3 326.8 L134.2 327.0 L131.8 328.4 L128.4 327.9 L125.6 328.7 L122.0 327.6 L119.0 327.9 L115.2 326.4 L115.2 326.4 L116.5 322.4 L118.6 320.4 L120.1 316.9 L122.5 315.3 L124.3 312.4 L126.9 311.4 L129.1 309.2 L132.1 309.0 L134.7 307.8 L138.2 308.7 L141.4 308.7 L146.0 312.0Z'/%3E%3Cpath d='M146.0 312.0 L117.3 325.4M140.9 314.4 L138.3 318.5M140.9 314.4 L136.0 313.7M135.7 316.8 L134.0 322.7M135.7 316.8 L130.1 314.4M130.6 319.2 L129.1 325.7M130.6 319.2 L124.7 316.1M125.5 321.6 L123.7 327.5M125.5 321.6 L119.8 319.1M120.3 324.0 L117.7 328.1M120.3 324.0 L115.5 323.3'/%3E%3Cpath d='M160.0 350.0 L163.8 346.8 L166.6 346.5 L169.6 345.4 L172.0 346.3 L174.7 346.2 L176.7 348.0 L179.1 348.6 L180.9 351.1 L183.1 352.3 L184.7 355.2 L186.8 356.9 L188.2 360.3 L188.2 360.3 L184.9 361.9 L182.3 361.9 L179.2 363.1 L176.7 362.6 L173.8 363.3 L171.5 362.3 L168.8 362.3 L166.8 360.5 L164.5 359.7 L162.8 356.9 L160.9 354.9 L160.0 350.0Z'/%3E%3Cpath d='M160.0 350.0 L186.2 359.5M164.7 351.7 L168.9 350.7M164.7 351.7 L167.3 355.1M169.4 353.4 L174.2 350.8M169.4 353.4 L171.4 358.5M174.1 355.1 L179.1 352.0M174.1 355.1 L175.9 360.8M178.8 356.8 L183.6 354.3M178.8 356.8 L180.8 361.9M183.5 358.6 L187.7 357.6M183.5 358.6 L186.1 362.0'/%3E%3Cpath d='M190.0 490.0 L185.1 492.8 L182.0 492.6 L178.3 493.2 L175.9 491.7 L172.9 491.3 L171.0 489.0 L168.4 487.8 L166.9 484.7 L164.7 482.9 L163.5 479.3 L161.5 477.1 L160.6 473.0 L160.6 473.0 L164.5 471.8 L167.5 472.4 L171.2 471.6 L173.8 472.7 L177.3 472.4 L179.6 474.0 L182.6 474.5 L184.5 476.9 L186.9 478.3 L188.2 481.7 L190.0 484.3 L190.0 490.0Z'/%3E%3Cpath d='M190.0 490.0 L162.6 474.2M185.1 487.2 L180.2 487.4M185.1 487.2 L182.9 482.8M180.2 484.3 L174.4 486.3M180.2 484.3 L178.9 478.3M175.3 481.5 L169.1 484.1M175.3 481.5 L174.4 474.9M170.4 478.7 L164.5 480.6M170.4 478.7 L169.1 472.6M165.5 475.8 L160.6 476.1M165.5 475.8 L163.3 471.5'/%3E%3Cuse href='%23r' transform='translate(25.0 3.0) rotate(-10 50 50) scale(2.1)'/%3E%3Cuse href='%23r' transform='translate(145.0 365.0) rotate(30 50 50) scale(1.2)'/%3E%3Cuse href='%23r' transform='translate(32.0 495.0) rotate(-20 50 50) scale(1.2)'/%3E%3Ccircle cx='238' cy='58' r='2.2'/%3E%3Ccircle cx='40' cy='300' r='2'/%3E%3Ccircle cx='240' cy='250' r='1.6'/%3E%3C/svg%3E")
+      repeat-y;
+    background-size: 150px auto;
+    opacity: 0.3;
+  }
+  #pp-app .pp-strip-l {
+    left: 6px;
+  }
+  #pp-app .pp-strip-r {
+    right: 6px;
+    transform: scaleX(-1);
+  }
+  @keyframes pp-sway {
+    from {
+      transform: rotate(-20deg);
+    }
+    to {
+      transform: rotate(-14deg);
+    }
+  }
+  @keyframes pp-sway-r {
+    from {
+      transform: scaleX(-1) rotate(-20deg);
+    }
+    to {
+      transform: scaleX(-1) rotate(-14deg);
+    }
+  }
+  @media (max-width: 899px) {
+    #pp-app .pp-deco {
+      width: 120px;
+      opacity: 0.24;
+    }
+  }
+  @media (max-width: 560px) {
+    #pp-app .pp-deco {
+      width: 84px;
+      opacity: 0.2;
+    }
+  }
+  /* wide screens: roses live in the side margins, never behind the cards */
+  @media (min-width: 1400px) {
+    #pp-app {
+      max-width: 1400px;
+      padding-left: 140px;
+      padding-right: 140px;
+    }
+    #pp-app .pp-deco {
+      display: none;
+    }
+    #pp-app .pp-strip {
+      display: block;
+    }
+  }
+  /* ---------- entrance animation ---------- */
+  #pp-app .pp-item {
+    animation: pp-rise 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+  @keyframes pp-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* ---------- header extras ---------- */
+  #pp-app .pp-lite-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 8px 18px;
+    border: 1px solid var(--pp-brass);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    color: var(--pp-navy);
+    transition:
+      background 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  #pp-app .pp-lite-btn:hover,
+  #pp-app .pp-lite-btn:focus-visible {
+    background: var(--pp-navy);
+    border-color: var(--pp-navy);
+    color: #fff;
+    outline: none;
+  }
+  #pp-app .pp-lite-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex: none;
+    border: 2px solid var(--pp-brass);
+    background: transparent;
+    transition: background 0.2s;
+  }
+  #pp-app .pp-lite-btn.is-on .pp-lite-dot {
+    background: var(--pp-brass);
+  }
+  #pp-app .pp-lite-btn:hover .pp-lite-dot,
+  #pp-app .pp-lite-btn:focus-visible .pp-lite-dot {
+    border-color: var(--pp-brass-soft);
+  }
+  #pp-app .pp-lite-btn.is-on:hover .pp-lite-dot,
+  #pp-app .pp-lite-btn.is-on:focus-visible .pp-lite-dot {
+    background: var(--pp-brass-soft);
+  }
+  /* ---------- shimmering gold label (front badge) ---------- */
+  #pp-app .pp-badge {
+    display: inline-block;
+    white-space: nowrap;
+    font-weight: 700;
+    color: var(--pp-navy);
+    background: linear-gradient(110deg, #b8923f 20%, #f6e7b8 45%, #b8923f 70%);
+    background-size: 220% 100%;
+    animation: pp-shimmer 3.6s linear infinite;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  @keyframes pp-shimmer {
+    from {
+      background-position: 120% 0;
+    }
+    to {
+      background-position: -120% 0;
+    }
+  }
+  #pp-app .pp-badge {
+    position: absolute;
+    z-index: 5;
+    top: calc(var(--u) * 3.2);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: calc(var(--u) * 0.9) calc(var(--u) * 3.6);
+    border-radius: 999px;
+    font-size: calc(var(--u) * 3.2);
+    letter-spacing: 0.2em;
+  }
+
+  #pp-app .pp-badge,
+  #pp-app .pp-petals,
+  #pp-app .pp-petal,
+  #pp-app .pp-petal::before {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  /* ---------- "wedding is TODAY" card ---------- */
+  #pp-app .pp-today .pp-face {
+    box-shadow:
+      0 12px 30px rgba(31, 43, 70, 0.22),
+      0 0 0 2px var(--pp-brass-soft),
+      0 0 24px 4px rgba(217, 194, 138, 0.6);
+    animation: pp-glow 3.4s ease-in-out infinite;
+  }
+  @keyframes pp-glow {
+    0%,
+    100% {
+      box-shadow:
+        0 12px 30px rgba(31, 43, 70, 0.22),
+        0 0 0 2px var(--pp-brass-soft),
+        0 0 16px 2px rgba(217, 194, 138, 0.45);
+    }
+    50% {
+      box-shadow:
+        0 12px 30px rgba(31, 43, 70, 0.22),
+        0 0 0 2px #f1dca0,
+        0 0 38px 9px rgba(241, 220, 160, 0.85);
+    }
+  }
+  #pp-app .pp-today .pp-front {
+    padding-top: calc(var(--u) * 10);
+  }
+  /* back of a "today" card: light champagne gold with a slow metallic sheen (light enough to keep the text readable) */
+  #pp-app .pp-gold {
+    background:
+      radial-gradient(
+        ellipse at 50% 0%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(255, 255, 255, 0) 60%
+      ),
+      linear-gradient(
+        110deg,
+        #ecdca6 0%,
+        #f8eec9 24%,
+        #fffbea 46%,
+        #f5e7b8 68%,
+        #e7d599 100%
+      );
+    background-size:
+      auto,
+      260% 100%;
+    background-position:
+      0 0,
+      0% 0;
+    animation: pp-gold 7s ease-in-out infinite alternate;
+  }
+  @keyframes pp-gold {
+    from {
+      background-position:
+        0 0,
+        0% 0;
+    }
+    to {
+      background-position:
+        0 0,
+        100% 0;
+    }
+  }
+  #pp-app .pp-gold .pp-ling,
+  #pp-app .pp-gold .pp-dengan {
+    color: #7a5b14;
+  }
+  #pp-app .pp-gold .pp-intro,
+  #pp-app .pp-gold .pp-when small {
+    color: #454a5a;
+  }
+  #pp-app .pp-gold .pp-foot {
+    color: #4c5160;
+  }
+  /* corner roses (back of a "today" card + downloaded card) */
+  #pp-app .pp-corner {
+    position: absolute;
+    z-index: 0;
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+    opacity: 0.5;
+    pointer-events: none;
+  }
+  #pp-app .pp-corner svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #pp-app .pp-c-tl {
+    left: calc(var(--u) * -3);
+    top: calc(var(--u) * -3);
+    transform: rotate(-20deg);
+  }
+  #pp-app .pp-c-tr {
+    right: calc(var(--u) * -3);
+    top: calc(var(--u) * -3);
+    transform: scaleX(-1) rotate(-20deg);
+  }
+  #pp-app .pp-c-bl {
+    left: calc(var(--u) * -3);
+    bottom: calc(var(--u) * -3);
+    transform: scaleY(-1) rotate(-20deg);
+  }
+  #pp-app .pp-c-br {
+    right: calc(var(--u) * -3);
+    bottom: calc(var(--u) * -3);
+    transform: scale(-1, -1) rotate(-20deg);
+  }
+  /* falling rose petals (front of a "today" card) */
+  #pp-app .pp-petals {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 4;
+  }
+  #pp-app .pp-petal {
+    position: absolute;
+    top: 0;
+    width: calc(var(--u) * 3.6 * var(--s, 1));
+    height: 100%;
+    opacity: 0;
+    perspective: calc(var(--u) * 28);
+    animation: pp-fall var(--d, 9s) linear infinite;
+    animation-delay: var(--dl, 0s);
+  }
+  #pp-app .pp-petal::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: calc(var(--u) * 4.3 * var(--s, 1));
+    background: var(--pimg) center / 100% 100% no-repeat;
+    animation: pp-flutter var(--f, 3.2s) ease-in-out infinite alternate;
+  }
+  #pp-app .pp-petal:nth-child(3n + 1) {
+    --pimg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0.25' y2='1'%3E%3Cstop offset='0' stop-color='%23ffa3b5'/%3E%3Cstop offset='0.5' stop-color='%23e0436a'/%3E%3Cstop offset='1' stop-color='%238f1a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M30 70C20 66 6 52 5 33C4 17 15 5 25 8C28 9 29.500 12 30 15C30.500 12 32 9 35 8C45 5 56 17 55 33C54 52 40 66 30 70Z' fill='url(%23g)' stroke='rgba(163,127,46,0.55)' stroke-width='0.8'/%3E%3Cpath d='M30 67C30 52 30 38 30 22M30 60C22 53 15 44 13 33M30 60C38 53 45 44 47 33' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='0.9' stroke-linecap='round'/%3E%3Cellipse cx='21' cy='24' rx='7' ry='11' transform='rotate(-25 21 24)' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E");
+  }
+  #pp-app .pp-petal:nth-child(3n + 2) {
+    --pimg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0.25' y2='1'%3E%3Cstop offset='0' stop-color='%23ffc4d0'/%3E%3Cstop offset='0.5' stop-color='%23f06b8c'/%3E%3Cstop offset='1' stop-color='%23b52a54'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M30 70C20 66 6 52 5 33C4 17 15 5 25 8C28 9 29.500 12 30 15C30.500 12 32 9 35 8C45 5 56 17 55 33C54 52 40 66 30 70Z' fill='url(%23g)' stroke='rgba(163,127,46,0.55)' stroke-width='0.8'/%3E%3Cpath d='M30 67C30 52 30 38 30 22M30 60C22 53 15 44 13 33M30 60C38 53 45 44 47 33' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='0.9' stroke-linecap='round'/%3E%3Cellipse cx='21' cy='24' rx='7' ry='11' transform='rotate(-25 21 24)' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E");
+  }
+  #pp-app .pp-petal:nth-child(3n) {
+    --pimg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 72'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0.25' y2='1'%3E%3Cstop offset='0' stop-color='%23ff8c98'/%3E%3Cstop offset='0.5' stop-color='%23c9243f'/%3E%3Cstop offset='1' stop-color='%237a1230'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M30 70C20 66 6 52 5 33C4 17 15 5 25 8C28 9 29.500 12 30 15C30.500 12 32 9 35 8C45 5 56 17 55 33C54 52 40 66 30 70Z' fill='url(%23g)' stroke='rgba(163,127,46,0.55)' stroke-width='0.8'/%3E%3Cpath d='M30 67C30 52 30 38 30 22M30 60C22 53 15 44 13 33M30 60C38 53 45 44 47 33' fill='none' stroke='rgba(255,255,255,0.28)' stroke-width='0.9' stroke-linecap='round'/%3E%3Cellipse cx='21' cy='24' rx='7' ry='11' transform='rotate(-25 21 24)' fill='rgba(255,255,255,0.22)'/%3E%3C/svg%3E");
+  }
+  @keyframes pp-fall {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, -12%, 0);
+    }
+    10% {
+      opacity: 0.95;
+    }
+    35% {
+      transform: translate3d(calc(var(--u) * var(--sw, 5) * -0.7), 30%, 0);
+    }
+    65% {
+      transform: translate3d(calc(var(--u) * var(--sw, 5) * 0.9), 62%, 0);
+    }
+    88% {
+      opacity: 0.95;
+    }
+    100% {
+      opacity: 0;
+      transform: translate3d(calc(var(--u) * var(--sw, 5) * 0.2), 106%, 0);
+    }
+  }
+  /* tumbling in 3D, like a real petal drifting down */
+  @keyframes pp-flutter {
+    from {
+      transform: rotateZ(-45deg) rotateX(15deg) rotateY(-55deg);
+    }
+    50% {
+      transform: rotateZ(10deg) rotateX(60deg) rotateY(10deg);
+    }
+    to {
+      transform: rotateZ(50deg) rotateX(25deg) rotateY(60deg);
+    }
+  }
+  /* ---------- LITE MODE: no animations, lighter shadows (auto on for slow devices) ---------- */
+  #pp-app.pp-lite *,
+  #pp-app.pp-lite *::before,
+  #pp-app.pp-lite *::after {
+    animation: none !important;
+  }
+  #pp-app.pp-lite .pp-petals {
+    display: none;
+  }
+  #pp-app.pp-lite .pp-inner {
+    transition-duration: 0.01s;
+  }
+  #pp-app.pp-lite .pp-face {
+    box-shadow: 0 4px 12px rgba(31, 43, 70, 0.22);
+  }
+  #pp-app.pp-lite .pp-today .pp-face {
+    box-shadow:
+      0 4px 12px rgba(31, 43, 70, 0.22),
+      0 0 0 2px var(--pp-brass-soft);
+  }
+  #pp-app.pp-lite .pp-deco-tl {
+    transform: rotate(-18deg);
+  }
+  #pp-app.pp-lite .pp-deco-tr {
+    transform: scaleX(-1) rotate(-18deg);
+  }
+  /* PNG export: static, and clip the corner roses to the card */
+  #pp-app .pp-full {
+    overflow: hidden;
+  }
+  #pp-app .pp-full,
+  #pp-app .pp-full * {
+    animation: none !important;
+  }
+  /* ---------- ROSE GARDEN: engraved-style roses that grow up from the bottom edge when lite
+     mode is switched off, or when the page opens with lite mode already off.
+     Never plays in lite mode. Gold comes from the #pp-g-gold gradient (see playGarden). ---------- */
+  #pp-garden {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(min(30vh, 250px) + 16px);
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+    animation: pp-g-out 1s ease-in 5.6s forwards;
+  }
+  html.pp-lite-on #pp-garden {
+    display: none;
+  }
+  #pp-garden .pp-g-rose {
+    position: absolute;
+    bottom: 0;
+    left: var(--x);
+    height: calc(var(--k) * min(30vh, 250px));
+    aspect-ratio: 223.286 / 410;
+    transform: translateX(-42%) rotate(var(--t, 0deg)) scaleX(var(--fl, 1));
+    transform-origin: 42% 100%;
+    /* thin dark edge + soft shadow keep the gold readable on white and on dark cards */
+    filter: drop-shadow(0 0 0.7px rgba(74, 50, 6, 0.95))
+      drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35));
+  }
+  #pp-garden .pp-g-rose svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: url(#pp-g-gold);
+    transform-origin: 42% 100%;
+    clip-path: inset(100% 0 0 0);
+    animation:
+      pp-g-grow 2.8s cubic-bezier(0.33, 0.8, 0.35, 1) var(--d) forwards,
+      pp-g-sway 3.6s ease-in-out calc(var(--d) + 2.8s) infinite alternate;
+  }
+  /* reveals the rose from the soil up: stem first, bloom last */
+  @keyframes pp-g-grow {
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes pp-g-sway {
+    from {
+      transform: rotate(-1deg);
+    }
+    to {
+      transform: rotate(1deg);
+    }
+  }
+  @keyframes pp-g-out {
+    to {
+      opacity: 0;
+    }
+  }
+  /* invisible to the eye, still read by screen readers and search engines */
+  #pp-app .pp-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+<section id="pp-app" lang="id" aria-labelledby="pp-title">
+  <svg
+    width="0"
+    height="0"
+    style="position: absolute"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <symbol id="pp-rose-deco" viewBox="0 0 100 100">
+      <path
+        d="M63.6 76.9 L63.6 77.2 L61.7 80.7 L61.7 83.9 L59.3 87.4 L58.8 90.7 L55.9 94.3 L52.1 91.6 L50.9 88.6 L47.6 85.8 L46.7 82.7 L44.0 79.8 L43.8 78.0"
+      />
+      <path d="M50.0 50.0 L50.4 52.9" />
+      <path d="M53.8 78.8 L55.5 91.2" />
+      <path d="M58.4 78.6 L60.3 79.8" />
+      <path d="M50.4 78.7 L47.9 81.5" />
+      <path d="M54.2 81.7 L59.9 86.3" />
+      <path d="M54.2 81.7 L49.9 87.7" />
+      <path d="M55.1 88.0 L58.5 93.0" />
+      <path d="M55.1 88.0 L53.0 93.7" />
+      <path d="M50.0 50.0 L47.6 51.9" />
+      <path
+        d="M20.2 49.4 L18.7 48.8 L16.5 45.4 L13.6 43.7 L11.6 39.8 L8.9 37.8 L7.1 33.4 L11.4 31.3 L14.8 31.7 L18.9 30.2 L22.1 30.9 L26.1 29.8 L27.2 30.3"
+      />
+      <path d="M49.5 47.1 L50.0 50.0" />
+      <path d="M50.0 50.0 L47.1 48.9" />
+      <path d="M21.4 38.9 L10.1 34.5" />
+      <path d="M20.6 43.2 L18.0 44.5" />
+      <path d="M23.6 35.1 L22.6 32.5" />
+      <path d="M19.3 38.1 L12.3 41.0" />
+      <path d="M19.3 38.1 L16.0 31.3" />
+      <path d="M13.2 35.8 L7.0 36.4" />
+      <path d="M13.2 35.8 L9.1 31.1" />
+      <path d="M50.0 50.0 L49.8 47.1" />
+      <path
+        d="M67.3 26.1 L68.6 25.2 L72.6 25.4 L75.6 23.9 L79.9 24.5 L83.1 23.4 L87.7 24.4 L87.0 29.1 L84.8 31.6 L83.7 35.9 L81.3 38.1 L80.0 41.8"
+      />
+      <path d="M52.8 51.3 L50.0 50.0" />
+      <path d="M50.0 50.0 L52.5 48.3" />
+      <path d="M74.3 33.5 L85.1 26.2" />
+      <path d="M72.1 30.5 L72.5 27.0" />
+      <path d="M76.2 36.7 L79.7 37.6" />
+      <path d="M76.9 31.7 L78.6 24.4" />
+      <path d="M76.9 31.7 L84.4 32.9" />
+      <path d="M82.3 28.1 L85.3 22.6" />
+      <path d="M82.3 28.1 L88.5 27.4" />
+      <path
+        d="M77.0 38.6 L79.1 40.7 L80.2 42.0 L81.0 43.4 L81.6 44.9 L81.9 46.5 L82.0 48.1 L81.7 49.7 L79.5 54.2 L79.3 55.6 L79.3 58.8 L79.0 60.3 L78.5 61.8 L77.1 64.6 L76.2 65.9 L75.1 67.1 L73.8 68.2 L72.3 69.0 L70.0 69.9"
+      />
+      <path
+        d="M77.4 41.5 L78.9 43.9 L79.4 45.3 L79.7 46.7 L79.7 48.2 L79.3 49.7 L77.2 53.8 L77.0 55.2 L77.1 58.1 L76.9 59.5 L75.9 62.3 L74.4 64.9 L73.4 66.0 L72.3 67.0 L71.0 67.9"
+      />
+      <path d="M77.2 53.8 L72.9 53.2" />
+      <path
+        d="M71.8 59.2 L72.9 61.1 L72.8 62.6 L72.1 65.3 L70.2 69.5 L68.6 72.3 L66.4 74.9 L65.1 76.0 L63.7 76.9 L62.1 77.6 L58.7 78.5 L55.3 78.8 L50.1 78.6 L45.1 78.2 L41.8 77.6 L40.2 77.1 L38.7 76.4 L37.3 75.5 L35.5 73.9"
+      />
+      <path
+        d="M70.9 64.5 L68.2 69.6 L66.4 72.0 L64.0 74.2 L62.7 75.0 L61.2 75.6 L58.1 76.4 L53.3 76.6 L43.9 76.0 L42.4 75.8 L40.1 75.0"
+      />
+      <path
+        d="M46.7 72.3 L45.3 73.9 L43.7 74.7 L42.0 75.0 L40.4 75.1 L38.8 74.9 L35.7 73.9 L31.4 71.9 L27.1 69.4 L25.8 68.4 L24.6 67.3 L23.7 65.9 L22.3 63.1 L20.4 60.4 L19.7 59.0 L19.3 57.4 L19.2 55.8 L19.6 52.7 L21.0 46.0"
+      />
+      <path
+        d="M40.9 73.8 L38.0 73.1 L35.3 71.8 L28.8 68.0 L27.6 67.1 L26.5 66.0 L25.7 64.7 L24.5 62.0 L22.6 59.6 L21.9 58.3 L21.6 56.9 L21.6 53.9 L22.3 48.8"
+      />
+      <path d="M25.5 61.6 L29.3 59.8" />
+      <path
+        d="M26.6 52.3 L24.6 51.5 L23.4 50.2 L22.3 48.8 L21.5 47.4 L20.9 45.9 L20.6 44.3 L20.5 42.7 L20.7 41.2 L21.1 39.7 L21.7 38.2 L23.3 35.5 L26.1 31.7 L29.2 27.9 L31.6 25.6 L33.0 24.6 L34.5 23.8 L36.2 23.2 L37.9 22.8 L39.6 22.6 L43.1 22.7 L46.7 23.3"
+      />
+      <path
+        d="M22.9 47.5 L22.5 46.1 L22.3 44.6 L22.3 43.2 L22.5 41.7 L23.0 40.4 L23.6 39.0 L25.2 36.6 L30.8 29.6 L33.0 27.4 L35.7 25.7 L37.1 25.1 L38.7 24.7 L40.3 24.4 L43.2 24.5"
+      />
+      <path
+        d="M38.4 30.3 L38.7 27.9 L39.7 26.6 L40.9 25.6 L43.6 24.2 L49.8 22.5 L54.8 21.6 L56.6 21.5 L58.3 21.6 L60.0 22.0 L61.5 22.8 L64.3 24.7 L68.7 26.9 L70.0 28.0 L73.0 31.7 L75.6 35.5 L76.9 38.3 L77.3 39.8 L77.4 41.3 L77.2 42.8 L76.7 44.4 L75.8 45.9 L73.6 47.4"
+      />
+      <path
+        d="M42.6 26.1 L46.8 25.0 L54.5 23.6 L57.7 23.6 L59.3 24.0 L60.7 24.8 L63.2 26.7 L67.3 28.7 L68.5 29.6 L70.5 31.9 L74.0 36.5 L75.4 39.0 L75.8 40.3 L76.1 41.7"
+      />
+      <path d="M62.7 27.5 L60.8 31.0" />
+      <path
+        d="M72.5 51.5 L72.9 53.1 L72.7 55.4 L72.0 57.7 L70.6 60.9 L69.2 63.0 L66.6 65.5 L65.1 67.7 L64.3 68.6 L63.2 69.3 L60.6 70.1 L57.9 70.4 L53.4 70.2"
+      />
+      <path
+        d="M71.4 54.5 L70.5 57.1 L68.5 61.1 L67.8 62.0 L65.3 64.3 L64.0 66.3 L63.2 67.3 L62.2 67.9 L59.9 68.7 L55.7 69.0"
+      />
+      <path d="M64.8 63.9 L62.1 61.4" />
+      <path
+        d="M59.0 65.0 L58.7 66.6 L57.9 67.5 L56.1 68.8 L52.8 70.5 L50.4 71.5 L47.8 72.2 L45.1 72.4 L43.7 72.2 L41.2 71.4 L38.9 70.2 L36.8 68.6 L33.0 65.4 L31.3 63.6 L29.9 61.6 L29.5 60.5 L29.1 58.5"
+      />
+      <path
+        d="M55.7 67.9 L51.5 69.7 L47.9 70.7 L45.4 70.8 L43.0 70.3 L41.8 69.9 L39.7 68.6 L35.1 65.0 L32.6 62.7 L31.8 61.8 L31.0 60.4"
+      />
+      <path
+        d="M36.4 61.3 L34.3 61.7 L32.9 61.4 L31.7 60.9 L30.6 60.2 L29.8 59.3 L29.0 58.4 L27.9 56.3 L26.5 51.9 L25.9 49.5 L25.9 48.3 L26.8 44.8 L27.0 42.3 L27.3 41.1 L27.9 40.0 L28.8 39.1 L30.7 37.4 L35.6 34.2"
+      />
+      <path
+        d="M31.6 59.7 L30.2 57.9 L29.4 55.9 L27.9 50.6 L27.7 48.4 L28.6 45.2 L28.7 42.9 L29.0 41.8 L29.5 40.8 L30.3 39.9 L33.5 37.3"
+      />
+      <path d="M29.4 45.4 L32.3 46.0" />
+      <path
+        d="M33.5 41.8 L32.7 40.2 L32.8 39.0 L33.1 38.0 L34.2 36.0 L36.4 33.2 L39.0 30.5 L41.1 28.9 L43.5 27.7 L44.8 27.4 L47.5 27.2 L51.5 27.8 L55.3 28.8 L58.9 30.0 L61.1 31.2 L61.9 31.8"
+      />
+      <path
+        d="M34.5 37.6 L37.3 34.3 L39.8 31.8 L41.7 30.4 L44.0 29.3 L46.4 28.9 L49.0 29.0 L54.7 30.3"
+      />
+      <path
+        d="M50.6 32.9 L51.8 31.3 L53.0 30.7 L54.2 30.3 L56.7 30.3 L60.3 31.2 L65.0 33.1 L67.3 34.3 L68.3 35.1 L69.0 36.1 L70.3 38.2 L71.9 40.2 L72.5 41.2 L72.9 42.4 L73.1 43.6 L73.0 48.4 L72.5 51.8 L71.7 53.9 L71.1 54.9 L70.3 55.8 L69.1 56.6 L67.1 56.8"
+      />
+      <path
+        d="M55.2 31.2 L57.5 31.6 L59.6 32.4 L63.9 34.3 L66.0 35.4 L66.9 36.2 L67.6 37.1 L68.7 39.1 L70.2 40.9 L70.8 41.9 L71.2 42.9 L71.4 45.2 L71.3 50.6 L71.0 52.7 L70.7 53.7"
+      />
+      <path d="M67.9 39.6 L64.7 41.4" />
+      <path
+        d="M63.1 40.2 L64.6 41.3 L65.4 42.1 L66.0 43.1 L66.9 45.1 L67.4 47.3 L67.7 49.5 L67.9 51.7 L67.7 53.9 L67.2 56.2 L66.7 57.2 L65.3 59.1 L63.4 60.6 L60.2 62.2"
+      />
+      <path
+        d="M64.5 42.8 L65.4 44.5 L66.2 47.5 L66.5 51.5 L66.2 54.7 L65.5 56.7 L64.2 58.5 L62.5 59.9 L61.0 60.8"
+      />
+      <path
+        d="M61.7 55.8 L62.2 57.1 L62.0 58.1 L60.9 61.0 L59.6 62.9 L58.0 64.6 L55.9 65.8 L54.7 66.2 L52.3 66.6 L49.9 66.6 L46.3 66.0 L42.8 65.1 L40.6 64.2 L38.6 62.8 L37.8 62.0 L36.6 60.0 L36.0 57.9"
+      />
+      <path
+        d="M60.8 59.6 L59.1 62.1 L57.5 63.6 L56.5 64.2 L54.4 65.1 L53.3 65.3 L51.0 65.4 L48.8 65.2 L45.5 64.6 L43.3 64.0 L41.2 63.2 L39.4 62.0 L38.6 61.2 L38.0 60.3 L37.3 59.0"
+      />
+      <path
+        d="M42.3 60.5 L40.9 60.8 L38.9 60.1 L37.1 58.8 L34.7 56.6 L33.2 54.8 L32.1 52.8 L31.5 50.5 L31.5 49.4 L31.6 48.2 L32.3 46.0 L33.3 44.0 L35.2 41.2 L36.7 39.4 L38.4 37.9 L40.4 36.7 L41.9 36.2"
+      />
+      <path
+        d="M38.6 59.0 L36.4 56.9 L34.4 54.5 L33.4 52.6 L33.0 51.6 L32.8 49.4 L33.2 47.3 L34.6 44.4 L37.0 41.0 L38.9 38.9"
+      />
+      <path
+        d="M38.5 43.2 L38.0 41.7 L38.1 40.6 L38.5 39.6 L39.7 37.8 L41.5 36.5 L44.6 35.0 L47.9 33.8 L51.5 33.2 L54.1 33.3 L56.4 34.0 L58.6 35.2 L61.2 37.6 L63.2 40.3 L64.7 43.1 L65.1 45.1 L65.1 46.2 L64.8 47.2 L63.7 48.3"
+      />
+      <path
+        d="M39.6 39.2 L40.3 38.5 L42.0 37.3 L46.0 35.7 L50.3 34.5 L52.6 34.4 L53.8 34.5 L56.0 35.1 L57.0 35.7 L58.8 37.0 L60.4 38.5 L62.3 40.9 L63.4 42.6 L64.2 44.4"
+      />
+      <path
+        d="M61.6 48.3 L61.9 49.7 L62.1 51.7 L62.0 53.8 L61.7 54.8 L60.8 56.8 L60.1 57.7 L58.4 59.1 L57.4 59.7 L55.2 60.5 L51.9 61.1 L49.7 61.1 L47.6 60.8 L46.6 60.5 L45.2 59.8"
+      />
+      <path
+        d="M51.8 58.7 L51.0 59.5 L49.1 60.0 L46.0 59.9 L43.9 59.5 L41.9 58.7 L40.0 57.4 L39.3 56.6 L38.1 54.7 L37.5 52.7 L37.4 50.5 L37.7 48.5 L38.2 46.5 L39.1 44.6 L40.3 42.9 L41.1 42.1 L42.7 41.2"
+      />
+      <path
+        d="M41.0 47.8 L40.5 46.8 L40.5 45.9 L41.0 44.1 L41.9 42.3 L42.5 41.5 L44.0 40.0 L46.0 38.9 L48.2 38.3 L50.5 38.3 L53.8 39.0 L56.9 40.3 L58.7 41.6 L60.2 43.1 L61.3 45.0 L61.7 47.0 L61.6 48.1 L61.2 50.0 L60.3 51.7 L59.7 52.5 L58.6 53.0"
+      />
+      <path
+        d="M55.8 45.5 L57.3 47.0 L58.2 48.9 L58.5 50.3 L58.4 51.0 L58.0 52.3 L56.8 54.1 L55.3 55.5 L53.5 56.6 L52.1 57.0 L51.2 57.0"
+      />
+      <path
+        d="M54.0 54.1 L53.9 54.8 L53.1 55.8 L52.0 56.7 L50.7 57.2 L48.5 57.4 L47.1 57.1 L45.8 56.4 L43.6 54.7 L42.7 53.6 L42.1 52.3 L41.7 51.0 L41.7 50.3 L42.0 49.0 L42.6 47.8"
+      />
+      <path
+        d="M44.2 51.7 L43.6 51.4 L42.8 49.7 L42.6 47.8 L42.9 46.5 L43.5 45.2 L44.5 44.2 L45.8 43.5 L47.9 42.8 L50.1 42.5 L51.5 42.6 L53.0 42.9 L54.2 43.6 L55.2 44.6 L56.1 46.4 L56.2 48.2 L55.9 48.8"
+      />
+      <path
+        d="M50.5 50.3 L50.3 50.9 L49.7 51.3 L48.9 51.2 L48.1 50.8 L47.7 50.1 L47.6 49.5 L47.7 48.7 L48.1 48.0 L48.9 47.3 L50.0 46.9 L51.3 46.9 L52.6 47.4 L53.6 48.3 L54.3 49.5 L54.4 51.0 L54.1 52.2"
+      />
+    </symbol>
+  </svg>
+  <div class="pp-bgdeco" aria-hidden="true">
+    <div class="pp-deco pp-deco-tl">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 100 100"
+        width="100"
+        height="100"
+        fill="none"
+        stroke="#a37f2e"
+        stroke-width="0.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <use href="#pp-rose-deco" />
+      </svg>
+    </div>
+    <div class="pp-deco pp-deco-tr">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 100 100"
+        width="100"
+        height="100"
+        fill="none"
+        stroke="#a37f2e"
+        stroke-width="0.75"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <use href="#pp-rose-deco" />
+      </svg>
+    </div>
+    <div class="pp-strip pp-strip-l"></div>
+    <div class="pp-strip pp-strip-r"></div>
+  </div>
+  <header class="pp-head">
+    <h2 class="pp-title" id="pp-title">PENGUMUMAN PERNIKAHAN</h2>
+    <div class="pp-rule" aria-hidden="true">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      >
+        <path d="M12 2v20M6 8h12" />
+      </svg>
+    </div>
+    <p class="pp-updated">LAST UPDATED : <span id="pp-updated">-</span></p>
+    <button
+      type="button"
+      id="pp-lite-btn"
+      class="pp-lite-btn"
+      aria-pressed="false"
+    >
+      <span class="pp-lite-dot" aria-hidden="true"></span
+      ><span class="pp-lite-txt"></span>
+    </button>
+  </header>
+  <div id="pp-status" class="pp-status" role="status">Memuat pengumuman…</div>
+  <div id="pp-grid" class="pp-grid"></div>
+  <noscript>
+    <p class="pp-status">
+      JavaScript diperlukan untuk menampilkan pengumuman pernikahan. Kunjungi
+      <a href="https://katedralsemarang.or.id/">katedralsemarang.or.id</a>.
+    </p>
+  </noscript>
+</section>
+<script>
+  (function () {
+    // >>> PASTE YOUR APPS SCRIPT WEB APP URL HERE <<<
+    var API_URL =
+      "https://script.google.com/macros/s/AKfycbx_bczehei68stFzY2Xp4SPhHCDagejzcv31siIRz9zX3tniMQG8vFc0JSdqgxkfBhVQQ/exec";
+    var root = document.getElementById("pp-app");
+    var grid = document.getElementById("pp-grid");
+    var statusEl = document.getElementById("pp-status");
+    var updatedEl = document.getElementById("pp-updated");
+    var CROSS_SVG =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="#a37f2e" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M6.5 8h11"/></svg>';
+    var ROSE_BUD =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" fill="none" stroke="#a37f2e" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"><path d="M77.2 39.7 L79.0 41.5 L80.1 42.9 L80.9 44.3 L81.5 45.8 L81.9 47.3 L82.0 48.9 L81.9 50.5 L81.4 52.1 L78.9 56.4 L78.7 57.8 L78.5 61.0 L78.2 62.5 L77.6 64.0 L75.9 66.7 L74.8 67.9 L73.5 69.0 L72.0 69.9 L70.5 70.6 L68.8 71.1 L66.9 71.4"/><path d="M77.1 42.0 L78.1 43.3 L78.8 44.7 L79.4 46.1 L79.7 47.5 L79.7 49.0 L79.5 50.5 L79.0 51.9 L76.6 55.8 L76.4 57.2 L76.4 60.2 L76.1 61.6 L74.9 64.3 L73.1 66.7 L72.0 67.8 L70.7 68.6 L68.0 69.8"/><path d="M76.8 55.9 L72.8 55.0"/><path d="M69.5 62.9 L70.2 64.7 L69.8 66.1 L68.6 68.8 L66.0 72.7 L63.8 75.2 L62.6 76.3 L61.2 77.3 L59.6 78.1 L58.0 78.7 L56.3 79.2 L54.6 79.4 L51.1 79.3 L47.7 78.8 L41.1 77.5 L37.9 76.5 L36.4 75.9 L34.9 75.1 L33.6 74.1 L32.1 72.6"/><path d="M67.6 67.8 L64.0 72.4 L61.7 74.5 L59.0 76.2 L57.5 76.7 L55.9 77.1 L54.3 77.2 L51.0 77.1 L43.3 75.8 L38.7 74.7 L37.3 74.1 L35.3 73.1"/><path d="M44.4 71.5 L43.3 72.4 L40.1 73.0 L36.7 73.2 L33.3 72.8 L29.9 71.9 L28.4 71.1 L27.0 70.2 L25.7 69.1 L24.6 67.9 L23.8 66.5 L23.2 64.9 L22.8 61.7 L22.4 60.2 L21.7 58.9 L19.7 56.2 L19.0 54.8 L18.6 53.2 L18.3 51.7 L18.3 50.1 L18.5 48.5 L18.9 47.0 L19.6 45.5 L20.9 43.5"/><path d="M39.0 72.0 L34.3 71.4 L31.2 70.5 L29.8 69.7 L28.5 68.8 L27.4 67.8 L26.4 66.6 L25.7 65.3 L25.2 63.8 L24.9 60.8 L24.7 59.4 L23.9 58.2 L22.0 55.8 L21.3 54.4 L20.8 53.0 L20.5 50.1 L20.6 48.6 L20.9 47.2 L21.5 45.9"/><path d="M24.5 59.4 L28.6 57.9"/><path d="M26.7 53.6 L24.6 52.7 L23.7 51.4 L22.4 48.8 L21.1 44.3 L20.7 41.1 L20.8 39.5 L21.1 37.9 L21.6 36.3 L22.3 34.9 L24.4 32.3 L26.9 30.1 L32.3 26.3 L36.6 23.8 L39.8 22.7 L41.5 22.4 L43.2 22.3 L44.9 22.4 L47.2 22.9"/><path d="M23.8 48.8 L22.8 44.6 L22.6 41.7 L22.7 40.2 L23.0 38.7 L23.6 37.3 L24.3 35.9 L25.2 34.7 L26.3 33.6 L28.6 31.6 L34.9 27.3 L37.6 25.7 L40.5 24.5 L42.0 24.2 L43.6 24.0 L45.3 24.1"/><path d="M41.4 29.7 L41.7 28.0 L42.7 26.6 L43.8 25.3 L45.1 24.2 L46.6 23.2 L48.1 22.5 L49.7 21.9 L51.4 21.6 L53.1 21.5 L56.4 21.9 L59.6 22.8 L62.6 24.2 L65.2 26.2 L66.6 27.0 L71.7 28.5 L73.1 29.4 L74.3 30.6 L75.3 31.9 L76.0 33.4 L76.9 36.5 L77.1 38.1 L77.1 41.3 L76.7 45.7 L76.3 47.1 L75.7 48.5 L74.3 49.4"/><path d="M45.4 25.5 L48.2 24.0 L49.7 23.6 L51.3 23.4 L52.9 23.4 L56.0 23.8 L58.9 24.8 L60.3 25.4 L61.7 26.2 L64.0 28.1 L65.3 28.8 L70.1 30.1 L71.5 30.9 L72.6 31.9 L73.5 33.2 L74.3 34.5 L74.8 35.9 L75.4 38.9 L75.5 44.6"/><path d="M65.2 28.9 L63.1 31.8"/><path d="M72.6 53.5 L72.8 55.4 L72.8 57.8 L72.6 59.1 L72.2 60.3 L71.5 61.3 L70.5 62.2 L68.3 63.7 L65.8 66.4 L64.8 67.2 L60.3 69.4 L58.0 70.3 L56.1 70.6"/><path d="M71.2 55.1 L71.2 57.3 L71.0 58.4 L70.6 59.5 L69.9 60.5 L69.0 61.3 L66.9 62.7 L64.6 65.2 L63.7 65.9 L60.7 67.6 L58.4 68.7"/><path d="M66.4 62.3 L63.4 60.0"/><path d="M60.1 63.4 L60.2 65.3 L59.8 66.5 L59.1 67.7 L57.4 69.6 L56.4 70.4 L54.1 71.5 L51.6 72.0 L49.0 72.0 L41.2 71.0 L38.6 70.3 L36.2 69.1 L35.2 68.4 L33.4 66.5 L32.2 64.2 L31.3 61.2"/><path d="M57.9 67.8 L56.0 69.3 L55.0 69.8 L53.8 70.2 L51.4 70.5 L47.8 70.3 L40.7 69.1 L38.3 68.3 L36.2 67.1 L34.6 65.3 L33.9 64.3 L32.9 62.1"/><path d="M37.1 62.1 L35.0 62.5 L33.6 62.3 L32.4 61.8 L31.3 61.2 L30.4 60.4 L29.6 59.5 L28.4 57.5 L27.0 54.3 L26.0 50.8 L25.9 49.6 L26.5 46.1 L26.6 43.6 L26.8 42.4 L27.3 41.3 L28.1 40.2 L30.0 38.5 L33.8 35.6"/><path d="M32.2 60.7 L30.8 59.0 L29.8 57.0 L28.0 51.8 L27.7 49.6 L28.3 46.4 L28.3 44.1 L28.5 42.9 L29.0 41.9 L30.5 40.1 L33.1 37.8"/><path d="M29.2 46.5 L31.8 47.0"/><path d="M34.3 41.7 L33.2 40.0 L33.1 38.6 L33.2 37.3 L33.5 36.2 L34.7 34.1 L36.5 32.4 L38.6 31.1 L42.0 29.4 L45.6 27.9 L48.2 27.1 L49.5 26.9 L52.2 27.0 L53.5 27.3 L54.8 27.8 L57.2 29.0 L60.4 31.5"/><path d="M34.3 36.8 L35.6 35.0 L36.4 34.2 L38.4 32.9 L44.8 30.0 L48.3 28.8 L50.8 28.6 L53.3 29.0 L55.6 29.9 L58.2 31.5"/><path d="M52.6 33.6 L53.8 32.5 L55.0 32.0 L58.8 31.5 L61.5 31.5 L64.1 32.1 L66.4 33.3 L68.3 35.0 L69.0 36.0 L69.6 37.2 L70.5 40.7 L73.0 43.6 L73.6 44.7 L74.3 47.0 L74.3 49.5 L73.6 51.8 L73.0 52.9 L71.4 55.0 L68.5 57.4 L67.4 58.0 L65.6 58.1"/><path d="M57.1 32.5 L60.8 32.6 L63.2 33.3 L65.3 34.4 L67.0 36.1 L67.6 37.1 L68.1 38.1 L68.9 41.5 L69.5 42.4 L71.2 44.1 L71.9 45.1 L72.3 46.1 L72.7 48.4 L72.7 49.5 L72.1 51.7 L70.9 53.8 L69.4 55.5"/><path d="M69.0 41.4 L65.5 43.0"/><path d="M63.6 40.6 L64.7 41.9 L65.9 43.8 L67.7 47.8 L68.2 50.0 L68.4 51.2 L68.2 53.5 L67.4 55.7 L66.1 57.6 L63.5 60.0 L60.6 61.8"/><path d="M64.1 43.0 L65.6 46.1 L66.7 49.0 L67.0 51.1 L66.9 53.2 L66.2 55.3 L64.9 57.1 L63.4 58.6 L61.8 59.8"/><path d="M61.5 56.8 L62.1 58.2 L61.9 59.3 L61.6 60.4 L61.0 61.3 L59.5 62.9 L57.6 64.1 L54.4 65.4 L51.0 66.5 L48.5 66.8 L46.0 66.7 L44.8 66.5 L43.6 66.0 L41.5 64.8 L38.9 62.4 L37.5 60.6 L36.2 58.5"/><path d="M60.5 60.7 L59.8 61.5 L58.0 62.7 L55.1 64.0 L50.9 65.2 L48.6 65.6 L47.5 65.6 L45.2 65.3 L43.1 64.4 L41.2 63.1 L39.1 60.9"/><path d="M43.4 61.2 L41.9 61.7 L40.8 61.6 L38.8 60.7 L37.1 59.4 L34.8 57.0 L33.4 55.2 L32.2 53.2 L31.5 51.0 L31.4 49.8 L31.7 47.5 L32.0 46.4 L33.1 44.4 L34.4 42.5 L36.6 39.9 L38.3 38.4 L40.5 37.1"/><path d="M39.3 60.2 L37.1 58.1 L34.5 54.9 L33.5 53.0 L33.1 52.0 L32.8 49.9 L33.0 47.7 L33.3 46.7 L34.3 44.8 L36.9 41.4 L38.9 39.3"/><path d="M37.9 44.4 L37.4 43.2 L37.9 41.2 L39.4 38.5 L41.7 35.9 L43.6 34.5 L45.9 33.5 L48.3 33.2 L50.8 33.3 L54.3 34.1 L57.7 35.3 L60.8 37.0 L62.5 38.6 L63.6 40.5 L64.1 42.7 L64.0 44.9 L63.7 46.0 L62.7 47.1"/><path d="M38.9 40.8 L40.1 39.1 L41.4 37.5 L43.1 36.1 L44.0 35.5 L46.2 34.7 L47.3 34.5 L49.6 34.4 L51.8 34.8 L55.1 35.6 L58.2 36.8 L60.1 37.9 L61.7 39.3 L62.3 40.1 L62.8 41.1 L63.4 43.0"/><path d="M61.7 47.4 L62.1 48.5 L62.4 50.6 L62.3 51.6 L61.8 53.6 L60.9 55.5 L59.7 57.3 L58.3 58.9 L57.5 59.6 L55.5 60.8 L54.4 61.2 L52.2 61.6 L49.9 61.4 L47.7 60.8 L46.7 60.3"/><path d="M52.0 58.3 L51.3 59.2 L49.5 59.9 L47.4 60.3 L45.2 60.2 L43.1 59.6 L42.1 59.0 L40.4 57.6 L39.1 55.9 L38.2 54.0 L37.5 50.9 L37.4 48.8 L37.7 46.8 L38.6 44.8 L39.2 43.9 L40.9 42.5 L42.3 41.7"/><path d="M41.2 47.5 L40.7 46.5 L40.7 45.6 L41.2 43.7 L42.1 41.9 L42.8 41.1 L44.4 39.7 L46.5 38.8 L48.7 38.4 L51.0 38.5 L54.3 39.2 L57.4 40.5 L59.2 41.8 L60.6 43.5 L61.4 45.4 L61.7 47.5 L61.6 48.5 L61.1 50.4 L60.2 52.1 L59.6 52.8 L58.6 53.4"/><path d="M56.0 45.7 L57.2 47.1 L58.2 48.9 L58.5 50.3 L58.4 51.0 L58.0 52.3 L56.9 54.1 L55.3 55.5 L53.5 56.5 L52.1 57.0 L51.2 57.0"/><path d="M53.9 54.4 L53.8 55.2 L52.9 56.2 L52.4 56.6 L51.1 57.1 L49.7 57.2 L48.3 57.1 L46.2 56.5 L44.9 55.9 L43.2 54.6 L42.4 53.4 L42.1 52.7 L41.9 50.7 L42.1 49.3 L42.7 47.9"/><path d="M44.1 51.0 L43.5 50.6 L42.8 48.9 L42.9 46.9 L43.4 45.6 L44.3 44.6 L45.5 43.7 L47.5 42.9 L49.6 42.5 L51.1 42.4 L52.6 42.7 L53.9 43.3 L55.0 44.2 L55.8 45.3 L56.5 47.1 L56.5 48.9 L56.1 49.5"/><path d="M50.5 50.3 L50.3 50.9 L49.7 51.3 L48.9 51.2 L48.1 50.8 L47.7 50.1 L47.6 49.5 L47.7 48.7 L48.1 48.0 L48.9 47.3 L50.0 46.9 L51.3 46.9 L52.6 47.4 L53.6 48.3 L54.3 49.5 L54.4 51.0 L54.1 52.2"/></svg>';
+    /* ---------- helpers ---------- */
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text != null) e.textContent = text; // textContent => safe against HTML injection
+      return e;
+    }
+    function fmtDate(iso) {
+      if (!iso) return "";
+      var d = new Date(iso + "T12:00:00Z");
+      if (isNaN(d)) return "";
+      return d.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+    }
+    function fmtUpdated(ms) {
+      if (!ms) return "-";
+      return (
+        new Date(ms).toLocaleString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "Asia/Jakarta",
+        }) + " WIB"
+      );
+    }
+    // Photo box (gallery front): shows a spinner until the image loads, then fades it in
+    function photoBox(src, onReady, alt) {
+      var box = el("div", "pp-pbox");
+      if (src) {
+        box.classList.add("is-loading");
+        var img = el("img", "pp-img");
+        img.alt = alt || "";
+        img.loading = "lazy";
+        img.decoding = "async";
+
+        var settled = false;
+        function done(ok) {
+          if (settled) return;
+          settled = true;
+          box.classList.remove("is-loading");
+          if (ok) {
+            box.classList.add("is-loaded");
+          } else {
+            box.classList.add("pp-noimg");
+            img.remove();
+          }
+          if (onReady) onReady();
+        }
+
+        img.onload = function () {
+          done(true);
+        };
+        img.onerror = function () {
+          done(false);
+        };
+        img.src = src;
+
+        // Handle images already satisfied from browser cache
+        if (img.complete) {
+          done(img.naturalWidth > 0);
+        }
+
+        box.appendChild(img);
+      } else {
+        box.classList.add("pp-noimg");
+        if (onReady) onReady();
+      }
+      return box;
+    }
+    function parentsLine(label, father, mother) {
+      var parts = [];
+      if (father) parts.push(father);
+      if (mother) parts.push(mother);
+      return parts.length ? label + " " + parts.join(" dan ") : "";
+    }
+    function person(name, label, father, mother, ling) {
+      var p = el("div", "pp-person");
+      p.appendChild(el("div", "pp-name", name));
+      var pl = parentsLine(label, father, mother);
+      if (pl) p.appendChild(el("div", "pp-parents", pl));
+      if (ling) p.appendChild(el("div", "pp-ling", "dari " + ling));
+      return p;
+    }
+    /* ---------- card back (church wedding-card text) ---------- */
+    function backContent(it, withPhoto) {
+      var w = el("div", "pp-content");
+      var cross = el("div", "pp-cross");
+      cross.innerHTML = CROSS_SVG;
+      w.appendChild(cross);
+      w.appendChild(el("div", "pp-kicker", "SAKRAMEN PERNIKAHAN"));
+      if (withPhoto && it.photo) {
+        var xp = el("img", "pp-xphoto");
+        xp.alt = "Foto " + it.groom + " dan " + it.bride;
+        xp.crossOrigin = "anonymous";
+        xp.src = it.photo;
+        w.appendChild(xp);
+      }
+      w.appendChild(
+        el(
+          "div",
+          "pp-intro",
+          "Dengan sukacita kami mewartakan pengumuman pernikahan",
+        ),
+      );
+      var couple = el("div", "pp-couple");
+      couple.appendChild(
+        person(it.groom, "putra", it.groomFather, it.groomMother, it.groomLing),
+      );
+      couple.appendChild(el("div", "pp-dengan", "DENGAN"));
+      couple.appendChild(
+        person(it.bride, "putri", it.brideFather, it.brideMother, it.brideLing),
+      );
+      w.appendChild(couple);
+      var d = fmtDate(it.weddingDate);
+      if (d) {
+        var when = el("div", "pp-when");
+        when.appendChild(el("small", null, "Pada hari"));
+        var st = el("strong");
+        var tm = el("time", null, d);
+        tm.setAttribute("datetime", it.weddingDate); // machine-readable date
+        st.appendChild(tm);
+        when.appendChild(st);
+        w.appendChild(when);
+      }
+      w.appendChild(
+        el(
+          "div",
+          "pp-foot",
+          "Apabila Umat mengetahui adanya halangan rencana Sakramen Pernikahan/Pemberkatan Pernikahan tersebut, umat wajib memberitahukan kepada Pastor Paroki. Terima kasih.",
+        ),
+      );
+      return w;
+    }
+    /* ---------- today / lite mode helpers ---------- */
+    var TODAY = new Date().toLocaleDateString("en-CA", {
+      timeZone: "Asia/Jakarta",
+    }); // YYYY-MM-DD
+    function isToday(it) {
+      return !!it.weddingDate && it.weddingDate === TODAY;
+    }
+    function addCorners(host) {
+      ["tl", "tr", "bl", "br"].forEach(function (p) {
+        var c = el("div", "pp-corner pp-c-" + p);
+        c.innerHTML = ROSE_BUD;
+        host.appendChild(c);
+      });
+    }
+    function makePetals() {
+      var wrap = el("div", "pp-petals");
+      var sizes = [0.85, 1.15, 0.95, 1.3, 0.8, 1.2, 1.0, 1.25, 0.9, 1.1];
+      [3, 13, 23, 34, 45, 56, 66, 77, 87, 95].forEach(function (x, i) {
+        var p = el("span", "pp-petal");
+        p.style.left = x + "%";
+        p.style.setProperty("--d", 9 + ((i * 7) % 5) + "s");
+        p.style.setProperty("--dl", -((i * 2.3) % 11) + "s");
+        p.style.setProperty("--f", 2.6 + (i % 4) * 0.5 + "s");
+        p.style.setProperty("--s", sizes[i]);
+        p.style.setProperty("--sw", (i % 2 ? 1 : -1) * (5 + (i % 3) * 3));
+        wrap.appendChild(p);
+      });
+      return wrap;
+    }
+    /* ---------- rose garden (plays only while lite mode is OFF) ---------- */
+    var ROSE_PATH =
+      "M 89.318,493.292 C 87.057,455.462 86.384,432.912 86.627,403.133 C 86.776,384.717 86.707,379.633 86.294,379.304 C 85.723,378.846 80.221,369.345 78.134,365.211 C 76.834,362.634 76.831,362.622 77.675,361.939 C 78.519,361.255 78.518,361.248 77.343,359.1 C 76.006,356.655 73.605,353.287 72.465,352.258 C 71.739,351.602 71.483,351.744 67.726,354.88 C 64.452,357.613 58.111,361.545 58.111,360.842 C 58.111,360.739 58.576,359.971 59.145,359.134 C 59.714,358.297 60.112,357.545 60.031,357.463 C 59.861,357.294 53.388,359.078 50.638,360.052 C 48.298,360.88 48.212,360.869 49.124,359.861 C 49.543,359.4 49.762,358.9 49.613,358.751 C 48.971,358.11 39.88,357.714 36.65,358.186 C 34.842,358.451 33.273,358.577 33.163,358.466 C 33.056,358.356 33.54,357.837 34.247,357.315 L 35.532,356.364 L 32.456,355.477 C 30.764,354.989 28.46,354.013 27.337,353.307 C 26.212,352.602 23.914,351.311 22.228,350.44 C 19.745,349.156 19.297,348.781 19.865,348.463 C 20.443,348.139 20.101,347.792 17.91,346.48 C 16.45,345.605 14.346,344.09 13.238,343.115 C 10.004,340.268 0.0,329.386 0.0,328.714 C 0.0,328.209 0.533,328.145 3.031,328.349 C 7.496,328.715 19.098,327.805 25.084,326.62 C 27.958,326.051 30.864,325.585 31.541,325.584 L 32.773,325.584 L 31.332,324.075 L 29.892,322.566 L 34.889,322.867 L 39.887,323.169 L 38.723,321.644 L 37.56,320.119 L 40.415,320.391 C 43.611,320.696 48.714,321.593 49.903,322.06 C 50.587,322.329 50.626,322.259 50.216,321.494 C 49.582,320.309 49.63,319.731 50.363,319.731 C 51.216,319.731 53.809,320.952 55.886,322.332 C 57.967,323.715 58.387,323.763 58.738,322.658 C 59.024,321.753 59.578,321.57 59.994,322.241 C 60.136,322.472 61.367,323.418 62.728,324.342 C 65.931,326.517 69.678,330.368 70.32,332.144 C 70.812,333.504 70.838,333.516 71.315,332.626 C 71.779,331.758 71.852,331.817 72.725,333.769 C 74.095,336.83 74.959,341.985 74.738,345.794 C 74.6,348.203 74.688,349.127 75.081,349.277 C 75.752,349.535 79.398,354.804 80.818,357.566 C 82.428,360.702 85.066,366.882 85.902,369.481 C 86.878,372.516 87.282,372.872 87.237,370.663 C 87.217,369.668 87.428,364.082 87.707,358.25 C 88.411,343.472 88.354,324.633 87.586,317.751 C 86.978,312.316 86.6,310.348 84.068,299.455 C 82.49,292.658 81.722,287.844 80.904,279.617 C 80.337,273.894 80.151,273.035 79.275,272.092 C 78.731,271.506 75.414,267.17 71.904,262.456 C 68.395,257.742 64.56,252.692 63.384,251.232 C 61.272,248.612 61.225,248.582 59.574,248.842 C 53.4,249.812 51.819,249.896 47.676,249.476 C 45.272,249.231 42.356,248.829 41.199,248.58 L 39.092,248.128 L 41.181,247.175 C 43.133,246.284 43.187,246.219 42.015,246.182 C 38.849,246.084 33.831,242.64 27.391,236.146 L 23.218,231.937 L 25.21,231.937 L 27.201,231.937 L 25.556,229.742 C 24.652,228.535 23.325,226.546 22.608,225.322 C 21.554,223.52 21.447,223.136 22.046,223.303 C 22.452,223.417 23.208,223.631 23.725,223.78 C 24.77,224.08 24.865,223.907 24.243,222.839 C 23.835,222.138 20.066,213.464 20.066,213.226 C 20.066,213.162 20.537,213.226 21.112,213.371 C 22.383,213.69 22.39,213.55 21.273,209.928 C 19.564,204.389 16.786,199.788 12.388,195.214 L 10.242,192.981 L 14.842,193.161 C 17.37,193.261 19.816,193.484 20.276,193.657 C 20.811,193.859 20.556,193.437 19.566,192.485 L 18.021,190.996 L 19.488,190.721 C 22.095,190.232 27.243,191.807 32.191,194.608 C 32.309,194.673 32.409,193.981 32.42,193.071 C 32.42,192.16 32.549,191.305 32.684,191.171 C 32.959,190.896 39.877,196.202 42.366,198.597 C 44.192,200.353 44.314,200.414 44.314,199.557 C 44.314,198.582 45.243,196.82 45.756,196.82 C 46.016,196.82 48.531,199.004 51.345,201.673 C 56.526,206.588 59.333,210.039 61.078,213.647 C 62.126,215.81 62.685,216.159 62.753,214.692 C 62.813,213.446 64.323,217.983 64.356,219.5 C 64.376,220.513 65.218,221.252 65.218,220.259 C 65.218,220.044 65.417,219.344 65.66,218.705 C 65.999,217.813 66.187,217.679 66.464,218.128 C 66.919,218.864 67.699,224.587 67.833,228.175 L 67.94,230.892 L 68.964,229.106 C 69.795,227.652 70.056,227.443 70.36,227.986 C 71.423,229.886 69.276,238.8 66.669,243.32 C 65.643,245.097 64.805,246.675 64.805,246.828 C 64.805,246.981 65.62,248.067 66.617,249.242 C 67.614,250.416 70.559,254.199 73.162,257.648 C 75.765,261.097 78.648,264.827 79.568,265.937 L 81.241,267.955 L 81.974,265.101 C 82.377,263.531 83.766,259.143 85.062,255.349 C 91.88,235.363 92.948,222.791 90.902,186.577 C 89.92,169.209 87.346,139.883 86.744,139.203 C 86.684,139.131 86.401,139.789 86.125,140.666 C 85.304,143.267 82.61,147.482 79.626,150.833 C 73.679,157.507 72.061,161.174 72.45,167.102 C 72.586,169.167 73.135,172.103 73.745,174.017 C 74.327,175.847 74.719,177.429 74.615,177.533 C 73.722,178.427 69.8,171.066 68.971,166.937 C 68.401,164.099 68.593,161.524 69.876,154.837 C 70.623,150.951 70.712,149.533 70.428,146.025 C 69.982,140.498 69.957,136.675 70.358,135.243 L 70.684,134.076 L 69.468,134.704 C 67.586,135.678 62.656,136.947 56.237,138.112 C 48.148,139.58 41.213,142.451 35.018,146.898 C 32.845,148.458 32.198,148.645 32.198,147.712 C 32.198,146.354 37.4,141.589 42.785,138.014 C 51.091,132.5 52.758,130.92 54.562,126.838 L 55.591,124.513 L 50.897,124.557 C 43.708,124.623 41.193,123.927 34.94,120.145 C 31.057,117.796 28.285,116.949 22.374,116.304 C 15.683,115.574 14.857,115.408 12.758,114.365 C 8.776,112.386 6.927,109.431 6.933,105.055 C 6.933,102.475 7.121,101.791 8.489,99.272 C 9.343,97.701 10.044,96.008 10.049,95.509 C 10.049,95.011 9.557,92.628 8.944,90.214 C 7.246,83.525 7.768,82.424 15.877,75.572 L 18.114,73.681 L 17.156,70.764 C 15.818,66.697 15.036,65.281 12.59,62.493 C 10.575,60.198 10.458,59.937 10.458,57.748 C 10.458,54.973 11.13,53.437 13.537,50.701 C 15.272,48.73 15.33,48.576 14.96,46.958 C 14.45,44.737 14.9,41.435 15.954,39.739 C 16.417,38.99 18.205,37.211 19.928,35.786 C 21.651,34.361 23.563,32.338 24.18,31.29 C 25.195,29.563 25.305,28.959 25.36,24.822 C 25.42,20.565 25.486,20.206 26.405,19.475 C 27.187,18.852 27.819,18.74 29.48,18.929 C 35.105,19.569 38.359,19.639 40.928,19.174 C 43.584,18.694 43.751,18.59 45.123,16.583 C 46.886,14.003 49.654,11.526 52.095,10.344 C 56.07,8.42 57.842,8.167 68.154,8.053 C 81.242,7.909 83.687,7.304 90.936,2.421 C 92.545,1.337 94.276,0.319 94.782,0.159 C 96.727,-0.455 99.085,0.695 102.446,3.896 C 105.841,7.13 106.082,7.245 110.269,7.612 C 114.047,7.944 115.476,8.691 117.453,11.368 C 119.638,14.326 120.524,14.892 123.811,15.432 C 128.861,16.261 129.965,16.675 131.421,18.287 C 132.188,19.137 133.08,20.429 133.404,21.159 C 133.938,22.367 134.163,22.488 135.876,22.491 C 136.982,22.491 138.654,22.912 139.926,23.504 C 141.729,24.344 142.435,25.029 144.126,27.583 C 145.245,29.272 147.302,31.779 148.698,33.155 C 151.304,35.724 151.513,36.134 153.403,42.428 C 154.498,46.074 156.174,48.055 161.589,52.108 C 165.822,55.276 167.393,57.544 167.834,61.128 C 168.184,63.977 167.671,66.381 164.855,75.067 C 162.751,81.563 162.259,82.665 160.677,84.447 C 158.77,86.594 155.722,92.489 154.3,96.779 C 153.827,98.206 153.162,101.355 152.822,103.777 C 151.935,110.101 150.705,112.173 145.174,116.662 C 140.797,120.214 141.184,120.105 132.887,120.105 L 125.508,120.105 L 119.444,123.146 L 113.38,126.187 L 114.551,128.581 C 115.195,129.898 116.037,132.432 116.422,134.212 C 117.292,138.238 118.281,140.015 122.302,144.771 C 127.471,150.886 129.698,155.216 130.298,160.323 C 130.689,163.654 129.914,163.117 127.633,158.476 C 124.244,151.584 120.903,148.845 111.396,145.171 C 104.781,142.614 102.072,140.913 97.943,136.72 L 94.498,133.223 L 94.698,135.026 C 95.21,139.649 95.794,146.102 96.168,151.251 C 96.393,154.355 97.044,163.292 97.612,171.109 C 101.112,219.205 99.962,237.051 92.094,256.813 C 88.792,265.106 88.175,267.624 87.913,273.871 C 87.584,281.697 88.34,286.613 92.651,304.681 C 93.94,310.085 95.082,314.968 95.189,315.532 C 95.402,316.653 95.209,317.044 99.066,307.608 C 102.137,300.094 107.689,289.181 110.553,285.032 C 114.683,279.052 114.571,280.297 111.704,272.238 C 108.676,263.728 108.066,261.701 108.425,261.342 C 108.575,261.191 109.044,261.381 109.465,261.763 C 109.887,262.144 110.312,262.457 110.409,262.457 C 110.499,262.457 110.515,260.561 110.439,258.243 C 110.359,255.925 110.419,253.371 110.568,252.567 C 110.841,251.112 110.847,251.108 111.899,251.798 C 112.48,252.178 112.987,252.428 113.025,252.352 C 113.065,252.276 113.916,250.521 114.919,248.452 C 116.897,244.369 119.439,240.299 120.012,240.299 C 120.209,240.299 120.49,240.938 120.637,241.719 L 120.903,243.139 L 122.245,240.566 C 122.982,239.15 124.075,237.272 124.673,236.392 L 125.761,234.792 L 126.036,236.046 L 126.311,237.299 L 128.053,235.41 C 129.012,234.37 130.6,232.967 131.582,232.291 C 133.261,231.136 133.368,231.113 133.368,231.918 C 133.368,232.389 133.458,232.774 133.577,232.774 C 134.339,232.774 143.512,225.679 147.173,222.258 C 151.676,218.051 154.244,216.051 155.146,216.051 C 155.677,216.051 155.582,217.969 154.681,225.458 C 154.424,227.598 154.352,230.984 154.514,233.312 C 154.79,237.278 154.824,237.381 155.583,236.694 C 156.877,235.522 156.99,236.376 156.024,240.056 C 154.908,244.315 154.909,244.198 155.974,243.625 C 157.57,242.771 157.555,243.089 155.669,250.235 C 155.462,251.02 155.548,251.132 156.176,250.891 C 156.66,250.705 156.086,251.845 154.554,254.054 C 153.246,255.953 152.176,257.606 152.176,257.728 C 152.176,257.849 152.601,257.843 153.12,257.713 C 153.639,257.582 154.343,257.649 154.684,257.859 C 155.196,258.175 155.04,258.522 153.798,259.828 C 152.968,260.699 151.536,262.541 150.615,263.921 C 146.248,270.461 143.15,273.194 138.871,274.282 L 136.645,274.849 L 138.452,275.442 C 140.235,276.026 140.178,276.038 134.408,276.282 C 129.969,276.47 127.444,276.814 123.957,277.707 C 121.427,278.355 119.123,279.069 118.835,279.293 C 118.309,279.703 114.274,285.562 112.501,288.489 L 111.547,290.064 L 114.825,288.541 C 126.089,283.31 125.797,284.465 113.059,295.556 C 104.97,302.599 104.831,302.812 99.66,316.217 L 96.45,324.541 L 96.082,339.591 C 95.879,347.869 95.766,354.975 95.829,355.382 C 95.951,356.16 98.401,353.516 109.48,340.649 C 117.55,331.277 117.013,332.162 118.174,326.318 C 119.13,321.5 121.489,314.681 122.539,313.696 C 122.89,313.367 122.942,314.975 122.741,319.942 C 122.546,324.73 122.596,326.453 122.915,326.004 C 124.326,324.021 125.201,321.514 126.324,316.236 C 127.017,312.986 128.131,308.948 128.8,307.264 C 129.964,304.338 133.468,298.411 134.033,298.411 C 134.181,298.411 134.193,299.023 134.053,299.77 L 133.809,301.129 L 134.524,300.094 C 136.877,296.689 140.612,292.6 145.178,288.432 C 152.979,281.312 161.492,276.046 156.456,281.456 C 155.594,282.383 155.37,282.72 155.96,282.206 C 156.549,281.691 157.149,281.271 157.291,281.271 C 157.434,281.271 159.243,280.138 161.312,278.754 C 163.381,277.371 165.886,275.873 166.879,275.427 L 168.684,274.616 L 168.813,276.062 C 168.883,276.857 169.023,277.508 169.12,277.508 C 169.21,277.508 170.889,276.773 172.834,275.874 C 175.402,274.687 176.406,274.392 176.5,274.796 C 176.6,275.221 177.2,275.109 179.057,274.323 C 181.726,273.193 189.342,271.062 189.642,271.362 C 189.749,271.465 189.023,272.053 188.036,272.669 L 186.243,273.787 L 190.298,273.534 C 194.447,273.274 198.594,272.315 201.041,271.05 C 202.762,270.16 203.003,270.386 202.129,272.073 C 201.75,272.806 201.563,273.527 201.711,273.676 C 201.936,273.9 205.724,272.697 208.714,271.452 C 209.916,270.952 209.529,271.794 208.08,272.831 L 206.729,273.798 L 208.819,273.516 C 212.796,272.978 218.524,271.697 220.774,270.842 C 222.016,270.37 223.08,269.983 223.137,269.983 C 223.709,269.983 222.661,271.548 219.562,275.323 C 217.538,277.79 215.125,280.936 214.2,282.316 C 212.14,285.392 208.191,291.954 208.191,292.303 C 208.191,292.443 208.557,292.559 209.005,292.559 C 209.751,292.559 209.698,292.8 208.378,295.473 C 207.585,297.076 206.937,298.488 206.937,298.609 C 206.937,298.73 207.517,298.829 208.225,298.829 L 209.514,298.829 L 207.206,300.815 C 205.937,301.908 204.093,303.723 203.108,304.851 C 202.125,305.978 200.579,307.436 199.676,308.091 C 198.084,309.244 198.067,309.281 199.141,309.281 C 199.75,309.281 200.244,309.422 200.238,309.595 C 200.203,310.702 190.035,316.774 188.136,316.823 C 187.784,316.835 188.136,317.114 188.906,317.451 C 190.808,318.276 190.237,318.902 185.998,320.635 C 183.975,321.462 182.891,322.107 183.203,322.3 C 183.912,322.739 183.895,322.746 178.3,324.447 C 173.497,325.908 165.547,327.676 163.786,327.676 C 163.215,327.676 163.027,327.875 163.191,328.303 C 163.382,328.801 163.06,328.93 161.628,328.93 C 160.636,328.93 158.118,329.051 156.034,329.199 C 153.089,329.408 152.291,329.595 152.461,330.035 C 152.743,330.772 151.578,330.766 145.397,329.999 C 140.138,329.347 134.996,328.22 131.12,326.871 C 129.48,326.3 128.448,326.145 127.986,326.4 C 126.576,327.177 116.58,338.127 106.392,350.052 C 103.863,353.013 100.599,356.75 99.139,358.357 C 97.679,359.963 96.222,361.678 95.902,362.167 C 95.163,363.294 94.373,392.313 94.561,411.453 L 94.686,424.368 L 98.168,417.306 C 100.082,413.422 102.48,408.796 103.496,407.025 L 105.345,403.807 L 104.513,400.336 C 104.055,398.428 103.68,395.607 103.677,394.069 C 103.677,391.221 104.188,390.056 104.698,391.749 C 104.941,392.555 105.084,392.394 105.731,390.59 C 106.845,387.484 108.018,385.371 109.734,383.381 C 111.216,381.663 115.847,377.844 116.448,377.844 C 116.61,377.844 116.617,378.624 116.458,379.577 L 116.181,381.31 L 117.554,380.279 C 119.074,379.137 123.685,376.59 124.232,376.59 C 124.422,376.59 124.35,376.957 124.068,377.407 C 123.246,378.724 123.871,378.779 126.867,377.651 C 128.418,377.067 130.157,376.59 130.732,376.59 C 131.744,376.59 131.756,376.62 131.099,377.62 C 130.728,378.187 130.424,378.704 130.424,378.77 C 130.424,378.835 132.398,378.831 134.813,378.758 C 137.228,378.686 139.204,378.77 139.204,378.944 C 139.204,379.119 138.719,379.768 138.127,380.386 L 137.048,381.511 L 138.962,381.295 C 141.074,381.057 145.515,381.798 147.147,382.66 L 148.192,383.212 L 147.024,383.66 C 146.382,383.907 145.395,384.224 144.829,384.366 C 144.264,384.508 143.805,384.744 143.809,384.892 C 143.809,385.039 145.499,385.682 147.558,386.319 C 150.769,387.314 151.645,387.798 153.718,389.726 C 155.048,390.962 157.124,393.403 158.334,395.151 L 160.533,398.329 L 156.836,398.329 C 153.125,398.329 148.401,399.026 148.401,399.574 C 148.401,399.735 148.882,400.086 149.47,400.354 C 150.702,400.916 150.538,401.466 149.024,401.846 C 148.443,401.992 145.722,403.166 142.977,404.454 C 138.0,406.791 137.99,406.798 138.91,407.557 C 139.818,408.307 139.788,408.317 136.905,408.236 C 130.051,408.044 121.019,408.388 121.75,408.814 C 122.787,409.418 122.657,409.996 121.54,409.748 C 117.445,408.838 111.304,406.405 109.828,405.108 C 109.156,404.517 109.032,404.531 108.446,405.261 C 107.502,406.441 105.342,410.97 105.34,411.773 C 105.34,412.259 105.589,412.4 106.177,412.246 C 106.953,412.043 106.976,412.114 106.49,413.236 C 106.203,413.901 103.441,418.656 100.351,423.805 L 94.735,433.165 L 94.825,440.936 C 94.885,445.209 95.102,452.751 95.325,457.694 C 96.368,480.907 96.61,485.703 97.185,494.454 C 97.522,499.611 97.718,503.913 97.618,504.012 C 97.334,504.297 92.287,505.323 91.093,505.339 L 90.021,505.353 L 89.318,493.292 M 113.244,402.769 C 112.969,402.165 112.606,401.67 112.437,401.67 C 112.134,401.67 111.498,402.963 111.718,403.132 C 112.182,403.487 113.521,404.092 113.622,403.992 C 113.692,403.924 113.515,403.374 113.244,402.769 L 113.244,402.769 M 126.125,403.491 C 125.977,403.343 124.488,402.594 122.815,401.826 C 120.745,400.876 119.142,400.429 117.79,400.424 C 115.346,400.412 115.184,401.074 117.531,401.47 C 118.482,401.631 120.503,402.198 122.025,402.73 C 124.72,403.673 126.669,404.035 126.125,403.491 L 126.125,403.491 M 135.419,402.753 C 134.168,401.527 129.517,398.127 128.52,397.711 C 126.789,396.987 123.747,396.49 123.75,396.93 C 123.75,397.123 124.268,397.594 124.9,397.977 C 125.53,398.359 126.893,399.199 127.928,399.842 C 130.175,401.238 136.301,403.62 135.419,402.753 L 135.419,402.753 M 111.003,396.34 C 111.596,394.328 112.453,391.667 112.907,390.426 C 114.164,386.987 113.565,387.405 111.671,391.29 C 110.501,393.686 109.886,395.587 109.699,397.385 C 109.549,398.822 109.537,399.998 109.679,399.998 C 109.817,399.998 110.415,398.352 111.008,396.34 L 111.003,396.34 M 117.493,391.947 C 118.472,390.052 119.661,387.937 120.135,387.247 C 120.737,386.371 120.79,386.158 120.311,386.542 C 118.52,387.977 112.412,397.397 112.477,398.625 C 112.527,399.513 115.925,394.983 117.493,391.947 L 117.493,391.947 M 137.843,397.761 C 136.329,396.522 133.123,395.385 131.272,395.431 C 129.986,395.463 130.163,395.583 132.736,396.425 C 134.345,396.952 136.32,397.682 137.125,398.047 C 139.09,398.938 139.219,398.887 137.843,397.761 M 124.056,390.173 C 125.19,387.914 125.33,387.421 124.67,388.013 C 123.827,388.767 120.808,394.138 120.835,394.833 C 120.855,395.567 122.638,393.0 124.056,390.173 L 124.056,390.173 M 128.495,391.257 C 131.285,389.028 133.719,386.62 133.184,386.62 C 132.521,386.62 127.096,390.455 126.266,391.509 C 125.426,392.577 125.186,393.309 125.674,393.309 C 125.814,393.309 127.084,392.386 128.495,391.257 M 143.219,391.42 C 141.939,390.451 139.909,390.262 137.272,390.866 L 134.826,391.428 L 139.216,391.659 C 141.63,391.787 143.7,391.922 143.815,391.96 C 143.933,391.998 143.662,391.754 143.219,391.42 M 63.859,351.85 C 65.757,350.911 67.308,349.991 67.308,349.806 C 67.308,349.405 65.641,348.789 64.926,348.925 C 64.46,349.014 54.879,354.595 54.442,355.032 C 53.765,355.709 61.005,353.263 63.859,351.85 L 63.859,351.85 M 50.586,347.74 C 54.598,346.36 58.356,345.226 58.937,345.219 C 59.943,345.207 59.953,345.183 59.156,344.71 C 58.696,344.437 56.815,344.208 54.975,344.2 C 51.147,344.185 49.046,344.977 44.072,348.313 C 40.074,350.995 41.476,350.872 50.586,347.74 L 50.586,347.74 M 62.019,348.493 C 62.903,348.047 63.535,347.589 63.422,347.477 C 63.157,347.211 60.45,348.345 59.252,349.224 L 58.32,349.907 L 59.365,349.606 C 59.94,349.44 61.134,348.939 62.019,348.493 M 69.44,342.156 C 68.994,339.599 67.844,336.187 67.536,336.511 C 67.408,336.646 67.969,339.306 69.056,343.706 C 69.684,346.25 69.959,345.139 69.44,342.156 M 65.183,341.782 C 64.71,340.575 63.833,338.741 63.235,337.706 C 62.143,335.823 57.289,330.445 56.969,330.765 C 56.879,330.859 57.453,331.847 58.253,332.962 C 59.052,334.077 60.673,336.682 61.854,338.751 C 63.677,341.943 65.246,343.977 65.885,343.977 C 65.965,343.977 65.656,342.989 65.183,341.782 L 65.183,341.782 M 43.238,342.061 C 45.75,341.501 47.899,340.951 48.012,340.838 C 48.118,340.725 46.715,340.633 44.881,340.633 C 42.281,340.633 40.731,340.908 37.848,341.882 C 35.815,342.57 34.038,343.252 33.902,343.398 C 33.486,343.843 38.404,343.139 43.238,342.061 L 43.238,342.061 M 55.595,338.321 C 53.982,335.978 50.061,332.836 46.196,330.79 L 43.27,329.241 L 44.942,330.629 C 45.862,331.392 48.025,333.513 49.75,335.342 C 53.008,338.798 54.864,340.21 56.145,340.213 C 56.787,340.213 56.708,339.939 55.595,338.321 L 55.595,338.321 M 32.659,338.124 C 34.901,337.204 37.031,336.452 37.39,336.452 C 37.75,336.452 38.044,336.264 38.044,336.034 C 38.044,335.804 37.984,335.616 37.908,335.616 C 37.31,335.616 27.993,337.469 25.501,338.083 L 22.367,338.856 L 24.457,339.15 C 25.607,339.312 26.735,339.509 26.965,339.587 C 27.951,339.925 28.799,339.707 32.659,338.124 M 43.479,336.669 C 43.479,335.972 34.245,332.689 32.283,332.689 C 31.083,332.689 32.117,333.191 37.081,335.015 C 41.654,336.697 43.479,337.168 43.479,336.669 M 149.214,326.245 C 148.439,325.472 133.556,322.742 133.022,323.275 C 132.618,323.678 133.142,323.813 139.424,324.926 C 142.874,325.537 145.978,326.101 146.322,326.179 C 147.269,326.394 149.413,326.443 149.214,326.245 L 149.214,326.245 M 163.673,321.352 C 156.403,319.055 146.542,317.928 142.004,318.875 C 140.664,319.155 139.629,319.439 139.705,319.505 C 139.775,319.571 143.041,319.761 146.949,319.926 C 150.859,320.092 156.033,320.563 158.447,320.973 C 160.861,321.384 163.307,321.726 163.882,321.734 C 164.84,321.747 164.824,321.715 163.673,321.352 L 163.673,321.352 M 132.317,318.684 C 132.838,317.994 133.557,316.85 133.915,316.142 C 134.608,314.769 136.751,306.769 136.425,306.769 C 136.318,306.769 135.318,308.698 134.203,311.054 C 133.088,313.411 131.42,316.707 130.497,318.378 L 128.82,321.416 L 130.094,320.677 C 130.796,320.271 131.796,319.374 132.317,318.684 M 139.884,315.645 C 143.327,313.765 144.374,312.159 146.359,305.724 C 147.069,303.425 148.104,300.242 148.658,298.65 C 149.213,297.059 149.668,295.572 149.668,295.345 C 149.668,294.332 145.905,300.886 142.96,307.028 C 141.071,310.968 139.083,314.484 138.17,315.494 C 137.312,316.444 136.697,317.221 136.804,317.221 C 136.911,317.221 138.297,316.512 139.884,315.645 M 173.497,313.772 C 177.948,313.126 179.388,312.799 178.095,312.729 C 177.061,312.673 173.135,312.318 169.371,311.941 C 161.574,311.16 158.328,311.329 153.848,312.752 L 150.712,313.748 L 153.221,314.053 C 154.6,314.221 155.918,314.423 156.148,314.502 C 157.668,315.027 167.796,314.6 173.497,313.772 L 173.497,313.772 M 153.787,308.188 C 154.745,307.368 157.437,304.127 159.771,300.985 C 162.104,297.843 165.206,293.927 166.664,292.283 C 168.123,290.64 169.316,289.166 169.316,289.008 C 169.316,288.595 165.472,291.689 161.548,295.26 C 159.504,297.121 157.117,299.875 155.502,302.238 C 152.245,307.004 149.908,309.558 146.923,311.614 C 145.673,312.475 144.65,313.251 144.65,313.338 C 144.65,313.779 152.279,309.478 153.787,308.188 L 153.787,308.188 M 182.774,305.13 C 186.842,305.112 190.266,304.943 190.382,304.754 C 190.789,304.095 180.84,302.877 176.962,303.111 C 173.343,303.33 167.175,304.967 168.014,305.485 C 168.241,305.626 169.992,305.611 171.903,305.452 C 173.815,305.293 178.707,305.148 182.774,305.13 L 182.774,305.13 M 169.57,301.241 C 172.832,299.538 173.937,298.427 178.745,292.01 L 183.192,286.075 L 175.941,293.461 C 171.952,297.524 167.889,301.359 166.913,301.983 C 165.935,302.607 165.135,303.178 165.135,303.251 C 165.135,303.43 166.97,302.599 169.57,301.241 L 169.57,301.241 M 192.377,296.978 C 195.338,296.404 198.027,295.563 197.071,295.508 C 196.446,295.472 187.967,297.199 187.746,297.407 C 187.392,297.741 189.395,297.555 192.377,296.978 L 192.377,296.978 M 193.355,289.915 C 196.953,287.526 199.985,285.338 200.881,284.481 C 201.409,283.976 200.774,284.348 197.536,286.444 C 196.155,287.337 192.534,289.668 189.488,291.625 C 186.441,293.581 183.948,295.259 183.948,295.352 C 183.948,295.674 189.597,292.408 193.355,289.915 M 128.274,274.569 C 129.051,274.335 128.274,274.221 125.733,274.196 C 122.645,274.165 122.075,274.264 122.075,274.828 C 122.075,275.399 122.443,275.454 124.616,275.202 C 126.013,275.039 127.659,274.755 128.274,274.569 M 119.942,271.72 C 121.565,269.188 121.565,268.221 119.942,262.343 C 118.164,255.911 117.922,255.676 117.91,260.364 C 117.91,264.291 118.347,273.742 118.543,273.742 C 118.603,273.742 119.228,272.832 119.943,271.72 L 119.942,271.72 M 137.962,269.365 C 141.321,267.877 141.901,267.419 139.789,267.92 C 138.899,268.131 135.427,268.486 132.074,268.71 C 125.962,269.117 124.584,269.353 124.584,269.997 C 124.584,270.542 126.55,270.741 131.063,270.651 C 134.653,270.58 135.628,270.398 137.962,269.365 L 137.962,269.365 M 134.591,264.682 C 138.909,262.42 144.829,258.582 145.379,257.69 C 145.536,257.436 145.2,257.531 144.635,257.901 C 138.939,261.624 136.847,262.841 133.13,264.594 C 130.758,265.713 128.687,266.838 128.53,267.095 C 128.045,267.877 129.913,267.134 134.591,264.682 M 126.764,262.242 C 127.62,260.48 127.648,260.148 127.191,257.121 C 126.922,255.341 126.278,252.379 125.76,250.539 L 124.817,247.195 L 124.47,249.912 C 123.893,254.412 124.576,264.127 125.477,264.127 C 125.681,264.127 126.26,263.279 126.764,262.242 M 134.029,260.426 C 135.616,259.31 138.327,257.044 140.052,255.391 C 142.956,252.606 143.033,252.489 141.097,253.816 C 139.947,254.604 138.026,255.741 136.828,256.343 C 135.628,256.944 133.973,258.029 133.148,258.753 C 131.628,260.088 130.112,262.454 130.778,262.454 C 130.978,262.454 132.441,261.542 134.029,260.426 L 134.029,260.426 M 131.471,255.368 C 132.612,253.16 132.366,251.583 129.803,244.687 L 128.713,241.76 L 128.948,244.687 C 129.455,251.033 130.179,256.601 130.498,256.601 C 130.682,256.601 131.12,256.046 131.471,255.368 M 141.004,248.322 C 142.408,246.454 147.995,237.852 147.995,237.558 C 147.995,237.154 145.256,238.74 143.061,240.414 C 141.842,241.344 140.37,242.914 139.79,243.903 C 138.887,245.444 136.29,251.648 136.29,252.264 C 136.29,252.78 139.961,249.71 141.004,248.322 M 137.562,243.079 C 138.838,238.915 138.292,239.23 136.792,243.524 C 134.947,248.804 134.892,249.024 135.835,247.404 C 136.303,246.599 137.08,244.653 137.562,243.079 L 137.562,243.079 M 62.71,245.314 C 62.71,245.084 62.522,244.896 62.292,244.896 C 62.062,244.896 61.873,245.084 61.873,245.314 C 61.873,245.544 62.062,245.732 62.292,245.732 C 62.522,245.732 62.71,245.544 62.71,245.314 M 56.016,242.798 C 54.451,240.823 53.984,240.544 50.376,239.43 C 48.874,238.966 45.453,237.556 42.771,236.296 C 40.089,235.036 37.745,234.057 37.562,234.12 C 36.879,234.354 44.877,241.141 47.043,242.165 C 48.866,243.027 53.994,244.222 56.787,244.435 C 57.106,244.46 56.777,243.756 56.016,242.798 L 56.016,242.798 M 61.194,238.275 C 61.969,236.273 62.837,228.878 62.632,226.025 C 62.542,224.666 62.151,226.171 61.129,231.936 C 60.374,236.189 59.763,239.943 59.77,240.276 C 59.79,241.189 60.398,240.335 61.194,238.275 M 56.027,231.899 C 55.275,222.455 54.185,213.1 53.9,213.638 C 52.751,215.816 52.112,228.259 52.996,231.257 C 53.458,232.822 56.05,237.481 56.313,237.218 C 56.383,237.147 56.253,234.753 56.027,231.899 L 56.027,231.899 M 49.973,234.709 C 49.359,233.904 48.258,232.795 47.527,232.243 C 46.145,231.201 41.369,228.889 41.117,229.141 C 40.918,229.34 45.722,233.165 48.473,234.996 C 49.724,235.829 50.825,236.434 50.919,236.341 C 51.009,236.247 50.587,235.513 49.973,234.709 M 43.642,225.142 C 41.266,221.306 40.623,220.88 31.773,217.274 C 28.678,216.013 28.067,215.861 29.005,216.584 C 29.668,217.094 31.925,218.882 34.022,220.556 C 37.014,222.945 43.607,226.919 44.577,226.919 C 44.667,226.919 44.248,226.119 43.642,225.142 M 46.862,221.444 C 45.266,213.658 44.193,208.925 44.057,209.06 C 43.824,209.294 45.129,220.27 45.607,222.082 C 46.07,223.84 47.171,225.874 47.489,225.557 C 47.579,225.457 47.306,223.607 46.862,221.444 L 46.862,221.444 M 40.989,213.414 C 40.22,209.984 38.862,206.918 36.974,204.354 C 34.829,201.44 33.855,201.033 35.163,203.597 C 35.657,204.566 36.707,206.87 37.496,208.718 C 39.071,212.406 40.938,215.802 41.231,215.51 C 41.337,215.407 41.231,214.465 40.989,213.414 L 40.989,213.414 M 36.742,210.527 C 34.503,206.815 32.889,204.928 31.21,204.059 C 29.975,203.42 29.989,203.461 31.684,205.387 C 32.646,206.479 34.121,208.431 34.965,209.725 C 38.2,214.692 39.645,215.344 36.742,210.528 L 36.742,210.527 M 32.838,211.07 C 31.743,208.953 27.724,206.162 26.923,206.963 C 26.695,207.192 32.606,212.232 33.143,212.266 C 33.32,212.278 33.173,211.739 32.838,211.07 L 32.838,211.07 M 74.184,137.936 C 73.81,137.508 73.261,141.061 73.495,142.382 C 73.742,143.772 73.799,143.628 74.039,141.006 C 74.187,139.397 74.253,138.015 74.184,137.936 L 74.184,137.936 M 110.365,135.742 C 110.05,133.467 108.849,130.472 108.423,130.898 C 108.304,131.015 108.403,131.455 108.622,131.878 C 108.847,132.3 109.169,133.586 109.336,134.735 C 109.62,136.683 110.274,138.542 110.563,138.22 C 110.633,138.143 110.543,137.028 110.365,135.742 L 110.365,135.742 M 70.652,129.965 C 72.838,129.546 77.917,128.532 81.94,127.712 C 85.965,126.893 92.078,125.91 95.528,125.528 C 103.376,124.661 104.274,124.369 101.171,123.692 C 95.231,122.397 84.657,122.757 77.385,124.503 C 75.454,124.966 73.8,125.27 73.707,125.179 C 73.434,124.904 82.752,121.723 85.931,121.006 C 92.584,119.504 99.864,119.711 107.321,121.612 C 111.605,122.705 112.608,122.541 117.605,119.928 C 124.159,116.5 127.468,115.803 133.546,116.568 C 138.522,117.194 139.436,116.905 143.542,113.401 C 147.652,109.894 148.646,108.156 149.272,103.38 C 149.863,98.864 151.37,93.459 152.85,90.537 L 153.932,88.402 L 151.426,90.247 C 150.048,91.262 147.255,93.578 145.218,95.394 C 140.538,99.566 137.95,100.796 131.482,101.922 C 124.99,103.051 122.892,103.661 117.062,106.112 C 113.593,107.569 109.098,108.907 100.963,110.903 C 94.754,112.426 88.264,114.156 86.539,114.749 C 79.334,117.224 59.657,125.77 58.408,126.967 C 57.355,127.976 57.9,129.036 59.951,129.967 C 62.136,130.96 65.477,130.959 70.652,129.967 L 70.652,129.965 M 54.558,120.725 C 58.77,120.321 64.806,119.107 64.793,118.668 C 64.793,118.537 63.707,117.965 62.389,117.397 C 58.746,115.825 53.315,112.002 49.046,108.003 C 43.252,102.578 32.667,90.665 27.015,83.207 C 25.901,81.738 23.932,79.845 22.526,78.89 L 20.019,77.188 L 16.098,80.374 C 11.118,84.42 10.84,85.095 12.317,89.5 C 13.914,94.256 13.779,96.795 11.706,100.98 C 10.786,102.837 10.034,104.756 10.034,105.244 C 10.034,106.787 11.664,109.404 13.282,110.456 C 15.326,111.786 17.157,112.219 23.165,112.796 C 29.034,113.359 32.172,114.265 36.162,116.549 C 44.002,121.037 46.176,121.53 54.558,120.725 L 54.558,120.725 M 78.963,113.588 C 82.53,112.189 88.121,110.343 91.387,109.487 C 96.335,108.19 97.594,107.696 98.935,106.522 C 99.82,105.747 104.446,101.653 109.214,97.424 L 117.886,89.736 L 120.366,81.926 C 122.424,75.446 125.837,63.521 125.837,62.81 C 125.837,61.925 118.249,64.317 113.504,66.699 C 110.77,68.071 109.428,68.91 103.763,72.782 C 99.912,75.415 96.737,75.755 89.376,74.326 C 83.747,73.233 82.562,73.269 77.342,74.694 C 72.4,76.043 72.108,75.829 80.533,77.032 C 83.093,77.397 87.797,78.36 90.984,79.171 C 98.833,81.169 101.834,81.784 107.197,82.496 C 114.719,83.494 114.212,83.585 100.126,83.759 C 94.053,83.834 90.228,84.106 86.149,84.754 C 75.954,86.372 73.181,86.353 61.665,84.587 C 57.682,83.976 57.256,83.987 52.676,84.824 C 47.005,85.859 44.253,85.716 39.716,84.148 C 36.212,82.937 31.35,81.812 31.364,82.215 C 31.374,82.731 37.922,90.627 42.848,96.079 C 52.644,106.919 60.034,112.79 67.099,115.345 C 70.484,116.57 71.888,116.361 78.963,113.588 L 78.963,113.588 M 112.251,103.903 C 113.63,103.437 115.605,102.637 116.64,102.126 C 119.855,100.539 123.746,99.464 129.33,98.62 C 136.119,97.595 138.564,96.428 143.325,91.943 C 145.24,90.139 148.062,87.862 149.596,86.884 C 151.13,85.906 153.89,84.138 155.729,82.955 L 159.074,80.805 L 161.702,72.862 C 164.007,65.896 164.313,64.598 164.191,62.31 C 164.015,59.038 163.411,58.185 158.832,54.758 C 156.896,53.308 154.723,51.554 154.005,50.86 C 152.78,49.675 150.503,45.651 150.503,44.668 C 150.503,43.58 149.665,44.558 146.659,49.158 C 141.409,57.19 140.042,60.606 138.593,69.308 C 138.195,71.705 137.445,74.288 136.702,75.822 C 134.622,80.114 126.587,88.041 112.175,100.017 C 109.143,102.536 106.762,104.757 106.883,104.954 C 107.149,105.382 108.866,105.046 112.251,103.903 L 112.251,103.903 M 133.091,74.363 C 133.665,73.307 134.439,70.844 134.811,68.89 C 135.785,63.784 136.662,60.192 137.324,58.609 L 137.9,57.23 L 135.945,58.413 C 134.87,59.063 133.267,59.85 132.381,60.161 C 131.458,60.485 130.543,61.173 130.23,61.777 C 129.932,62.355 128.713,66.402 127.524,70.771 C 126.334,75.14 124.997,79.91 124.554,81.371 C 124.109,82.833 123.747,84.146 123.747,84.29 C 123.747,84.995 132.185,76.03 133.091,74.363 L 133.091,74.363 M 83.404,81.866 C 84.783,81.695 85.723,81.527 85.491,81.493 C 85.258,81.46 79.282,80.593 72.209,79.568 C 50.907,76.479 39.332,72.464 32.319,65.73 C 30.983,64.449 30.079,63.469 30.309,63.553 C 30.539,63.637 32.337,64.488 34.304,65.444 C 36.271,66.399 39.375,67.726 41.202,68.391 C 43.03,69.057 44.875,69.752 45.304,69.936 C 45.995,70.232 46.03,70.169 45.609,69.385 C 44.849,67.962 41.901,66.498 35.79,64.508 C 26.522,61.489 19.588,57.36 17.72,53.748 C 17.092,52.533 17.064,52.525 16.215,53.28 C 15.319,54.076 13.821,56.977 13.805,57.947 C 13.805,58.251 14.828,59.583 16.089,60.905 C 18.108,63.02 18.554,63.823 19.793,67.559 C 20.568,69.896 21.742,72.589 22.403,73.543 C 24.333,76.326 25.968,77.13 32.429,78.477 C 35.632,79.144 39.65,80.176 41.357,80.77 C 44.911,82.007 47.433,82.119 51.631,81.23 C 55.347,80.443 58.816,80.434 62.977,81.202 C 64.784,81.535 66.828,81.884 67.518,81.976 C 69.699,82.267 80.791,82.19 83.404,81.867 L 83.404,81.866 M 65.547,70.307 C 68.93,68.787 76.872,65.342 83.195,62.652 C 104.062,53.775 106.177,52.852 106.017,52.693 C 105.937,52.607 102.077,52.923 97.454,53.397 C 87.698,54.396 83.814,54.451 79.333,53.652 C 71.878,52.322 68.185,50.371 62.017,44.501 C 57.739,40.43 57.689,40.436 57.698,44.99 C 57.698,46.523 57.479,51.263 57.203,55.522 C 56.753,62.493 56.778,63.724 57.452,67.855 C 58.249,72.735 58.348,73.071 58.988,73.071 C 59.213,73.071 62.165,71.827 65.547,70.307 L 65.547,70.307 M 74.856,71.597 C 80.916,69.88 84.896,69.671 90.148,70.792 C 94.356,71.69 97.605,71.702 99.67,70.825 C 100.568,70.443 102.637,69.119 104.269,67.882 C 109.456,63.948 114.996,61.359 123.12,59.074 C 127.457,57.854 129.537,56.67 129.577,55.398 C 129.587,54.99 129.032,53.406 128.339,51.876 C 126.619,48.082 126.452,46.558 127.294,42.315 C 128.316,37.165 127.927,33.856 126.067,31.885 C 124.86,30.603 124.445,30.428 122.631,30.428 C 121.272,30.428 119.86,30.781 118.499,31.461 C 116.324,32.547 110.69,36.836 110.421,37.611 C 110.341,37.86 110.501,39.082 110.805,40.327 C 111.33,42.512 111.062,46.023 110.134,49.136 C 109.691,50.621 111.133,50.331 113.846,48.387 C 116.013,46.836 118.73,43.619 118.73,42.605 C 118.73,42.373 118.946,42.049 119.21,41.886 C 119.907,41.456 119.29,45.661 118.341,47.808 C 116.405,52.188 110.919,55.184 85.076,65.971 C 75.832,69.83 69.307,72.65 69.016,72.913 C 68.599,73.289 69.974,72.978 74.856,71.597 L 74.856,71.597 M 54.121,69.831 C 53.363,65.934 52.812,64.536 49.214,57.374 C 44.776,48.541 44.294,45.296 46.648,40.09 C 47.809,37.52 47.674,37.15 45.092,35.832 C 42.353,34.436 41.617,34.689 40.089,37.556 C 38.554,40.438 37.291,41.488 34.296,42.377 L 32.191,43.002 L 32.191,45.599 C 32.191,50.416 34.475,53.654 43.534,61.739 C 45.752,63.718 49.003,66.983 50.761,68.994 C 52.52,71.006 54.117,72.653 54.311,72.653 C 54.506,72.653 54.418,71.383 54.117,69.831 L 54.121,69.831 M 35.042,58.847 C 32.527,56.691 29.854,52.677 29.017,49.801 C 28.191,46.959 28.19,42.97 29.017,41.376 C 29.63,40.192 31.877,38.789 33.163,38.789 C 35.259,38.789 36.186,37.317 38.691,30.004 C 39.739,26.946 40.781,24.097 41.008,23.673 C 41.397,22.948 41.167,22.903 37.075,22.903 C 34.683,22.903 31.882,22.787 30.847,22.645 L 28.965,22.387 L 28.745,26.512 C 28.616,28.943 28.245,31.285 27.842,32.214 C 26.967,34.229 24.737,36.694 21.608,39.101 C 17.643,42.152 17.265,44.171 19.659,49.507 C 21.631,53.902 24.711,56.267 32.193,59.13 C 36.866,60.918 37.4,60.865 35.045,58.847 L 35.042,58.847 M 54.307,47.36 C 54.397,41.26 54.809,39.934 57.523,37.002 C 58.791,35.633 59.743,34.428 59.638,34.324 C 59.532,34.22 58.434,34.709 57.192,35.41 C 51.812,38.446 49.344,41.899 49.335,46.399 C 49.335,48.454 49.635,49.377 51.526,53.088 L 53.721,57.393 L 53.983,54.467 C 54.127,52.857 54.272,49.659 54.307,47.36 L 54.307,47.36 M 137.296,53.263 C 139.931,51.077 146.055,44.203 147.378,41.945 C 148.748,39.608 148.292,38.081 145.317,35.043 C 144.07,33.769 142.223,31.505 141.215,30.01 C 139.335,27.227 136.986,25.472 135.767,25.94 C 135.293,26.122 135.037,26.997 134.858,29.042 C 134.341,34.951 133.347,40.125 132.124,43.27 C 130.629,47.113 130.563,48.285 131.714,50.54 C 132.186,51.467 132.683,53.157 132.819,54.296 L 133.064,56.367 L 134.154,55.666 C 134.754,55.28 136.168,54.199 137.296,53.263 L 137.296,53.263 M 89.619,48.915 C 93.24,47.215 98.433,42.296 100.294,38.802 C 101.775,36.025 101.798,35.891 101.003,34.802 C 100.443,34.036 100.328,34.084 98.384,35.901 C 95.807,38.312 93.263,39.788 90.137,40.685 C 88.781,41.074 86.712,41.839 85.538,42.386 C 82.748,43.685 80.205,43.665 76.63,42.315 C 71.78,40.484 72.17,40.399 72.509,43.22 C 73.003,47.338 73.039,47.399 75.634,48.564 C 80.924,50.938 85.088,51.042 89.619,48.914 L 89.619,48.915 M 105.787,47.761 C 107.539,46.083 108.467,42.071 107.359,40.963 C 107.084,40.687 106.247,40.462 105.503,40.462 C 104.347,40.462 103.872,40.816 102.285,42.865 C 101.26,44.188 99.822,45.834 99.087,46.524 C 98.352,47.213 97.404,48.261 96.979,48.851 L 96.207,49.924 L 100.439,49.378 C 103.985,48.92 104.851,48.658 105.787,47.761 L 105.787,47.761 M 68.926,43.795 C 68.417,41.562 68.763,38.886 69.692,37.86 C 70.209,37.288 71.014,37.117 73.175,37.117 C 75.192,37.117 76.136,36.936 76.518,36.475 C 76.811,36.122 78.263,35.155 79.742,34.328 C 82.306,32.894 82.565,32.835 85.252,33.085 C 87.844,33.326 88.146,33.268 88.99,32.37 L 89.908,31.394 L 87.434,30.075 C 86.072,29.349 84.646,28.756 84.263,28.756 C 83.88,28.756 82.319,29.508 80.794,30.428 C 77.823,32.22 77.792,32.228 73.371,32.277 C 71.173,32.302 69.695,32.61 67.437,33.516 C 62.674,35.426 60.938,37.906 62.751,40.211 C 63.681,41.393 69.033,45.982 69.241,45.775 C 69.301,45.715 69.161,44.823 68.926,43.795 M 84.661,38.894 C 85.911,38.262 86.94,37.639 86.946,37.51 C 86.946,37.381 86.033,37.038 84.905,36.749 C 82.894,36.234 82.81,36.251 80.747,37.611 C 78.373,39.175 78.195,39.49 79.537,39.749 C 81.594,40.145 82.477,39.998 84.661,38.894 L 84.661,38.894 M 95.955,33.7 C 98.064,32.111 98.248,31.682 96.817,31.682 C 95.856,31.682 89.9,35.724 89.889,36.384 C 89.889,36.965 94.099,35.098 95.955,33.7 M 107.676,36.106 C 108.385,35.588 108.488,34.99 108.486,31.402 C 108.486,27.58 108.396,27.11 107.122,24.683 C 104.67,19.978 101.362,18.783 96.222,20.744 C 93.63,21.734 87.724,25.035 87.89,25.402 C 87.95,25.54 88.886,26.459 89.964,27.444 L 91.927,29.236 L 94.429,28.323 C 96.852,27.44 96.994,27.434 98.794,28.121 C 102.521,29.544 104.934,32.418 104.934,35.431 C 104.934,36.477 105.103,36.699 105.9,36.699 C 106.431,36.699 107.229,36.432 107.676,36.106 L 107.676,36.106 M 48.913,32.993 C 48.913,31.194 52.024,26.034 54.734,23.339 C 59.777,18.323 65.822,16.035 73.998,16.05 C 79.278,16.062 81.665,16.71 85.755,19.252 L 87.794,20.52 L 91.878,18.599 C 96.988,16.196 99.178,15.677 101.977,16.208 C 104.916,16.765 106.196,17.516 108.411,19.979 C 110.473,22.272 111.958,25.627 112.341,28.856 C 112.47,29.95 112.643,30.846 112.726,30.846 C 112.806,30.846 113.818,30.169 114.971,29.341 C 120.798,25.154 127.742,26.076 130.408,31.391 L 131.289,33.145 L 131.15,28.965 C 131.031,25.435 130.841,24.452 129.912,22.65 C 128.651,20.204 128.058,19.89 122.99,18.97 C 118.79,18.209 117.132,17.246 114.879,14.264 C 112.825,11.544 112.249,11.197 109.79,11.197 C 105.426,11.197 103.87,10.519 100.107,6.975 C 98.179,5.158 96.371,3.672 96.089,3.672 C 95.807,3.672 94.155,4.603 92.416,5.741 C 84.954,10.63 82.702,11.197 69.19,11.596 C 57.928,11.929 57.165,12.047 53.222,14.058 C 50.423,15.486 47.43,19.194 44.938,24.32 C 41.821,30.733 41.778,30.996 43.765,31.602 C 44.642,31.87 45.925,32.454 46.614,32.9 C 48.224,33.941 48.913,33.969 48.913,32.992 L 48.913,32.993 M 61.645,31.062 C 63.721,30.992 65.359,30.637 67.191,29.859 C 69.253,28.985 70.466,28.756 73.044,28.755 C 76.034,28.755 76.497,28.633 78.782,27.255 C 80.148,26.431 82.274,25.38 83.504,24.92 C 86.058,23.964 86.005,23.649 82.988,21.881 C 77.463,18.643 68.99,18.893 61.835,22.504 C 57.699,24.592 54.089,28.755 52.906,32.799 C 52.649,33.681 52.727,33.67 55.669,32.434 C 57.909,31.493 59.466,31.135 61.645,31.062";
+    var gardenTimer = null;
+    function removeGarden() {
+      clearTimeout(gardenTimer);
+      var g = document.getElementById("pp-garden");
+      if (g && g.parentNode) g.parentNode.removeChild(g);
+    }
+    function playGarden() {
+      removeGarden();
+      if (lite) return;
+      var ks = [0.62, 0.88, 0.7, 1, 0.78, 0.94, 0.66, 0.85, 0.6];
+      var ds = [0.6, 0.15, 0.9, 0, 0.7, 0.3, 1, 0.2, 0.8];
+      var ts = [-4, 3, -2, 2, -3, 1, 4, -2, 3];
+      // as many roses as fit side by side without overlapping (3 on a phone, up to 9 on a wide screen)
+      var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      var vh = window.innerHeight || 700;
+      var roseW = Math.min(vh * 0.3, 250) * 0.545; // widest rose, in px
+      var n = Math.max(3, Math.min(9, Math.floor(vw / (roseW * 1.15))));
+      var html =
+        '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">' +
+        '<defs><linearGradient id="pp-g-gold" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#f8e6a6"/><stop offset="0.45" stop-color="#e0b64d"/>' +
+        '<stop offset="1" stop-color="#b98a2b"/></linearGradient>' +
+        '<g id="pp-g-rosepath"><path d="' +
+        ROSE_PATH +
+        '"/></g></defs></svg>';
+      for (var i = 0; i < n; i++) {
+        var j = Math.floor((i * ks.length) / n); // spread the size/delay/tilt variety across n roses
+        html +=
+          '<div class="pp-g-rose" style="--x:' +
+          (((i + 0.5) / n) * 100).toFixed(1) +
+          "%;--k:" +
+          ks[j] +
+          ";--d:" +
+          ds[j] +
+          "s;--t:" +
+          ts[j] +
+          "deg;--fl:" +
+          (i % 2 ? -1 : 1) +
+          '">' +
+          '<svg viewBox="0 0 223.286 410" aria-hidden="true"><use href="#pp-g-rosepath"/></svg>' +
+          "</div>";
+      }
+      var g = document.createElement("div");
+      g.id = "pp-garden";
+      g.setAttribute("aria-hidden", "true");
+      g.innerHTML = html;
+      document.body.appendChild(g);
+      gardenTimer = setTimeout(removeGarden, 6800);
+    }
+    /* lite mode: switched on automatically for slow devices, and the visitor can override it */
+    var liteBtn = document.getElementById("pp-lite-btn");
+    var LITE_KEY = "pp-lite";
+    var lite = false,
+      liteAuto = true;
+    function detectLowEnd() {
+      var n = navigator,
+        c = n.connection || n.mozConnection || n.webkitConnection || {};
+      if (
+        window.matchMedia &&
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        return true;
+      if (c.saveData) return true;
+      if (/2g$/.test(c.effectiveType || "")) return true;
+      if (n.deviceMemory && n.deviceMemory <= 4) return true;
+      if (n.hardwareConcurrency && n.hardwareConcurrency <= 4) return true;
+      return false;
+    }
+    function setLite(v, auto) {
+      lite = v;
+      liteAuto = auto;
+      root.classList.toggle("pp-lite", v);
+      if (v) removeGarden(); // lite mode on: no roses
+      // tell other scripts (e.g. the snow effect) about the mode
+      document.documentElement.classList.toggle("pp-lite-on", v);
+      try {
+        window.dispatchEvent(
+          new CustomEvent("pp:lite", { detail: { lite: v } }),
+        );
+      } catch (e) {}
+      liteBtn.setAttribute("aria-pressed", v ? "true" : "false");
+      liteBtn.classList.toggle("is-on", v);
+      liteBtn.querySelector(".pp-lite-txt").textContent =
+        "Mode Hemat: " +
+        (v ? "AKTIF" : "NONAKTIF") +
+        (v && auto ? " (otomatis)" : "");
+      liteBtn.title = v
+        ? "Animasi dimatikan agar halaman lebih ringan. Klik untuk menghidupkan animasi."
+        : "Klik untuk mematikan animasi agar halaman lebih ringan.";
+    }
+    (function initLite() {
+      var saved = null;
+      try {
+        saved = localStorage.getItem(LITE_KEY);
+      } catch (e) {}
+      if (saved === "1" || saved === "0") setLite(saved === "1", false);
+      else setLite(detectLowEnd(), true);
+      if (!lite) playGarden(); // page opened with lite mode already off
+      liteBtn.addEventListener("click", function () {
+        setLite(!lite, false);
+        if (!lite) playGarden(); // user just turned lite mode off
+        try {
+          localStorage.setItem(LITE_KEY, lite ? "1" : "0");
+        } catch (e) {}
+      });
+    })();
+    // if the page really runs slowly, switch to lite mode by itself (only when the visitor never chose)
+    function watchPerformance() {
+      if (!liteAuto || lite || !window.requestAnimationFrame) return;
+      setTimeout(function () {
+        var n = 0,
+          sum = 0,
+          last = 0;
+        function frame(t) {
+          if (last) {
+            sum += t - last;
+            n++;
+          }
+          last = t;
+          if (n < 30) requestAnimationFrame(frame);
+          else if (liteAuto && !lite && sum / n > 40) setLite(true, true); // under ~25 fps
+        }
+        requestAnimationFrame(frame);
+      }, 1800);
+    }
+    /* ---------- gallery card ---------- */
+    function buildCard(it) {
+      var item = el("article", "pp-item");
+      var dTxt = fmtDate(it.weddingDate);
+      // invisible heading: gives every announcement its own title for search engines + screen readers
+      item.appendChild(
+        el(
+          "h3",
+          "pp-sr",
+          "Pengumuman pernikahan " +
+            it.groom +
+            " dan " +
+            it.bride +
+            (dTxt ? ", " + dTxt : ""),
+        ),
+      );
+      var card = el("div", "pp-card");
+      var today = isToday(it);
+      if (today) card.classList.add("pp-today");
+      card.tabIndex = 0;
+      card.setAttribute("role", "group");
+      card.setAttribute("aria-label", it.groom + " dan " + it.bride);
+
+      var btn = el("button", "pp-dl", "Unduh Kartu");
+      btn.type = "button";
+      if (it.photo) {
+        btn.disabled = true;
+        btn.textContent = "Memuat Foto…";
+      }
+      btn.addEventListener("click", function () {
+        download(it, btn);
+      });
+
+      var inner = el("div", "pp-inner");
+      var front = el("div", "pp-face pp-front");
+      front.appendChild(
+        photoBox(
+          it.photo,
+          function () {
+            btn.disabled = false;
+            btn.textContent = "Unduh Kartu";
+          },
+          "Foto calon pengantin " + it.groom + " dan " + it.bride,
+        ),
+      );
+      var names = el("div", "pp-fnames");
+      names.appendChild(el("span", "pp-fname", it.groom));
+      names.appendChild(el("span", "pp-amp", "&"));
+      names.appendChild(el("span", "pp-fname", it.bride));
+      front.appendChild(names);
+      if (today) {
+        front.appendChild(el("div", "pp-badge", "✦ HARI INI ✦"));
+        front.appendChild(makePetals());
+      }
+      var back = el("div", "pp-face pp-back pp-paper");
+      back.appendChild(backContent(it, false));
+      if (today) {
+        addCorners(back);
+        back.classList.add("pp-gold");
+      }
+      inner.appendChild(front);
+      inner.appendChild(back);
+      card.appendChild(inner);
+      // touch devices have no hover: tap to flip
+      if (window.matchMedia && window.matchMedia("(hover: none)").matches) {
+        card.addEventListener("click", function () {
+          card.classList.toggle("is-flipped");
+        });
+      }
+      item.appendChild(card);
+      item.appendChild(btn);
+      return item;
+    }
+    /* ---------- shrink a name's font until no word is cut off or pushed down ---------- */
+    function fitNames(scope) {
+      scope.querySelectorAll(".pp-name, .pp-fname").forEach(function (n) {
+        n.style.fontSize = ""; // back to the default size first
+        var size = parseFloat(getComputedStyle(n).fontSize);
+        var guard = 40;
+        while (n.scrollWidth > n.clientWidth + 1 && size > 8 && guard-- > 0) {
+          size *= 0.94;
+          n.style.fontSize = size + "px";
+        }
+      });
+    }
+    /* ---------- scale text with card width ---------- */
+    var sizeRO = null;
+    function observeSizes() {
+      var cards = grid.querySelectorAll(".pp-card");
+      if (sizeRO) sizeRO.disconnect();
+      function apply(c) {
+        var w = c.clientWidth;
+        if (c._pw === w) return; // only redo the work when the width changed
+        c._pw = w;
+        c.style.setProperty("--u", w / 100 + "px");
+        fitNames(c);
+      }
+      if (window.ResizeObserver) {
+        sizeRO = new ResizeObserver(function (entries) {
+          entries.forEach(function (e) {
+            apply(e.target);
+          });
+        });
+        cards.forEach(function (c) {
+          sizeRO.observe(c);
+        });
+      } else {
+        cards.forEach(apply);
+        if (!observeSizes._bound) {
+          observeSizes._bound = true;
+          window.addEventListener("resize", function () {
+            grid.querySelectorAll(".pp-card").forEach(apply);
+          });
+        }
+      }
+      // script fonts load late: measure again once they are ready
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          cards.forEach(function (c) {
+            c._pw = 0;
+            apply(c);
+          });
+        });
+      }
+    }
+    /* ---------- download full card as PNG ---------- */
+    function slug(s) {
+      return String(s)
+        .replace(/[^\w\-]+/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+    // html2canvas is only fetched when someone presses "Unduh Kartu"
+    var h2cPromise = null;
+    function loadH2C() {
+      if (window.html2canvas) return Promise.resolve();
+      if (!h2cPromise) {
+        h2cPromise = new Promise(function (resolve, reject) {
+          var sc = document.createElement("script");
+          sc.src =
+            "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+          sc.onload = resolve;
+          sc.onerror = function () {
+            h2cPromise = null;
+            reject(new Error("html2canvas"));
+          };
+          document.head.appendChild(sc);
+        });
+      }
+      return h2cPromise;
+    }
+    function download(it, btn) {
+      var label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Memproses…";
+      var holder = el("div", "pp-offscreen");
+      var full = el("div", "pp-paper pp-full");
+      full.appendChild(backContent(it, true));
+      if (isToday(it)) {
+        addCorners(full);
+        full.classList.add("pp-gold");
+      }
+      full.appendChild(el("div", "pp-watermark", "katedralsemarang.or.id"));
+      holder.appendChild(full);
+      root.appendChild(holder);
+      var fontsReady =
+        document.fonts && document.fonts.ready
+          ? document.fonts.ready
+          : Promise.resolve();
+      var photoReady = new Promise(function (resolve) {
+        var p = full.querySelector(".pp-xphoto");
+        if (!p || p.complete) return resolve();
+        p.onload = p.onerror = function () {
+          resolve();
+        };
+      });
+      Promise.all([fontsReady, photoReady, loadH2C()])
+        .then(function () {
+          fitNames(full);
+          return html2canvas(full, {
+            scale: 2,
+            backgroundColor: null,
+            useCORS: true,
+            logging: false,
+          });
+        })
+        .then(function (canvas) {
+          canvas.toBlob(function (blob) {
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download =
+              "Kartu-Pernikahan-" +
+              slug(it.groom) +
+              "-" +
+              slug(it.bride) +
+              ".png";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () {
+              URL.revokeObjectURL(a.href);
+            }, 2000);
+          }, "image/png");
+        })
+        .catch(function () {
+          alert("Gagal membuat kartu. Silakan coba lagi.");
+        })
+        .then(function () {
+          holder.remove();
+          btn.disabled = false;
+          btn.textContent = label;
+        });
+    }
+    /* ---------- temporary "how to see the back" hint ---------- */
+    function showHint() {
+      var touch =
+        window.matchMedia && window.matchMedia("(hover: none)").matches;
+      var hint = el(
+        "div",
+        "pp-hint",
+        touch
+          ? "Tekan kartu untuk melihat bagian belakang kartu"
+          : "Arahkan mouse ke atas kartu untuk melihat bagian belakang kartu",
+      );
+      hint.setAttribute("role", "status");
+      document.body.appendChild(hint);
+      var gone = false,
+        timer;
+      function hide() {
+        if (gone) return;
+        gone = true;
+        clearTimeout(timer);
+        hint.classList.remove("is-on");
+        setTimeout(function () {
+          hint.remove();
+        }, 600);
+      }
+      function show() {
+        hint.classList.add("is-on");
+        timer = setTimeout(hide, 9000); // visible for 9 seconds
+      }
+      // disappears as soon as the visitor tries a card
+      grid.addEventListener(touch ? "click" : "mouseover", function (e) {
+        if (e.target.closest && e.target.closest(".pp-card")) hide();
+      });
+      // start the countdown only once the cards are actually on screen
+      if (window.IntersectionObserver) {
+        var io = new IntersectionObserver(
+          function (entries) {
+            if (entries[0].isIntersecting) {
+              io.disconnect();
+              show();
+            }
+          },
+          { threshold: 0.15 },
+        );
+        io.observe(grid);
+      } else {
+        show();
+      }
+    }
+    /* ---------- load data (stale-while-revalidate) ---------- */
+    var CACHE_KEY = "pp-data-v1";
+    var shownSig = "";
+    var firstRender = true;
+    // keeps the invisible JSON-LD in sync with what is on screen (list + last-updated date)
+    function updateJsonLd(data, items) {
+      try {
+        var node = document.getElementById("pp-jsonld");
+        if (!node) {
+          node = document.createElement("script");
+          node.type = "application/ld+json";
+          node.id = "pp-jsonld";
+          document.head.appendChild(node);
+        }
+        var page = {
+          "@type": "WebPage",
+          name: "Pengumuman Pernikahan - Gereja Katedral Semarang",
+          description:
+            "Pengumuman Sakramen Pernikahan umat Gereja Katedral Semarang.",
+          inLanguage: "id",
+          publisher: {
+            "@type": "Church",
+            name: "Gereja Katedral Semarang",
+            url: "https://katedralsemarang.or.id/",
+          },
+        };
+        if (data.lastUpdated)
+          page.dateModified = new Date(data.lastUpdated).toISOString();
+        page.mainEntity = {
+          "@type": "ItemList",
+          name: "Daftar pengumuman pernikahan",
+          numberOfItems: items.length,
+          itemListElement: items.map(function (it, i) {
+            var li = {
+              "@type": "ListItem",
+              position: i + 1,
+              name: "Pernikahan " + it.groom + " dan " + it.bride,
+            };
+            var dt = fmtDate(it.weddingDate);
+            if (dt) li.description = "Pada hari " + dt;
+            return li;
+          }),
+        };
+        node.textContent = JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [page],
+        });
+      } catch (e) {}
+    }
+    function render(data) {
+      shownSig = JSON.stringify(data);
+      updatedEl.textContent = fmtUpdated(data.lastUpdated);
+      grid.textContent = "";
+      if (!data.items.length) {
+        statusEl.style.display = "";
+        statusEl.textContent = "Belum ada pengumuman pernikahan saat ini.";
+        return;
+      }
+      statusEl.style.display = "none";
+      // weddings happening today come first
+      var items = data.items.filter(isToday).concat(
+        data.items.filter(function (it) {
+          return !isToday(it);
+        }),
+      );
+      var seenIds = {};
+      items.forEach(function (it, i) {
+        var node = buildCard(it);
+        node.style.setProperty("--i", i);
+        // every announcement gets its own link (#pp-groom-bride) that can be shared
+        var base = (
+          "pp-" +
+          slug(it.groom) +
+          "-" +
+          slug(it.bride)
+        ).toLowerCase();
+        if (seenIds[base]) {
+          seenIds[base]++;
+          base += "-" + seenIds[base];
+        } else {
+          seenIds[base] = 1;
+        }
+        node.id = base;
+        grid.appendChild(node);
+      });
+      updateJsonLd(data, items);
+      observeSizes();
+      if (firstRender) {
+        firstRender = false;
+        watchPerformance();
+        showHint();
+        // opened from a shared link such as ...#pp-groom-bride: scroll to that card
+        try {
+          var target =
+            location.hash.length > 1 &&
+            document.getElementById(decodeURIComponent(location.hash.slice(1)));
+          if (target && grid.contains(target)) target.scrollIntoView();
+        } catch (e) {}
+      }
+    }
+    // 1) instant paint from the last visit
+    try {
+      var cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (cached && cached.ok && cached.items) render(cached);
+    } catch (e) {}
+    // 2) always ask the server for the latest; re-render only if it changed
+    fetch(
+      API_URL + (API_URL.indexOf("?") < 0 ? "?" : "&") + "_=" + Date.now(),
+      { cache: "no-store" },
+    )
+      .then(function (r) {
+        return r.json();
+      })
+      .then(function (data) {
+        if (!data.ok) throw new Error(data.error || "Gagal memuat data");
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        } catch (e) {}
+        if (JSON.stringify(data) !== shownSig) render(data);
+      })
+      .catch(function () {
+        if (shownSig) return; // keep showing the cached copy
+        statusEl.textContent =
+          "Pengumuman tidak dapat dimuat. Silakan muat ulang halaman beberapa saat lagi.";
+      });
+  })();
+</script>
