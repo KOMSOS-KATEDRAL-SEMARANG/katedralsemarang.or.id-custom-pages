@@ -858,47 +858,46 @@
   }
 </style>
 <div id="katedral-linktree-app" class="katedral-linktree-wrapper" lang="id">
-  <div class="katedral-linktree-wrapper" lang="id">
-    <div class="katedral-overlay" aria-hidden="true"></div>
-    <button
-      type="button"
-      id="kt-lite-toggle"
-      class="kt-lite-toggle"
-      aria-pressed="false"
-      onclick="toggleLite()"
-      title="Mode Hemat: mematikan animasi dan efek blur agar halaman lebih ringan di HP lama atau sinyal lambat"
-    >
-      <i class="fas fa-bolt" aria-hidden="true"></i> Mode Hemat
-      <span class="kt-switch"></span>
-    </button>
-    <a
-      href="https://katedralsemarang.or.id/"
-      class="katedral-floating-back"
-      title="Kembali ke website resmi Gereja Katedral Semarang"
-      ><i class="fas fa-chevron-left" aria-hidden="true"></i> Website</a
-    >
+  <div class="katedral-overlay" aria-hidden="true"></div>
+  <button
+    type="button"
+    id="kt-lite-toggle"
+    class="kt-lite-toggle"
+    aria-pressed="false"
+    onclick="toggleLite()"
+    title="Mode Hemat: mematikan animasi dan efek blur agar halaman lebih ringan di HP lama atau sinyal lambat"
+  >
+    <i class="fas fa-bolt" aria-hidden="true"></i> Mode Hemat
+    <span class="kt-switch"></span>
+  </button>
+  <a
+    href="https://katedralsemarang.or.id/"
+    class="katedral-floating-back"
+    title="Kembali ke website resmi Gereja Katedral Semarang"
+    ><i class="fas fa-chevron-left" aria-hidden="true"></i> Website</a
+  >
 
-    <main class="katedral-content">
-      <header>
-        <h1 class="katedral-title">Gereja Katedral Semarang</h1>
-        <p class="katedral-subtitle">Sub Tutela Matris</p>
-        <hr class="katedral-divider" />
-      </header>
-      <p class="katedral-desc">
-        Kumpulan tautan resmi Gereja Katedral Semarang: layanan, kegiatan,
-        dokumentasi, dan media sosial dalam satu halaman.
+  <main class="katedral-content">
+    <header>
+      <h1 class="katedral-title">Gereja Katedral Semarang</h1>
+      <p class="katedral-subtitle">Sub Tutela Matris</p>
+      <hr class="katedral-divider" />
+    </header>
+    <p class="katedral-desc">
+      Kumpulan tautan resmi Gereja Katedral Semarang: layanan, kegiatan,
+      dokumentasi, dan media sosial dalam satu halaman.
+    </p>
+    <noscript>
+      <p class="kt-noscript">
+        Halaman ini membutuhkan JavaScript untuk menampilkan menu. Silakan
+        kunjungi
+        <a href="https://katedralsemarang.or.id/"
+          >website resmi Gereja Katedral Semarang</a
+        >.
       </p>
-      <noscript>
-        <p class="kt-noscript">
-          Halaman ini membutuhkan JavaScript untuk menampilkan menu. Silakan
-          kunjungi
-          <a href="https://katedralsemarang.or.id/"
-            >website resmi Gereja Katedral Semarang</a
-          >.
-        </p>
-      </noscript>
+    </noscript>
 
-      <!-- <div class="katedral-search-container">
+    <!-- <div class="katedral-search-container">
       <i class="fas fa-search katedral-search-icon"></i>
       <input
         type="text"
@@ -908,153 +907,152 @@
       />
     </div> -->
 
-      <!-- VIEW: LOADING -->
-      <div id="view-loading" class="katedral-view active">
-        <i class="fas fa-spinner fa-spin kt-spinner" aria-hidden="true"></i>
-        <p class="kt-loading-text" role="status">Sinkronisasi data...</p>
-      </div>
+    <!-- VIEW: LOADING -->
+    <div id="view-loading" class="katedral-view active">
+      <i class="fas fa-spinner fa-spin kt-spinner" aria-hidden="true"></i>
+      <p class="kt-loading-text" role="status">Sinkronisasi data...</p>
+    </div>
 
-      <!-- VIEW: MAIN FOLDERS (Level 1) -->
-      <div id="view-main" class="katedral-view">
-        <div id="dynamic-grid" class="katedral-links-grid"></div>
-      </div>
+    <!-- VIEW: MAIN FOLDERS (Level 1) -->
+    <div id="view-main" class="katedral-view">
+      <div id="dynamic-grid" class="katedral-links-grid"></div>
+    </div>
 
-      <!-- VIEW: DRILL DOWN CHILDREN (Level 2+) -->
-      <div id="view-dynamic" class="katedral-view">
-        <a
-          href="#"
-          role="button"
-          class="katedral-pill-btn back-btn"
-          onclick="
-            goBack();
-            return false;
-          "
-        >
-          <i class="fas fa-arrow-left" aria-hidden="true"></i> BACK
-        </a>
-        <nav id="breadcrumb" class="kt-crumbs" aria-label="Jalur menu"></nav>
-        <h2 class="view-header" id="title-dynamic"></h2>
+    <!-- VIEW: DRILL DOWN CHILDREN (Level 2+) -->
+    <div id="view-dynamic" class="katedral-view">
+      <a
+        href="#"
+        role="button"
+        class="katedral-pill-btn back-btn"
+        onclick="
+          goBack();
+          return false;
+        "
+      >
+        <i class="fas fa-arrow-left" aria-hidden="true"></i> BACK
+      </a>
+      <nav id="breadcrumb" class="kt-crumbs" aria-label="Jalur menu"></nav>
+      <h2 class="view-header" id="title-dynamic"></h2>
 
+      <div
+        id="processing-msg"
+        style="
+          display: none;
+          color: #ffd700;
+          font-size: 1.2rem;
+          margin-top: 20px;
+          font-style: italic;
+          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        "
+      >
+        Memproses
+        <span
+          id="processing-event-name"
+          style="font-weight: bold; color: #fff"
+        ></span
+        >... <i class="fas fa-spinner fa-spin"></i>
+        <div class="kt-progress"><span></span></div>
+        <div class="kt-status" id="kt-status" aria-live="polite"></div>
+
+        <!-- ADD THIS NEW BLOCK -->
         <div
-          id="processing-msg"
+          id="kt-fallback-actions"
           style="
             display: none;
-            color: #ffd700;
-            font-size: 1.2rem;
-            margin-top: 20px;
-            font-style: italic;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-          "
-        >
-          Memproses
-          <span
-            id="processing-event-name"
-            style="font-weight: bold; color: #fff"
-          ></span
-          >... <i class="fas fa-spinner fa-spin"></i>
-          <div class="kt-progress"><span></span></div>
-          <div class="kt-status" id="kt-status" aria-live="polite"></div>
-
-          <!-- ADD THIS NEW BLOCK -->
-          <div
-            id="kt-fallback-actions"
-            style="
-              display: none;
-              margin-top: 25px;
-              flex-direction: column;
-              gap: 12px;
-              align-items: center;
-              font-style: normal;
-              text-shadow: none;
-            "
-          >
-            <p style="font-size: 0.9rem; color: #ddd; margin: 0">
-              Tidak dialihkan secara otomatis?
-            </p>
-            <div style="display: flex; gap: 10px">
-              <button
-                class="katedral-pill-btn back-btn"
-                style="
-                  margin: 0;
-                  min-height: unset;
-                  padding: 10px 20px;
-                  width: auto;
-                  font-size: 0.9rem;
-                "
-                onclick="cancelRedirect()"
-              >
-                <i class="fas fa-arrow-left"></i> Kembali
-              </button>
-              <a
-                id="btn-manual-redirect"
-                href="#"
-                class="katedral-pill-btn"
-                style="
-                  margin: 0;
-                  min-height: unset;
-                  padding: 10px 20px;
-                  width: auto;
-                  background: #25d366;
-                  border-color: #25d366;
-                  color: #fff;
-                  justify-content: center;
-                  font-weight: bold;
-                  font-size: 0.9rem;
-                "
-              >
-                Buka Manual
-                <i
-                  class="fas fa-external-link-alt"
-                  style="margin-left: 8px; font-size: 0.9rem"
-                ></i>
-              </a>
-            </div>
-          </div>
-          <!-- END NEW BLOCK -->
-        </div>
-        <div
-          id="dynamic-list"
-          style="
-            width: 100%;
-            display: flex;
+            margin-top: 25px;
             flex-direction: column;
+            gap: 12px;
             align-items: center;
-          "
-        ></div>
-        <div id="no-data-msg" class="no-data-msg">Tidak ada data ditemukan</div>
-      </div>
-    </main>
-
-    <div id="kt-toast" role="status" aria-live="polite"></div>
-
-    <!-- Modal Popup -->
-    <div id="chat-only-modal" class="katedral-modal-overlay">
-      <div class="katedral-modal-content">
-        <i
-          class="fa-brands fa-whatsapp"
-          style="font-size: 3rem; color: #25d366; margin-bottom: 15px"
-        ></i>
-        <h3
-          style="
-            margin: 0 0 10px 0;
-            font-family: &quot;Playfair Display&quot;, serif;
+            font-style: normal;
+            text-shadow: none;
           "
         >
-          Perhatian
-        </h3>
-        <p style="margin: 0; font-size: 0.95rem; line-height: 1.4">
-          Layanan <span id="nama-layanan"></span> hanya menerima pesan teks.
-          <br />
-          <span style="color: red"><strong>(CHAT ONLY)</strong></span>
-        </p>
-        <div class="modal-buttons">
-          <button class="modal-btn btn-cancel" onclick="closeModal()">
-            Batal
-          </button>
-          <button id="modal-continue-btn" class="modal-btn btn-continue">
-            Lanjutkan
-          </button>
+          <p style="font-size: 0.9rem; color: #ddd; margin: 0">
+            Tidak dialihkan secara otomatis?
+          </p>
+          <div style="display: flex; gap: 10px">
+            <button
+              class="katedral-pill-btn back-btn"
+              style="
+                margin: 0;
+                min-height: unset;
+                padding: 10px 20px;
+                width: auto;
+                font-size: 0.9rem;
+              "
+              onclick="cancelRedirect()"
+            >
+              <i class="fas fa-arrow-left"></i> Kembali
+            </button>
+            <a
+              id="btn-manual-redirect"
+              href="#"
+              class="katedral-pill-btn"
+              style="
+                margin: 0;
+                min-height: unset;
+                padding: 10px 20px;
+                width: auto;
+                background: #25d366;
+                border-color: #25d366;
+                color: #fff;
+                justify-content: center;
+                font-weight: bold;
+                font-size: 0.9rem;
+              "
+            >
+              Buka Manual
+              <i
+                class="fas fa-external-link-alt"
+                style="margin-left: 8px; font-size: 0.9rem"
+              ></i>
+            </a>
+          </div>
         </div>
+        <!-- END NEW BLOCK -->
+      </div>
+      <div
+        id="dynamic-list"
+        style="
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        "
+      ></div>
+      <div id="no-data-msg" class="no-data-msg">Tidak ada data ditemukan</div>
+    </div>
+  </main>
+
+  <div id="kt-toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal Popup -->
+  <div id="chat-only-modal" class="katedral-modal-overlay">
+    <div class="katedral-modal-content">
+      <i
+        class="fa-brands fa-whatsapp"
+        style="font-size: 3rem; color: #25d366; margin-bottom: 15px"
+      ></i>
+      <h3
+        style="
+          margin: 0 0 10px 0;
+          font-family: &quot;Playfair Display&quot;, serif;
+        "
+      >
+        Perhatian
+      </h3>
+      <p style="margin: 0; font-size: 0.95rem; line-height: 1.4">
+        Layanan <span id="nama-layanan"></span> hanya menerima pesan teks.
+        <br />
+        <span style="color: red"><strong>(CHAT ONLY)</strong></span>
+      </p>
+      <div class="modal-buttons">
+        <button class="modal-btn btn-cancel" onclick="closeModal()">
+          Batal
+        </button>
+        <button id="modal-continue-btn" class="modal-btn btn-continue">
+          Lanjutkan
+        </button>
       </div>
     </div>
   </div>
