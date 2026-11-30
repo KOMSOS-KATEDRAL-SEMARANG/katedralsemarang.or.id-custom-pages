@@ -673,6 +673,10 @@
   .kt-dot.bad {
     background: #f44336;
   }
+  .kt-status .kt-devline {
+    display: block;
+    margin-top: 6px;
+  }
   #kt-toast {
     position: fixed;
     left: 50%;
@@ -1619,6 +1623,22 @@
       renderStatus(result, url, title); // <-- Add 'title' as the 3rd parameter
     });
 
+    // Measure how busy the device is. Starts after the view fade (~350ms) so the
+    // page's own transition isn't mistaken for load; ends well before the redirect.
+    deviceLoad = null;
+    lastStatus = null;
+    setTimeout(
+      () => {
+        if (myToken !== probeToken) return;
+        measureDeviceLoad(600).then((load) => {
+          if (myToken !== probeToken || !load) return;
+          deviceLoad = load;
+          if (lastStatus) renderStatus(lastStatus.result, url, title);
+        });
+      },
+      liteMode ? 0 : 400,
+    );
+
     // Redirect once the minimum time has passed AND the result has been on screen
     // for ~700ms (or the check gave up, which is at most ~2.7s).
     const go = () => {
@@ -1640,6 +1660,39 @@
   // ---- Connection check to the destination server ----
   let probeToken = 0;
   const CHECK_BUDGET_MS = 2500; // total time the whole check may take
+
+  // ---- Device load check ----
+  // Browsers don't expose real CPU/RAM usage, so we measure its effect instead:
+  // if the device is busy, animation frames arrive late. Works in every browser.
+  let deviceLoad = null; // { avg, late, busy } once measured, else null
+  let lastStatus = null; // last connection result shown, so we can re-render
+
+  function measureDeviceLoad(ms = 600) {
+    return new Promise((resolve) => {
+      if (document.visibilityState !== "visible") return resolve(null);
+      // rAF never fires in a hidden tab: give up instead of hanging
+      const bail = setTimeout(() => resolve(null), ms + 800);
+      const deltas = [];
+      let last = 0;
+      let end = 0;
+      const tick = (now) => {
+        deltas.push(now - last);
+        last = now;
+        if (now < end) return requestAnimationFrame(tick);
+        clearTimeout(bail);
+        if (deltas.length < 5) return resolve(null);
+        const avg = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+        const late = deltas.filter((d) => d > 50).length;
+        // 45ms avg keeps iPhone Low Power Mode (30fps ≈ 33ms) from false alarms
+        resolve({ avg, late, busy: avg > 45 || late >= 3 });
+      };
+      requestAnimationFrame((t0) => {
+        last = t0;
+        end = t0 + ms;
+        requestAnimationFrame(tick);
+      });
+    });
+  }
 
   // time left before the deadline, clamped to [400ms, cap]
   const timeLeft = (deadline, cap) =>
@@ -1737,6 +1790,8 @@
       el.innerHTML = '<span class="kt-dot"></span>Memeriksa koneksi...';
       return;
     }
+    lastStatus = { result };
+    const busy = !!(deviceLoad && deviceLoad.busy);
     let host = result.host || "";
     if (!host) {
       try {
@@ -1765,9 +1820,14 @@
       case "slow":
         dot = "slow";
         // User-friendly slow connection message
-        text = result.timedOut
-          ? `Koneksi sepertinya kurang stabil. Menampilkan data dari ${friendlyName} mungkin akan sedikit lebih lama...`
-          : `Koneksi ke ${friendlyName} agak lambat (${result.ms} ms). Mohon tunggu sebentar...`;
+        if (busy) {
+          // slow connection AND busy device: one combined message
+          text = `Koneksi kurang stabil dan perangkat Anda sedang sibuk. Menampilkan data dari ${friendlyName} mungkin akan memakan waktu cukup lama...`;
+        } else {
+          text = result.timedOut
+            ? `Koneksi sepertinya kurang stabil. Menampilkan data dari ${friendlyName} mungkin akan sedikit lebih lama...`
+            : `Koneksi ke ${friendlyName} agak lambat (${result.ms} ms). Mohon tunggu sebentar...`;
+        }
         break;
       case "server-down":
         dot = "bad";
@@ -1795,7 +1855,12 @@
       extra += `<small>Jaringan seluler lambat terdeteksi (${c.effectiveType.toUpperCase()})</small>`;
     else if (c && c.saveData) extra += "<small>Mode hemat data aktif</small>";
 
-    el.innerHTML = `<span class="kt-dot ${dot}"></span>${text}${extra}`;
+    // Busy device with a healthy connection: add a separate hint line
+    let devLine = "";
+    if (busy && (result.state === "good" || result.state === "ok"))
+      devLine = `<span class="kt-devline"><span class="kt-dot slow"></span>Perangkat Anda sedang sibuk, menampilkan data dari ${friendlyName} mungkin terasa lebih lambat. Tutup aplikasi lain jika perlu.</span>`;
+
+    el.innerHTML = `<span class="kt-dot ${dot}"></span>${text}${devLine}${extra}`;
   }
 
   // Visual Animation Handler
