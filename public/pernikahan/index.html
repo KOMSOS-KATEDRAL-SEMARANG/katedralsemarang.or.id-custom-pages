@@ -38,6 +38,10 @@
     --pp-brass-soft: #d9c28a;
     --pp-paper: #f6f3ec;
     --pp-ink: #2b2f3a;
+    /* height of the WordPress header that overlaps the page: tune this one number */
+    --pp-offset: 110px;
+    overflow-anchor: none; /* stops the browser re-scrolling when cards load in */
+    scroll-margin-top: var(--pp-offset);
     max-width: 1120px;
     margin: 0 auto;
     padding: 24px 16px 48px;
@@ -47,6 +51,11 @@
   }
   #pp-app * {
     box-sizing: border-box;
+  }
+  #pp-app .pp-head,
+  #pp-app .pp-item,
+  #pp-app .pp-card {
+    scroll-margin-top: var(--pp-offset);
   }
   /* ---------- header ---------- */
   #pp-app .pp-head {
@@ -1975,7 +1984,10 @@
           var target =
             location.hash.length > 1 &&
             document.getElementById(decodeURIComponent(location.hash.slice(1)));
-          if (target && grid.contains(target)) target.scrollIntoView();
+          if (target && grid.contains(target))
+            setTimeout(function () {
+              target.scrollIntoView({ block: "start" });
+            }, 400);
         } catch (e) {}
       }
     }
