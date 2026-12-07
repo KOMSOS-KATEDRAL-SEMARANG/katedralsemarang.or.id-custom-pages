@@ -1313,6 +1313,13 @@
         buildTree(rows);
         injectItemList();
         applyRouting();
+
+        // Hash links typed/pasted while the page is already open
+        window.addEventListener("hashchange", () => {
+          if (!window.location.hash) return;
+          navStack = [];
+          applyRouting();
+        });
       })
       .catch((err) => {
         console.error("Error loading spreadsheet:", err);
@@ -1363,12 +1370,17 @@
 
   // 3. ROUTING LOGIC (Tag vs Path)
   function clearQuery() {
-    if (window.location.search)
-      history.replaceState(
-        null,
-        "",
-        window.location.pathname + window.location.hash,
-      );
+    // clears both ?param and #param so a reload does not re-trigger the route
+    if (window.location.search || window.location.hash)
+      history.replaceState(null, "", window.location.pathname);
+  }
+
+  // Route text from the URL: ?param wins, otherwise #param
+  // (linktree?tag  and  linktree#tag  behave the same)
+  function getRouteQuery() {
+    const fromSearch = safeDecode(window.location.search.substring(1));
+    if (fromSearch) return fromSearch;
+    return safeDecode(window.location.hash.substring(1));
   }
 
   // Open one button directly (used by ?links): redirect, show its folder, or its tag list
@@ -1387,7 +1399,7 @@
   }
 
   function applyRouting() {
-    let query = safeDecode(window.location.search.substring(1))
+    let query = getRouteQuery()
       .split("&")[0] // ?tag&fbclid=... -> tag
       .replace(/\/$/, "")
       .trim();
