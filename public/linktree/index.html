@@ -711,6 +711,64 @@
     cursor: pointer;
   }
 
+  /* Search bar extras (clear button, results) */
+  .katedral-search-input {
+    padding-right: 44px;
+  }
+  .katedral-search-input::-webkit-search-cancel-button,
+  .katedral-search-input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .katedral-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .katedral-search-clear.show {
+    display: block;
+  }
+  .katedral-search-clear:hover {
+    background: rgba(255, 255, 255, 0.25);
+  }
+  .katedral-search-clear:focus-visible {
+    outline: 3px solid #ffd700;
+    outline-offset: 1px;
+  }
+  #search-results {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+  .kt-search-meta {
+    margin: 0 0 14px;
+    color: #ddd;
+    font-family: sans-serif;
+    font-size: 0.85rem;
+    text-align: center;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .kt-pill-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    opacity: 0.8;
+  }
+
   /* Accessibility */
   .katedral-link-item:focus-visible,
   .katedral-pill-btn:focus-visible,
@@ -901,16 +959,6 @@
       </p>
     </noscript>
 
-    <!-- <div class="katedral-search-container">
-      <i class="fas fa-search katedral-search-icon"></i>
-      <input
-        type="text"
-        id="katedralSearch"
-        class="katedral-search-input"
-        placeholder="Cari layanan atau menu..."
-      />
-    </div> -->
-
     <!-- VIEW: LOADING -->
     <div id="view-loading" class="katedral-view active">
       <i class="fas fa-spinner fa-spin kt-spinner" aria-hidden="true"></i>
@@ -919,6 +967,30 @@
 
     <!-- VIEW: MAIN FOLDERS (Level 1) -->
     <div id="view-main" class="katedral-view">
+      <!-- Search: looks through every level (title, parent folders and tags) -->
+      <div class="katedral-search-container" role="search">
+        <i class="fas fa-search katedral-search-icon" aria-hidden="true"></i>
+        <input
+          type="search"
+          id="katedralSearch"
+          class="katedral-search-input"
+          placeholder="Cari menu, mis. natal 2026"
+          aria-label="Cari menu"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+        />
+        <button
+          type="button"
+          id="search-clear"
+          class="katedral-search-clear"
+          aria-label="Hapus pencarian"
+        >
+          <i class="fas fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div id="search-results"></div>
       <div id="dynamic-grid" class="katedral-links-grid"></div>
     </div>
 
@@ -1494,6 +1566,7 @@
         containerGrid.appendChild(a);
       });
 
+      renderSearch(); // keep an active search visible when coming back to the main page
       setPageTitle("");
       switchView("view-main");
     } else {
@@ -1921,21 +1994,150 @@
     );
   }
 
-  // 6. LIVE SEARCH (Searches globally across whatever buttons are currently visible)
+  // 6. SEARCH (all levels: matches title, parent folders and tags)
+  // Every word typed must appear somewhere ("contains"), in any order, so
+  // "natal 2026" finds MALAM NATAL 1 inside Dokumentasi > 2026 > DESEMBER.
   const searchInput = document.getElementById("katedralSearch");
+  const searchClear = document.getElementById("search-clear");
+  const searchBox = document.getElementById("search-results");
+  let searchIndex = null;
 
-  // Safety check: Only run if the search bar exists on the page
-  if (searchInput) {
-    searchInput.addEventListener("input", function (e) {
-      const searchTerm = e.target.value.toLowerCase();
-      const links = document.querySelectorAll(
-        ".katedral-link-item, .katedral-pill-btn:not(.back-btn)",
-      );
+  const normSearch = (t) =>
+    String(t)
+      .replace(/<br\s*\/?>/gi, " ")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
 
-      links.forEach((link) => {
-        const label = link.innerText.toLowerCase();
-        link.style.display = label.includes(searchTerm) ? "flex" : "none";
+  // hidden buttons (or buttons inside hidden folders) must never show up in search
+  const hiddenInTree = (n) => {
+    for (let x = n; x; x = x.parent) if (isHidden(x)) return true;
+    return false;
+  };
+
+  function getSearchIndex() {
+    if (searchIndex) return searchIndex;
+    searchIndex = nodeList
+      .filter((n) => (isOpenable(n) || isTrigger(n)) && !hiddenInTree(n))
+      .map((n) => {
+        const crumbs = [];
+        for (let x = n.parent; x; x = x.parent)
+          crumbs.unshift(cleanTitle(x.title));
+        return {
+          node: n,
+          crumbs,
+          title: normSearch(n.title),
+          path: normSearch(crumbs.join(" ")),
+          tags: normSearch(topicTags(n).join(" ")),
+        };
       });
+    return searchIndex;
+  }
+
+  // returns null for an empty query, otherwise the ranked matches
+  function runSearch(raw) {
+    const words = normSearch(raw).split(" ").filter(Boolean);
+    if (!words.length) return null;
+    const hits = [];
+    getSearchIndex().forEach((e, i) => {
+      const all = `${e.title} ${e.tags} ${e.path}`;
+      if (!words.every((w) => all.includes(w))) return;
+      const inTitle = words.every((w) => e.title.includes(w));
+      const inTitleOrTag = words.every((w) =>
+        `${e.title} ${e.tags}`.includes(w),
+      );
+      // best first: all words in the title, then title+tags, then via parent folders
+      hits.push({ e, rank: inTitle ? 0 : inTitleOrTag ? 1 : 2, i });
+    });
+    hits.sort((a, b) => a.rank - b.rank || a.i - b.i);
+    return hits.map((h) => h.e);
+  }
+
+  // open a search result with a proper Back path (parent folders are rebuilt)
+  function openSearchResult(node) {
+    if (node.url && isChatOnly(node)) return handleNodeClick(node); // shows the chat warning
+    if (
+      !node.url &&
+      !node.children.length &&
+      isTrigger(node) &&
+      nodesWithTags(topicTags(node), node.key).length === 0
+    ) {
+      showToast("Belum ada isi untuk menu ini.");
+      return;
+    }
+    openNodeDirect(node);
+  }
+
+  function renderSearch() {
+    const q = searchInput.value;
+    const grid = document.getElementById("dynamic-grid");
+    searchClear.classList.toggle("show", q.length > 0);
+    const res = runSearch(q);
+    if (!res) {
+      searchBox.style.display = "none";
+      searchBox.innerHTML = "";
+      grid.style.display = "";
+      return;
+    }
+    grid.style.display = "none";
+    searchBox.style.display = "flex";
+    searchBox.innerHTML = "";
+
+    const meta = document.createElement("p");
+    meta.className = "kt-search-meta";
+    meta.setAttribute("role", "status");
+    meta.textContent = res.length
+      ? `${res.length} hasil untuk “${q.trim()}”`
+      : `Tidak ada hasil untuk “${q.trim()}”. Coba kata kunci lain.`;
+    searchBox.appendChild(meta);
+
+    res.forEach((e, idx) => {
+      const n = e.node;
+      const a = document.createElement("a");
+      decorateLink(a, n);
+      a.className = "katedral-pill-btn";
+      a.style.setProperty("--i", Math.min(idx, 8));
+      a.onclick = (ev) => {
+        if (!isPlainClick(ev)) return;
+        ev.preventDefault();
+        openSearchResult(n);
+      };
+      const icon =
+        n.icon !== "empty"
+          ? n.icon
+          : n.url
+            ? "fas fa-link"
+            : isTrigger(n) && !n.children.length
+              ? "fas fa-tags"
+              : "fas fa-folder";
+      const trail = n.url
+        ? "fas fa-arrow-up-right-from-square"
+        : "fas fa-chevron-right";
+      const sub = e.crumbs.length
+        ? `<span class="kt-pill-sub">${safeText(e.crumbs.join(" › "))}</span>`
+        : "";
+      a.innerHTML = `<i class="${icon} kt-pill-icon" aria-hidden="true"></i><span class="kt-pill-text">${safeText(cleanTitle(n.title))}${sub}</span><i class="${trail} kt-pill-trail" aria-hidden="true"></i>`;
+      searchBox.appendChild(a);
+    });
+  }
+
+  if (searchInput) {
+    let searchTimer;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderSearch, 120);
+    });
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") searchInput.blur(); // hide the phone keyboard, results stay
+      if (e.key === "Escape" && searchInput.value) {
+        searchInput.value = "";
+        renderSearch();
+      }
+    });
+    searchClear.addEventListener("click", () => {
+      searchInput.value = "";
+      renderSearch();
+      searchInput.focus();
     });
   }
 
