@@ -918,6 +918,39 @@
       font-size: 0.7rem;
     }
   }
+  
+  .kt-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  margin-right: 8px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 0.85rem;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.kt-share:hover,
+.kt-share:focus-visible {
+  background: rgba(255, 255, 255, 0.4);
+}
+/* main grid: small badge at icon corner */
+.katedral-link-item {
+  position: relative;
+}
+.kt-share-grid {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  margin: 0;
+  width: 26px;
+  height: 26px;
+  background: rgba(0, 0, 0, 0.55);
+}
 </style>
 <div id="katedral-linktree-app" class="katedral-linktree-wrapper" lang="id">
   <div class="katedral-overlay" aria-hidden="true"></div>
@@ -1563,6 +1596,7 @@
               ? "fas fa-tags"
               : "fas fa-link";
         a.innerHTML = `<div class="katedral-icon"><i class="${icon}" aria-hidden="true"></i></div><span class="katedral-label">${safeText(child.title)}</span>`;
+		addShareBtn(a, child, "kt-share-grid");
         containerGrid.appendChild(a);
       });
 
@@ -1632,6 +1666,7 @@
           ? `<i class="fas fa-arrow-up-right-from-square kt-pill-trail" aria-hidden="true"></i>`
           : `<i class="fas fa-chevron-right kt-pill-trail" aria-hidden="true"></i>`;
         a.innerHTML = `${iconHtml}<span class="kt-pill-text">${safeText(child.title)}</span>${trailHtml}`;
+		addShareBtn(a, child, "", a.lastElementChild); // sits before trail icon
         containerList.appendChild(a);
       });
 
@@ -1660,6 +1695,59 @@
     navStack = navStack.slice(0, n);
     renderCurrentPath();
   }
+
+// ---- SHARE ----
+function shareUrl(n) {
+  const base = window.location.origin + window.location.pathname;
+  const tag = topicTags(n)[0];
+  if (tag) {
+    const owners = nodesWithTags([tag], null, true);
+    if (isTrigger(n) || (owners.length === 1 && owners[0] === n))
+      return base + "?" + tag;
+  }
+  if (!isHidden(n)) return base + "?" + nodePath(n);
+  return ""; // hidden + shared tag: nothing safe to share
+}
+
+async function shareNode(n) {
+  const url = shareUrl(n);
+  if (!url) return;
+  const title = cleanTitle(n.title);
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text: title + " - Katedral Semarang", url });
+      return;
+    } catch (e) {
+      if (e && e.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showToast("Tautan disalin");
+  } catch (e) {
+    window.prompt("Salin tautan:", url);
+  }
+}
+
+function addShareBtn(a, n, extraClass, beforeEl) {
+  if (!shareUrl(n)) return;
+  const b = document.createElement("span");
+  b.className = "kt-share " + extraClass;
+  b.setAttribute("role", "button");
+  b.tabIndex = 0;
+  b.setAttribute("aria-label", "Bagikan " + cleanTitle(n.title));
+  b.innerHTML = '<i class="fas fa-share-nodes" aria-hidden="true"></i>';
+  const go = (e) => {
+    e.preventDefault();
+    e.stopPropagation(); // do not trigger the button's own redirect
+    shareNode(n);
+  };
+  b.addEventListener("click", go);
+  b.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") go(e);
+  });
+  a.insertBefore(b, beforeEl || null);
+}
 
   function showToast(msg) {
     const t = document.getElementById("kt-toast");
@@ -2117,6 +2205,7 @@
         ? `<span class="kt-pill-sub">${safeText(e.crumbs.join(" › "))}</span>`
         : "";
       a.innerHTML = `<i class="${icon} kt-pill-icon" aria-hidden="true"></i><span class="kt-pill-text">${safeText(cleanTitle(n.title))}${sub}</span><i class="${trail} kt-pill-trail" aria-hidden="true"></i>`;
+	  addShareBtn(a, n, "", a.lastElementChild);
       searchBox.appendChild(a);
     });
   }
