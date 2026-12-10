@@ -38,6 +38,9 @@
       "/pernikahan/",
       "/pernikahan/index.html",
       "/pernikahan/loader.js",
+      "/pengumuman/",
+      "/pengumuman/index.html",
+      "/pengumuman/loader.js",
     ],
   },
 }
