@@ -32,7 +32,7 @@
         margin: 0 auto;
         cursor: zoom-in;
         transition: transform 0.2s;
-        transform: translateZ(0);
+        image-rendering: auto;
       }
       #komsos-app .splide__slide img:hover {
         transform: scale(1.02);
@@ -60,12 +60,13 @@
       }
 
       #gdriveLightbox img {
-        max-width: 90%;
-        max-height: 90vh;
+        max-width: 95vw;
+        max-height: 92vh;
         object-fit: contain;
         border-radius: 4px;
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
-        will-change: transform;
+        image-rendering: auto;
+        backface-visibility: hidden;
       }
 
       .gdrive-lightbox-close {
@@ -277,9 +278,9 @@
           <div class="slide-title" title="${hoverTitle}">${displayTitle}</div>
         </li>`;
             } else {
-              const imageUrl = `https://drive.google.com/thumbnail?id=${media.fileId}&sz=w1000`;
+              const imageUrl = `https://drive.google.com/thumbnail?id=${media.fileId}&sz=w1600`;
               slidesHTML += `<li class="splide__slide">
-          <img src="${imageUrl}" alt="${hoverTitle}" onclick="openLightbox('${imageUrl}')">
+          <img src="${imageUrl}" alt="${hoverTitle}" onclick="openLightbox('${media.fileId}', '${imageUrl}')">
           <div class="slide-title" title="${hoverTitle}">${displayTitle}</div>
         </li>`;
             }
@@ -358,8 +359,18 @@
       const gdLightbox = document.getElementById("gdriveLightbox");
       const gdLightboxImg = document.getElementById("gdriveLightboxImg");
 
-      function openLightbox(imageUrl) {
-        gdLightboxImg.src = imageUrl;
+      function openLightbox(fileId, previewUrl) {
+        const hiResUrl = `https://drive.google.com/thumbnail?id=${fileId}&sz=w3000`;
+        // Show the already-cached preview immediately, then swap in hi-res
+        gdLightboxImg.src = previewUrl;
+        const hi = new Image();
+        hi.onload = () => {
+          // Only swap if the lightbox is still showing this image
+          if (gdLightboxImg.dataset.fileId === fileId)
+            gdLightboxImg.src = hiResUrl;
+        };
+        gdLightboxImg.dataset.fileId = fileId;
+        hi.src = hiResUrl;
         gdZoom = 1;
         gdTransX = 0;
         gdTransY = 0;
