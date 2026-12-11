@@ -1874,6 +1874,44 @@
       #hut98-app .hut-shell {
         line-height: 1.5;
       }
+      #hut98-app[data-lite="1"] *,
+      #hut98-app[data-lite="1"] :before,
+      #hut98-app[data-lite="1"] :after {
+        backdrop-filter: none !important;
+        text-shadow: none !important;
+        filter: none !important;
+        transition: none !important;
+        animation: none !important;
+      }
+      #hut98-app[data-lite="1"] .confetti-bg {
+        background-image: none;
+      }
+      #hut98-app[data-lite="1"] .confetti-bg > * {
+        display: none;
+      }
+      #hut98-app[data-lite="1"] .shadow-2xl,
+      #hut98-app[data-lite="1"] .shadow-lg,
+      #hut98-app[data-lite="1"] .shadow-card,
+      #hut98-app[data-lite="1"] .shadow-md,
+      #hut98-app[data-lite="1"] .shadow-inner {
+        box-shadow: 0 1px 2px #00000026 !important;
+      }
+      /* Lite button: clearly visible when Off, dark green when On */
+      #hut98-app #liteToggle {
+        color: #92400e;
+        background: #fef3c7;
+        border: 2px solid #d97706;
+        box-shadow: 0 1px 3px #d9770659;
+      }
+      #hut98-app #liteToggle:hover {
+        background: #fde68a;
+      }
+      #hut98-app[data-lite="1"] #liteToggle {
+        color: #fff;
+        background: #114a31;
+        border-color: #114a31;
+        box-shadow: none;
+      }
 
       /* ---- Performance ---- */
       /* blur over an animated background is the most expensive effect: drop it */
@@ -2650,6 +2688,10 @@
           width: 3.5rem;
         }
       }
+      #hut98-app[data-lite="1"] .natal-theme-wrap {
+        background: rgba(245, 197, 66, 0.12);
+        border: 1px solid rgba(245, 197, 66, 0.35);
+      }
 
       /* ===== Dokumentasi card + "docs" link strip (own classes, not Tailwind) ===== */
       #hut98-app .doc-card {
@@ -2767,7 +2809,7 @@
     </style>
   </head>
   <body>
-    <div id="hut98-app" lang="id">
+    <div id="hut98-app" data-lite="0" lang="id">
       <div
         class="hut-shell text-slate-800 font-sans relative flex flex-col selection:bg-gold selection:text-slate-900 overflow-x-hidden"
       >
@@ -2946,6 +2988,17 @@
               <p class="text-xs font-semibold text-pine-dark tracking-wide">
                 KATEDRAL SEMARANG
               </p>
+              <button
+                id="liteToggle"
+                type="button"
+                onclick="toggleLiteMode()"
+                aria-pressed="false"
+                title="Mode Lite: kurangi animasi & efek agar lebih ringan"
+                class="mt-2 inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-amber-100 text-[11px] font-semibold px-2.5 py-1 rounded-full transition"
+              >
+                <i class="fa-solid fa-bolt"></i>
+                <span id="liteLabel">Mode Lite: Off</span>
+              </button>
             </div>
           </div>
         </header>
@@ -3409,6 +3462,134 @@
         (function () {
           var root = document.getElementById("hut98-app");
           if (!root) return;
+          var LITE_KEY = "hut98-lite";
+
+          /* ---- Lite mode ---- */
+          function storedLite() {
+            try {
+              return localStorage.getItem(LITE_KEY);
+            } catch (e) {
+              return null;
+            }
+          }
+          function autoLite() {
+            var c = navigator.connection || {};
+            return !!(
+              c.saveData ||
+              /^(slow-2g|2g|3g)$/.test(c.effectiveType || "") ||
+              (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+              (navigator.hardwareConcurrency &&
+                navigator.hardwareConcurrency <= 2) ||
+              (window.matchMedia &&
+                matchMedia("(prefers-reduced-motion: reduce)").matches)
+            );
+          }
+          function applyLite(on, auto) {
+            root.setAttribute("data-lite", on ? "1" : "0");
+            var btn = document.getElementById("liteToggle");
+            var label = document.getElementById("liteLabel");
+            if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
+            if (label)
+              label.textContent =
+                "Mode Lite: " + (on ? (auto ? "On (Auto)" : "On") : "Off");
+          }
+          var userSet = false;
+          window.toggleLiteMode = function () {
+            var on = root.getAttribute("data-lite") !== "1";
+            userSet = true;
+            applyLite(on);
+            try {
+              localStorage.setItem(LITE_KEY, on ? "1" : "0");
+            } catch (e) {}
+            if (window.showToast)
+              showToast(
+                on ? "Mode Lite aktif" : "Mode Lite nonaktif",
+                "fa-bolt",
+              );
+          };
+          var s = storedLite();
+          applyLite(s === null ? autoLite() : s === "1");
+
+          /* ---- Auto Lite: switch on when the frame rate stays low ----
+         Skips the first 1.5s (page load), then measures 1s windows. Three low
+         windows in a row (< FPS_LOW) turn Lite on. Never overrides a manual
+         choice, and is not saved, so a reload measures again. */
+          var FPS_LOW = 24,
+            FPS_NEED = 3,
+            FPS_WARMUP = 1500,
+            fpsRunning = false;
+          function fpsWatch(budgetMs) {
+            if (
+              fpsRunning ||
+              userSet ||
+              storedLite() !== null ||
+              root.getAttribute("data-lite") === "1" ||
+              !window.requestAnimationFrame
+            )
+              return;
+            fpsRunning = true;
+            var start = performance.now(),
+              winStart = 0,
+              frames = 0,
+              low = 0;
+            function reset() {
+              winStart = 0;
+              frames = 0;
+              low = 0;
+            }
+            function stop() {
+              fpsRunning = false;
+              document.removeEventListener("visibilitychange", reset);
+            }
+            document.addEventListener("visibilitychange", reset);
+            function tick(now) {
+              if (
+                !root.isConnected ||
+                userSet ||
+                root.getAttribute("data-lite") === "1" ||
+                now - start > budgetMs
+              )
+                return stop();
+              if (now - start >= FPS_WARMUP) {
+                if (!winStart) {
+                  winStart = now;
+                  frames = 0;
+                } else {
+                  frames++;
+                  var dt = now - winStart;
+                  if (dt >= 1000) {
+                    var fps = (frames * 1000) / dt;
+                    if (dt > 3000) low = 0; /* tab was stalled/hidden: ignore */
+                    else if (fps < FPS_LOW) low++;
+                    else low = 0;
+                    winStart = now;
+                    frames = 0;
+                    if (low >= FPS_NEED) {
+                      applyLite(true, true);
+                      if (window.showToast)
+                        showToast(
+                          "Mode Lite aktif otomatis (performa rendah)",
+                          "fa-bolt",
+                        );
+                      return stop();
+                    }
+                  }
+                }
+              }
+              requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          }
+          fpsWatch(20000);
+          /* re-check for a short while once the visitor starts scrolling */
+          window.addEventListener(
+            "scroll",
+            function onFirstScroll() {
+              window.removeEventListener("scroll", onFirstScroll);
+              fpsWatch(10000);
+            },
+            { passive: true },
+          );
 
           /* ---- Full-bleed: stretch to viewport width, unless an ancestor clips ---- */
           function clippedByAncestor(el) {
