@@ -41,6 +41,9 @@
       "/pengumuman/",
       "/pengumuman/index.html",
       "/pengumuman/loader.js",
+      "/nataru/",
+      "/nataru/index.html",
+      "/nataru/loader.js",
     ],
   },
 }
