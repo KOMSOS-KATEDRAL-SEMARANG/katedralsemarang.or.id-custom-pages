@@ -3095,7 +3095,7 @@
                     <span class="natal-theme-ray" aria-hidden="true"></span>
                   </span> -->
                   <p class="natal-theme-motto">
-                    &ldquo;Terang di Tengah Kegelapan&rdquo;
+                    &ldquo;Terang itu Bercahaya di Dalam Kegelapan&rdquo;
                   </p>
                 </div>
               </div>
@@ -4660,7 +4660,7 @@
           },
           {
             icon: "gifts",
-            title: "Acara Sambut Tahun 2027",
+            title: "Acara Sambut Tahun 2027 (Setelah Misa)",
           },
         ],
       },
@@ -6970,20 +6970,23 @@
     function fallbackCopyText(text, successMessage) {
       const textArea = document.createElement("textarea");
       textArea.value = text;
-      textArea.style.position = "fixed";
-      textArea.style.top = "0";
-      textArea.style.left = "0";
-      textArea.style.opacity = "0";
+      textArea.setAttribute("readonly", ""); // keeps the phone keyboard from opening
+      textArea.style.cssText =
+        "position:fixed;top:0;left:0;opacity:0;font-size:16px;";
       document.body.appendChild(textArea);
-      textArea.focus();
+      textArea.focus({ preventScroll: true });
       textArea.select();
+      textArea.setSelectionRange(0, text.length); // needed on iOS Safari
+      let copied = false;
       try {
-        document.execCommand("copy");
-        showToast(successMessage);
+        // execCommand returns false (it does not throw) when copying is blocked
+        copied = document.execCommand("copy");
       } catch (err) {
-        showToast("Gagal menyalin teks", "fa-circle-xmark", true);
+        copied = false;
       }
       document.body.removeChild(textArea);
+      if (copied) showToast(successMessage);
+      else showToast("Gagal menyalin teks", "fa-circle-xmark", true);
     }
 
     function isSeparatorItem(it) {
