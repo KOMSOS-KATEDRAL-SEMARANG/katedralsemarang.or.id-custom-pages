@@ -37,13 +37,20 @@
     if (root.dataset.natalLoaded === "1") return;
     root.dataset.natalLoaded = "1";
 
-    // New version every 5 minutes: cache-busts the Worker URL and the session cache
-    const ver = Math.floor(Date.now() / (5 * 60 * 1000));
-    const cacheKey = `natal2026_widget_${BASE}_v${ver}`;
+    // Revalidate every five minutes, but keep only one sessionStorage entry.
+    const CACHE_TTL = 5 * 60 * 1000;
+    const now = Date.now();
+    const ver = Math.floor(now / CACHE_TTL);
+    const cacheKey = `natal2026_widget_${BASE}`;
+    const cacheTimeKey = `${cacheKey}_saved_at`;
 
     let html = null;
     try {
-      html = sessionStorage.getItem(cacheKey);
+      const cachedHtml = sessionStorage.getItem(cacheKey);
+      const cachedAt = Number(sessionStorage.getItem(cacheTimeKey) || 0);
+      if (cachedHtml && cachedAt && now - cachedAt < CACHE_TTL) {
+        html = cachedHtml;
+      }
     } catch (_) {}
 
     if (!html) {
@@ -55,6 +62,7 @@
         html = await res.text();
         try {
           sessionStorage.setItem(cacheKey, html);
+          sessionStorage.setItem(cacheTimeKey, String(Date.now()));
         } catch (_) {}
       } catch (err) {
         console.error(TAG, "gagal memuat widget:", err);
@@ -99,6 +107,19 @@
       root.dataset.natalLoaded = "0";
       return;
     }
+
+    // Apply the visitor's saved Lite preference before the first widget paint.
+    try {
+      const savedLite = localStorage.getItem("hut98-lite");
+      if (savedLite === "0" || savedLite === "1") {
+        widget.setAttribute("data-lite", savedLite);
+        const liteButton = widget.querySelector("#liteToggle");
+        const liteLabel = widget.querySelector("#liteLabel");
+        if (liteButton) liteButton.setAttribute("aria-pressed", savedLite === "1" ? "true" : "false");
+        if (liteLabel) liteLabel.textContent = "Mode Lite: " + (savedLite === "1" ? "On" : "Off");
+      }
+    } catch (_) {}
+
     root.replaceChildren(document.importNode(widget, true));
 
     // 5. Run scripts sequentially, in original order

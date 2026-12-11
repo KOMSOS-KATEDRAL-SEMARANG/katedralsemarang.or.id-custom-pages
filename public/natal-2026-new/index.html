@@ -1842,16 +1842,22 @@
   #hut98-app[data-lite="1"] :before,
   #hut98-app[data-lite="1"] :after {
     backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     text-shadow: none !important;
     filter: none !important;
     transition: none !important;
     animation: none !important;
   }
-  #hut98-app[data-lite="1"] .confetti-bg {
-    background-image: none;
+  /* Keep festive decoration visible in Lite Mode, but render it statically. */
+  #hut98-app[data-lite="1"] .xmas-lights .bulb:after {
+    box-shadow: none !important;
+    opacity: 0.85;
   }
-  #hut98-app[data-lite="1"] .confetti-bg > * {
-    display: none;
+  #hut98-app[data-lite="1"] .animate-glow {
+    box-shadow: 0 0 18px #e4b85355 !important;
+  }
+  #hut98-app[data-lite="1"] .animate-glow-pine {
+    box-shadow: 0 0 18px #5e482866 !important;
   }
   #hut98-app[data-lite="1"] .shadow-2xl,
   #hut98-app[data-lite="1"] .shadow-lg,
@@ -2840,7 +2846,7 @@
     }
   }
 </style>
-<div id="hut98-app" data-lite="0" lang="id">
+<div id="hut98-app" data-lite="1" lang="id">
   <div
     class="hut-shell text-slate-800 font-sans relative flex flex-col selection:bg-gold selection:text-slate-900 overflow-x-hidden"
   >
@@ -3023,12 +3029,12 @@
             id="liteToggle"
             type="button"
             onclick="toggleLiteMode()"
-            aria-pressed="false"
+            aria-pressed="true"
             title="Mode Lite: kurangi animasi & efek agar lebih ringan"
             class="mt-2 inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 hover:bg-amber-100 text-[11px] font-semibold px-2.5 py-1 rounded-full transition"
           >
             <i class="fa-solid fa-bolt"></i>
-            <span id="liteLabel">Mode Lite: Off</span>
+            <span id="liteLabel">Mode Lite: On</span>
           </button>
         </div>
       </div>
@@ -3070,7 +3076,7 @@
                   >NATAL
                   <span class="text-gold">2026</span>
                   <span
-                    class="block font-extrabold text-3xl md:text-5xl lg:text-6xl text-white drop-shadow-lg mt-2"
+                    class="block font-extrabold text-5xl md:text-5xl lg:text-6xl text-white drop-shadow-lg mt-2"
                   >
                     TAHUN BARU <span class="text-gold">2027</span></span
                   ><span class="seo-sr">
@@ -3516,7 +3522,7 @@
           showToast(on ? "Mode Lite aktif" : "Mode Lite nonaktif", "fa-bolt");
       };
       var s = storedLite();
-      applyLite(s === null ? autoLite() : s === "1");
+      applyLite(s === null ? true : s === "1");
 
       /* ---- Auto Lite: switch on when the frame rate stays low ----
          Skips the first 1.5s (page load), then measures 1s windows. Three low
@@ -6376,7 +6382,13 @@
     //     })(injectEventSchema);
 
     renderEvents();
-    injectEventSchema();
+    (window.requestIdleCallback
+      ? function (fn) {
+          window.requestIdleCallback(fn, { timeout: 3000 });
+        }
+      : function (fn) {
+          window.setTimeout(fn, 1500);
+        })(injectEventSchema);
 
     /* Lazy background images: a card's photo is only requested when the card
        is within ~600px of the viewport (first two cards load right away).
