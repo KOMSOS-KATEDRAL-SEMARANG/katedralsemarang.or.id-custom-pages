@@ -2499,6 +2499,32 @@
     font-weight: 800;
     letter-spacing: 0;
   }
+  /* Item badges (location / tag next to a time or title):
+     phone = own row under the text, wrapping onto several lines;
+     wider screens = inline after the text */
+  #hut98-app .item-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin-top: 6px;
+    font-weight: normal;
+  }
+  #hut98-app .item-chip {
+    max-width: 100%;
+    line-height: 1.25;
+    text-align: left;
+    white-space: normal;
+  }
+  #hut98-app .item-chip > i {
+    flex: none;
+  }
+  @media (min-width: 641px) {
+    #hut98-app .item-chips {
+      display: inline-flex;
+      margin: 0 0 0 8px;
+      vertical-align: middle;
+    }
+  }
   /* Golden line + shadow pointing down under the location / tag chips */
   #hut98-app .chip-glow {
     position: relative;
@@ -3043,11 +3069,10 @@
                 >
                   <span class="seo-sr">Jadwal Misa dan Rangkaian Kegiatan </span
                   >NATAL
-                  <span class="text-gold text-stroke-md">2026</span>
+                  <span class="text-gold">2026</span>
                   <span
                     class="block font-extrabold text-3xl md:text-5xl lg:text-6xl text-gold drop-shadow-lg mt-2"
-                    >&amp; TAHUN BARU
-                    <span class="text-white text-stroke-sm">2027</span></span
+                    >&amp; TAHUN BARU <span class="text-white">2027</span></span
                   ><span class="seo-sr">
                     - Paroki SPMRRS Randusari, Katedral Semarang</span
                   >
@@ -3055,7 +3080,7 @@
 
                 <!-- Christmas Theme Callout -->
                 <div class="natal-theme-wrap">
-                  <span class="natal-theme-eyebrow">
+                  <!-- <span class="natal-theme-eyebrow">
                     <span class="natal-theme-ray" aria-hidden="true"></span>
                     <i
                       class="fa-solid fa-star text-gold"
@@ -3067,7 +3092,7 @@
                       aria-hidden="true"
                     ></i>
                     <span class="natal-theme-ray" aria-hidden="true"></span>
-                  </span>
+                  </span> -->
                   <p class="natal-theme-motto">
                     &ldquo;Terang di Tengah Kegelapan&rdquo;
                   </p>
@@ -4985,9 +5010,9 @@
 
     // tag / location / title can be a string or a list of strings
     function asList(v) {
-      return (Array.isArray(v) ? v : v == null || v === "" ? [] : [v]).filter(
-        (x) => x != null && x !== "",
-      );
+      return (Array.isArray(v) ? v : v == null || v === "" ? [] : [v])
+        .map((x) => (typeof x === "string" ? x.trim() : x))
+        .filter((x) => x != null && x !== "");
     }
     function locList(v) {
       return asList(v);
@@ -5211,7 +5236,7 @@
             .map((loc) => {
               const st = getChipStyle(loc, LOC_CONFIG);
               return (
-                '<span class="ml-2 inline-flex items-center gap-1 ' +
+                '<span class="item-chip inline-flex items-center gap-1 ' +
                 (hasCustomChip
                   ? "custom-chip "
                   : st.bg + " " + st.text + " " + st.border + " ") +
@@ -5228,7 +5253,7 @@
             .map((tg) => {
               const st = getChipStyle(tg, TAG_CONFIG);
               return (
-                '<span class="ml-2 inline-flex items-center gap-1 ' +
+                '<span class="item-chip inline-flex items-center gap-1 ' +
                 (hasCustomChip
                   ? "custom-chip "
                   : st.bg + " " + st.text + " " + st.border + " ") +
@@ -5240,6 +5265,12 @@
               );
             })
             .join("");
+
+          // All badges of this item go into one wrapper so they wrap neatly on phones
+          const itChips =
+            itLocChip || itTagChip
+              ? '<span class="item-chips">' + itLocChip + itTagChip + "</span>"
+              : "";
 
           const itemOff = it.separator === false || it.separator === "false";
           let separatorHtml = "";
@@ -5289,8 +5320,7 @@
               (it.big ? " text-lg" : "") +
               '">' +
               esc(joinList(it.title)) +
-              itLocChip +
-              itTagChip +
+              itChips +
               "</" +
               tt +
               ">" +
@@ -5318,8 +5348,7 @@
               (it.big ? " text-lg" : "") +
               '">' +
               esc(joinList(it.title)) +
-              itLocChip +
-              itTagChip +
+              itChips +
               "</" +
               tt +
               ">" +
