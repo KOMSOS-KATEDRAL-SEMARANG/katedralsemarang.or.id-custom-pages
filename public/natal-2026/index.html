@@ -41,9 +41,6 @@
         padding: 0;
         background: #06231a;
       }
-      footer {
-        display: none;
-      }
     </style>
     <script type="application/ld+json">
       {
@@ -3346,7 +3343,6 @@
           </section>
         </main>
         <footer
-          style="display: none"
           aria-label="Kontak dan media sosial Katedral Semarang"
           class="relative z-10 w-full max-w-5xl mx-auto px-4 pb-8 pt-4"
         >
@@ -4664,6 +4660,7 @@
               },
               {
                 icon: "gifts",
+                table: "Kegiatan Tambahan",
                 title: "Acara Sambut Tahun 2027",
               },
             ],
@@ -6450,43 +6447,26 @@
               setTimeout(fn, 1500);
             })(injectEventSchema);
 
-        /* Lazy background images: a card's photo is only requested when the card
-       is within ~600px of the viewport (first two cards load right away).
-       Saves several hundred KB of data on first load. */
+        /* Card background images: NOT lazy. The CSS variables --bg / --bg-m stay on
+       every card, so the browser fetches the photos as soon as the page renders.
+       This also preloads them for cards that start hidden (display:none, e.g.
+       behind a filter), because the browser skips backgrounds of hidden
+       elements. Only the variant used on this screen size is fetched
+       (--bg-m on phones <= 767px when the card has one, otherwise --bg). */
         (function () {
-          var cards = HUT_ROOT.querySelectorAll(".event-card");
-          var pending = [];
-          cards.forEach(function (c, i) {
-            var bg = c.style.getPropertyValue("--bg");
-            var bgm = c.style.getPropertyValue("--bg-m");
-            if (!bg && !bgm) return;
-            if (i < 2 || !("IntersectionObserver" in window)) return;
-            c._lazyBg = { bg: bg, bgm: bgm };
-            c.style.removeProperty("--bg");
-            c.style.removeProperty("--bg-m");
-            pending.push(c);
-          });
-          if (!pending.length) return;
-          var io = new IntersectionObserver(
-            function (entries) {
-              entries.forEach(function (e) {
-                if (!e.isIntersecting) return;
-                var c = e.target,
-                  l = c._lazyBg;
-                if (l) {
-                  if (l.bg) c.style.setProperty("--bg", l.bg);
-                  if (l.bgm) c.style.setProperty("--bg-m", l.bgm);
-                  c._lazyBg = null;
-                }
-                io.unobserve(c);
-              });
-            },
-            { rootMargin: "600px 0px" },
-          );
-          /* cards hidden by a filter have display:none and never intersect;
-         they load as soon as the filter shows them */
-          pending.forEach(function (c) {
-            io.observe(c);
+          var isPhone = window.matchMedia
+            ? window.matchMedia("(max-width: 767px)").matches
+            : window.innerWidth <= 767;
+          HUT_ROOT.querySelectorAll(".event-card").forEach(function (c) {
+            var v =
+              (isPhone && c.style.getPropertyValue("--bg-m")) ||
+              c.style.getPropertyValue("--bg");
+            var m = /url\(\s*["']?(.*?)["']?\s*\)/.exec(v || "");
+            if (!m || !m[1]) return;
+            var img = new Image();
+            img.decoding = "async";
+            img.src = m[1];
+            c._bgPreload = img; // keep a reference so it is not dropped early
           });
         })();
 
@@ -6621,6 +6601,16 @@
           const host = document.getElementById("tableList");
           if (!host) return;
           const groups = new Map();
+          const af = searchActive ? null : getFilter(activeFilterId);
+          const catFilter = af && af.type === "category" ? af : null;
+          /* Albums have no schedule rows, so on the Dokumentasi filter they get
+         their own table of links instead of an empty view. */
+          const wantsDocs =
+            !!catFilter &&
+            asList(catFilter.keywords).some((k) =>
+              /dokumentasi/i.test(String(k)),
+            );
+          const docRows = [];
           HUT_ROOT.querySelectorAll(".event-card").forEach((card) => {
             if (!card._ev || card.style.display === "none") return;
             const ev = card._ev;
@@ -6634,7 +6624,29 @@
                 " " +
                 d.y
               : ev.dateLabel || "-";
-            eventRows(ev).forEach((r) => {
+            if (wantsDocs && ev.type === "dokumentasi") {
+              const links = docLinks(ev);
+              if (links.length)
+                docRows.push({
+                  title: joinList(ev.title) || "Dokumentasi",
+                  links,
+                });
+            }
+            let evRows = eventRows(ev);
+            /* Category filter: a card passes if ANY of its activities match, so
+           keep only the matching rows (e.g. "Perayaan Ekaristi" must not drag
+           in "Kegiatan Tambahan" from the same card). A card that matched on
+           its keywords alone, with no matching row, keeps all its rows. */
+            if (catFilter) {
+              const hit = evRows.filter((r) => {
+                const hay = (r.table + " " + r.title).toLowerCase();
+                return asList(catFilter.keywords).some((k) =>
+                  hay.includes(String(k).toLowerCase()),
+                );
+              });
+              if (hit.length) evRows = hit;
+            }
+            evRows.forEach((r) => {
               if (!groups.has(r.table)) groups.set(r.table, []);
               groups.get(r.table).push({
                 title: r.title,
@@ -6700,6 +6712,41 @@
               body +
               "</tbody></table></div></div></div>";
           });
+          if (docRows.length) {
+            html +=
+              "<div>" +
+              '<h3 class="font-display font-extrabold text-xl md:text-2xl text-gold uppercase tracking-wider mb-2 drop-shadow flex items-center gap-2">' +
+              '<i class="fa-solid fa-camera-retro text-lg"></i> Dokumentasi</h3>' +
+              '<div class="bg-white rounded-2xl shadow-card overflow-hidden border-2 border-white">' +
+              '<div class="overflow-x-auto">' +
+              '<table class="hut-table"><thead><tr>' +
+              "<th>Album</th><th>Tautan</th>" +
+              "</tr></thead><tbody>" +
+              docRows
+                .map(
+                  (r, i) =>
+                    "<tr" +
+                    (i % 2 ? ' class="t-alt"' : "") +
+                    '><td class="t-title">' +
+                    esc(r.title) +
+                    '</td><td class="t-date">' +
+                    r.links
+                      .map(
+                        (d) =>
+                          '<a class="doc-link" href="' +
+                          esc(d.url) +
+                          '" target="_blank" rel="noopener">' +
+                          iconHtml(d.icon) +
+                          " " +
+                          esc(d.label) +
+                          "</a>",
+                      )
+                      .join(" ") +
+                    "</td></tr>",
+                )
+                .join("") +
+              "</tbody></table></div></div></div>";
+          }
           host.innerHTML = html;
         }
 
