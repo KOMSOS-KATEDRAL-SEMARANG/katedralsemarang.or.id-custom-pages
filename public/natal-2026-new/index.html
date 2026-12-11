@@ -2833,11 +2833,10 @@
     #hut98-app main > section:first-child > div {
       border-radius: 14px;
     }
-    #hut98-app h1 {
-      font-size: 2.6rem;
-    }
+    #hut98-app h1,
     #hut98-app h1 > span.block {
       font-size: 1.6rem;
+      line-height: 1.25;
     }
   }
 </style>
@@ -3147,8 +3146,8 @@
             </li>
             <li>
               <time datetime="2026-11-27">Jumat, 27 November 2026</time>:
-              Pembekalan Panitia &amp; Petugas Natal , 19.00 WIB, Gereja
-              Katedral Semarang.
+              Pembekalan Panitia &amp; Petugas Natal, 19.00 WIB, Gereja Katedral
+              Semarang.
             </li>
             <li>
               <time datetime="2026-11-30">Senin, 30 November 2026</time>: Gladi
@@ -3164,32 +3163,26 @@
             </li>
             <li>
               <time datetime="2026-12-14">Senin, 14 Desember 2026</time>:
-              Pengakuan Dosa - Wilayah Yohanes, 07.30 WIB, Gereja Katedral
-              Semarang; Gladi Bersih Misa Malam Natal I, 18.00 WIB, Gereja
-              Katedral Semarang.
+              Pengakuan Dosa - Wilayah Yohanes, 07.30 WIB, Wilayah Yohanes;
+              Gladi Bersih Misa Malam Natal I, 18.00 WIB, Gereja Katedral
+              Semarang.
             </li>
             <li>
               <time datetime="2026-12-15">Selasa, 15 Desember 2026</time>:
-              Pengakuan Dosa - Wilayah Matius, 07.30 WIB, Gereja Katedral
-              Semarang; Gladi Bersih Misa Malam Natal II, 18.00 WIB, Gereja
-              Katedral Semarang.
+              Pengakuan Dosa - Wilayah Matius, 07.30 WIB, Wilayah Matius; Gladi
+              Bersih Misa Malam Natal II, 18.00 WIB, Gereja Katedral Semarang.
             </li>
             <li>
               <time datetime="2026-12-16">Rabu, 16 Desember 2026</time>:
-              Pengakuan Dosa - Wilayah Lukas, 07.30 WIB, Gereja Katedral
-              Semarang; Gladi Bersih Misa Natal Adiyuswa, 18.00 WIB, Gereja
-              Katedral Semarang.
+              Pengakuan Dosa - Wilayah Lukas, 07.30 WIB, Wilayah Lukas; Gladi
+              Bersih Misa Natal Adiyuswa, 18.00 WIB, Gereja Katedral Semarang.
             </li>
             <li>
               <time datetime="2026-12-17">Kamis, 17 Desember 2026</time>:
               Pengakuan Dosa - Wilayah Markus &amp; Wilayah Maria Fatima, 07.30
-              WIB; Pengakuan Dosa - Kapel Markus &amp; Kapel Maria Fatima, 17.30
-              WIB, Kapel Markus, Kapel Maria Fatima.
-            </li>
-            <li>
-              <time datetime="2026-12-18">Jumat, 18 Desember 2026</time>:
-              Pengakuan Dosa Stasi Sampangan, 07.30 WIB &amp; 17.30 WIB, Gereja
-              Stasi Sampangan.
+              WIB, Wilayah Markus, Wilayah Maria Fatima; Pengakuan Dosa - Kapel
+              Markus &amp; Kapel Maria Fatima, 17.30 WIB, Kapel Markus, Kapel
+              Maria Fatima.
             </li>
             <li>
               <time datetime="2026-12-19">Sabtu, 19 Desember 2026</time>:
@@ -3234,7 +3227,9 @@
             </li>
             <li>
               <time datetime="2026-12-31">Kamis, 31 Desember 2026</time>: Misa
-              Tutup Tahun 2026, 22.30 WIB, Gereja Katedral Semarang.
+              Tutup Tahun 2026, 22.30 WIB, Gereja Katedral Semarang; Acara
+              Sambut Tahun 2027 (Setelah Misa), 22.30 WIB, Gereja Katedral
+              Semarang.
             </li>
             <li>
               <time datetime="2027-01-01">Jumat, 1 Januari 2027</time>: Misa I
@@ -3243,7 +3238,7 @@
               Allah, 18.00 WIB, Gereja Katedral Semarang.
             </li>
             <li>
-              Dokumentasi Natal 2026 &amp; Tahun Baru 2027. Dokumentasi:
+              Dokumentasi. Dokumentasi:
               <a
                 href="https://katedralsemarang.or.id/linktree/?dokumentasi-natal-2026"
                 >Akses Disini</a
@@ -3880,7 +3875,7 @@
                                       */
       {
         type: "dokumentasi",
-        title: "Dokumentasi Natal 2026 & Tahun Baru 2027",
+        title: "Dokumentasi",
         dateIcon: "camera-retro",
         docs: {
           label: "Akses Disini",
@@ -6370,16 +6365,18 @@
         });
     }
 
-    renderEvents();
     /* structured data is only for crawlers: build it when the browser is idle
        so it never competes with first paint on a phone */
-    (window.requestIdleCallback
-      ? function (fn) {
-          requestIdleCallback(fn, { timeout: 3000 });
-        }
-      : function (fn) {
-          setTimeout(fn, 1500);
-        })(injectEventSchema);
+    // (window.requestIdleCallback
+    //   ? function (fn) {
+    //       requestIdleCallback(fn, { timeout: 3000 });
+    //     }
+    //   : function (fn) {
+    //       setTimeout(fn, 1500);
+    //     })(injectEventSchema);
+
+    renderEvents();
+    injectEventSchema();
 
     /* Lazy background images: a card's photo is only requested when the card
        is within ~600px of the viewport (first two cards load right away).
