@@ -91,6 +91,11 @@
         "https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Lora:wght@400;500;600;700&display=swap",
       );
     }
+    if (!document.querySelector('link[href*="family=Cormorant"]')) {
+      css(
+        "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&display=swap",
+      );
+    }
     if (
       !document.querySelector(
         'link[href*="font-awesome/6"],link[href*="fontawesome-free@6"]',
@@ -2846,6 +2851,276 @@
     }
   }
 </style>
+<style>
+  #hut98-app .kt-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+  #hut98-app .kt-btn-solid {
+    background: var(--red);
+    color: #fff;
+    border: 1px solid var(--red);
+  }
+  #hut98-app .kt-btn-solid:hover {
+    background: var(--red-d);
+    border-color: var(--red-d);
+  }
+  #hut98-app .kt-btn-gold {
+    background: var(--navajo);
+    color: var(--ink);
+    border: 1px solid var(--navajo);
+  }
+  #hut98-app .kt-btn-gold:hover {
+    background: #fff;
+    border-color: #fff;
+  }
+  #hut98-app .kt-btn-line {
+    background: transparent;
+    color: var(--navajo);
+    border: 1px solid rgba(251, 217, 146, 0.65);
+  }
+  #hut98-app .kt-btn-line:hover {
+    background: rgba(251, 217, 146, 0.14);
+    border-color: var(--navajo);
+  }
+  /* ---------- hero ---------- */
+  #hut98-app .kt-hero {
+    position: relative;
+    margin: 22px 0 28px;
+    border-radius: 22px;
+    overflow: hidden;
+    text-align: center;
+    background:
+      radial-gradient(
+        ellipse 80% 70% at 50% -8%,
+        rgba(251, 217, 146, 0.26),
+        transparent 62%
+      ),
+      linear-gradient(165deg, var(--night) 0%, #2a1d0f 52%, var(--brown) 100%);
+    box-shadow: 0 26px 50px -30px rgba(21, 13, 10, 0.85);
+  }
+  #hut98-app .kt-hero::before {
+    content: "";
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(200, 146, 10, 0.55);
+    border-radius: 15px;
+    pointer-events: none;
+  }
+  #hut98-app .kt-hero-in {
+    position: relative;
+    z-index: 1;
+    padding: 52px 24px 40px;
+  }
+  #hut98-app .kt-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--navajo);
+  }
+  #hut98-app .kt-eyebrow::before,
+  #hut98-app .kt-eyebrow::after {
+    content: "";
+    width: 34px;
+    height: 1px;
+    background: var(--gold);
+  }
+  #hut98-app .kt-h1 {
+    margin: 18px 0 0;
+    font-family: var(--f-head);
+    font-weight: 700;
+    font-size: clamp(3.4rem, 11vw, 6.6rem);
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+    color: var(--paper);
+    text-shadow: none;
+    filter: none;
+  }
+  #hut98-app .kt-h1 .kt-year {
+    color: var(--navajo);
+  }
+  #hut98-app .kt-h1 .kt-h1-sub {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+  }
+  #hut98-app .kt-h1 .kt-h1-sub b {
+    color: var(--paper);
+    font-weight: 600;
+  }
+  #hut98-app .kt-orn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 26px auto 0;
+    max-width: 20rem;
+    color: var(--gold);
+    font-size: 0.7rem;
+  }
+  #hut98-app .kt-orn::before,
+  #hut98-app .kt-orn::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  #hut98-app .kt-orn::after {
+    transform: scaleX(-1);
+  }
+  #hut98-app .kt-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+  }
+  #hut98-app .kt-parish {
+    margin-top: 34px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(251, 217, 146, 0.22);
+  }
+  #hut98-app .kt-parish p {
+    margin: 0;
+  }
+  #hut98-app .kt-parish .p1 {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--navajo);
+  }
+  #hut98-app .kt-parish .p2 {
+    margin-top: 4px;
+    font-family: var(--f-head);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+
+  #hut98-app .kt-hero {
+    --navajo: #fbd992;
+    --gold: #c8920a;
+    --paper: #fffffe;
+    --ink: #150d0a;
+    --f-head: "Cormorant Garamond", Georgia, serif;
+    font-family: Inter, system-ui, sans-serif;
+    /* transparent background, as before */
+    background:
+      linear-gradient(180deg, rgba(220, 38, 38, 0.15), transparent),
+      rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  }
+  #hut98-app .kt-hero .natal-theme-wrap {
+    margin-top: 20px;
+  }
+  @media (max-width: 767px) {
+    #hut98-app .kt-hero {
+      margin-top: 16px;
+      border-radius: 18px;
+    }
+    #hut98-app .kt-hero-in {
+      padding: 40px 16px 30px;
+    }
+    #hut98-app .kt-hero-cta .kt-btn {
+      flex: 1 1 100%;
+    }
+  }
+</style>
+<style>
+  /* Today marker */
+  #hut98-app .event-card.is-today {
+    outline: 3px solid #e4b853;
+    outline-offset: 2px;
+  }
+  #hut98-app .today-flag {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    margin-bottom: 0.6rem;
+    padding: 0.2rem 0.8rem;
+    border-radius: 999px;
+    background: #e4b853;
+    color: #2b1d0a;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+  }
+  #hut98-app .hut-table tbody tr.t-today td {
+    background: #fdf0cf;
+  }
+  #hut98-app .hut-table tbody tr.t-today td:first-child {
+    box-shadow: inset 4px 0 0 #e4b853;
+  }
+  #hut98-app .hut-table .today-flag {
+    margin: 0 0 0 0.4rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  /* Card tag sits on the top-left border, so today's card must not clip it */
+  #hut98-app .event-card.event-card.is-today {
+    position: relative;
+    overflow: visible;
+    contain: none;
+    content-visibility: visible;
+  }
+  #hut98-app .event-card.is-today > .today-flag {
+    position: absolute;
+    top: 0;
+    left: 1.25rem;
+    z-index: 20;
+    margin: 0;
+    transform: translateY(-50%);
+    border: 2px solid #fff;
+    white-space: nowrap;
+  }
+  #hut98-app .event-card.is-today > .img-bg,
+  #hut98-app .event-card.is-today > .img-overlay {
+    border-radius: inherit;
+  }
+  #hut98-app .event-card.is-today > .absolute.top-0.right-0 {
+    border-top-right-radius: 1.35rem;
+  }
+  /* Clickable date / mainTitle boxes */
+  #hut98-app .has-sq-link {
+    position: relative;
+  }
+  #hut98-app .sq-link {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+  }
+  #hut98-app .has-sq-link:hover {
+    filter: brightness(1.1);
+  }
+</style>
 <div id="hut98-app" data-lite="1" lang="id">
   <div
     class="hut-shell text-slate-800 font-sans relative flex flex-col selection:bg-gold selection:text-slate-900 overflow-x-hidden"
@@ -3040,53 +3315,31 @@
       </div>
     </header>
     <main class="relative z-10 w-full max-w-5xl mx-auto px-4 py-4 flex-grow">
-      <!-- Hero Flyer Badge Card (Redesigned for Natal 2026 & Tahun Baru 2027) -->
+      <!-- Hero (Natal 2026 & Tahun Baru 2027) -->
       <section
-        class="my-4 md:my-6"
+        class="kt-hero"
         aria-label="Natal 2026 dan Tahun Baru 2027 Katedral Semarang"
       >
-        <div
-          class="bg-white/10 backdrop-blur-sm p-6 md:p-10 rounded-3xl border border-white/30 shadow-2xl w-full text-center relative overflow-hidden"
-        >
-          <!-- Festive inner glow -->
-          <div
-            class="absolute inset-0 bg-gradient-to-b from-red-600/15 to-transparent pointer-events-none"
-          ></div>
+        <div class="kt-hero-in">
+          <span class="kt-eyebrow">Jadwal &amp; Rangkaian Kegiatan</span>
 
-          <div
-            class="relative z-10 flex flex-col items-center justify-center gap-6"
-          >
-            <div class="max-w-3xl">
-              <!-- Top Badge -->
-              <div class="inline-block mb-4">
-                <span
-                  class="bg-gradient-to-r from-red-700 to-berry-dark text-white border border-red-400/50 font-display font-extrabold text-sm md:text-base px-5 py-2 rounded-full uppercase tracking-widest shadow-lg inline-flex items-center gap-2 transform -rotate-1"
-                >
-                  <i class="fa-solid fa-holly-berry"></i> JADWAL & RANGKAIAN
-                  KEGIATAN
-                </span>
-              </div>
+          <!-- Main Title (the page's single h1) -->
+          <h1 class="kt-h1">
+            <span class="seo-sr">Jadwal Misa dan Rangkaian Kegiatan </span>Natal
+            <span class="kt-year">2026</span>
+            <span class="kt-h1-sub">&amp; Tahun Baru <b>2027</b></span
+            ><span class="seo-sr">
+              - Paroki SPMRRS Randusari, Katedral Semarang</span
+            >
+          </h1>
 
-              <!-- Main Title (the page's single h1) -->
-              <div class="my-4">
-                <h1
-                  class="font-display font-extrabold text-5xl md:text-7xl lg:text-8xl text-white drop-shadow-xl tracking-wide uppercase"
-                >
-                  <span class="seo-sr">Jadwal Misa dan Rangkaian Kegiatan </span
-                  >NATAL
-                  <span class="text-gold">2026</span>
-                  <span
-                    class="block font-extrabold text-5xl md:text-5xl lg:text-6xl text-white drop-shadow-lg mt-2"
-                  >
-                    TAHUN BARU <span class="text-gold">2027</span></span
-                  ><span class="seo-sr">
-                    - Paroki SPMRRS Randusari, Katedral Semarang</span
-                  >
-                </h1>
+          <div class="kt-orn" aria-hidden="true">
+            <i class="fa-solid fa-cross"></i>
+          </div>
 
-                <!-- Christmas Theme Callout -->
-                <div class="natal-theme-wrap">
-                  <!-- <span class="natal-theme-eyebrow">
+          <!-- Christmas Theme Callout -->
+          <div class="natal-theme-wrap">
+            <!-- <span class="natal-theme-eyebrow">
                     <span class="natal-theme-ray" aria-hidden="true"></span>
                     <i
                       class="fa-solid fa-star text-gold"
@@ -3099,32 +3352,44 @@
                     ></i>
                     <span class="natal-theme-ray" aria-hidden="true"></span>
                   </span> -->
-                  <p class="natal-theme-motto">
-                    &ldquo;Terang itu Bercahaya di Dalam Kegelapan&rdquo;
-                  </p>
-                </div>
-              </div>
+            <p class="natal-theme-motto">
+              &ldquo;Terang itu Bercahaya di Dalam Kegelapan&rdquo;
+            </p>
+          </div>
 
-              <!-- Paroki Info -->
-              <div class="mt-8 pt-6 border-t border-white/20">
-                <p
-                  class="font-display font-extrabold text-xl md:text-3xl text-gold-light drop-shadow uppercase tracking-wider"
-                >
-                  PAROKI SPMRRS RANDUSARI
-                </p>
-                <p
-                  class="font-display font-black text-lg md:text-2xl text-white tracking-widest uppercase mt-1.5"
-                >
-                  KATEDRAL SEMARANG
-                </p>
-                <p class="seo-sr">
-                  Jadwal Misa Malam Natal, Misa Hari Natal, Misa Tutup Tahun,
-                  dan perayaan Tahun Baru 2027, serta Sakramen Tobat/Pengakuan
-                  Dosa dan kegiatan petugas di Gereja Katedral Semarang, kapel,
-                  dan stasi.
-                </p>
-              </div>
-            </div>
+          <div class="kt-hero-cta">
+            <a
+              class="kt-btn kt-btn-gold"
+              href="https://katedralsemarang.or.id/livestream/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="fa-solid fa-tower-broadcast"></i> Ikuti Misa Online</a
+            >
+            <a
+              class="kt-btn kt-btn-line"
+              href="https://katedralsemarang.or.id/teks-misa/"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="fa-solid fa-book-open"></i> Teks Misa</a
+            >
+            <a
+              class="kt-btn kt-btn-line"
+              href="https://katedralsemarang.or.id/linktree/?sekretariat-gereja"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="fa-solid fa-comments"></i> Tanya Sekretariat</a
+            >
+          </div>
+
+          <!-- Paroki Info -->
+          <div class="kt-parish">
+            <p class="p1">Paroki SPMRRS Randusari</p>
+            <p class="p2">Katedral Semarang</p>
+            <p class="seo-sr">
+              Jadwal Misa Malam Natal, Misa Hari Natal, Misa Tutup Tahun, dan
+              perayaan Tahun Baru 2027, serta Sakramen Tobat/Pengakuan Dosa dan
+              kegiatan petugas di Gereja Katedral Semarang, kapel, dan stasi.
+            </p>
           </div>
         </div>
       </section>
@@ -5370,6 +5635,124 @@
         .join("");
     }
 
+    /* ---------- Today marker, box links, add to calendar ---------- */
+    function addTodayFlag(el, ev) {
+      if (ev.date !== todayIso()) return;
+      el.classList.add("is-today");
+      el.insertAdjacentHTML(
+        "afterbegin",
+        '<div class="today-flag">HARI INI</div>',
+      );
+    }
+
+    // ev.dateUrl = link on the date box.
+    // ev.titleUrl = link on the mainTitle boxes (one string, or a list in the same order).
+    function addSquareLinks(el, ev) {
+      const body = el.querySelector(".card-body, .img-body, .doc-layout");
+      const col = body && body.firstElementChild;
+      if (!col) return;
+      const boxes = col.classList.contains("date-col")
+        ? Array.from(col.children)
+        : [col];
+      boxes.forEach((box, i) => {
+        const url =
+          i === 0
+            ? ev.dateUrl
+            : Array.isArray(ev.titleUrl)
+              ? ev.titleUrl[i - 1]
+              : ev.titleUrl;
+        if (!url) return;
+        const a = document.createElement("a");
+        a.className = "sq-link";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.setAttribute("aria-label", box.textContent.trim() || "Buka tautan");
+        box.classList.add("has-sq-link");
+        box.appendChild(a);
+      });
+    }
+
+    // One calendar slot per time + location. Times are WIB (UTC+7).
+    function calendarSlots(ev) {
+      const map = new Map();
+      eventRows(ev).forEach((r) => {
+        const key = r.time + "|" + r.location;
+        if (!map.has(key))
+          map.set(key, {
+            time: r.time,
+            location: r.location === "-" ? "" : r.location,
+            titles: [],
+          });
+        map.get(key).titles.push(r.title);
+      });
+      const [y, m, d] = ev.date.split("-").map(Number);
+      const stamp = (ms) =>
+        new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+      const day = (n) => stamp(Date.UTC(y, m - 1, d + n)).slice(0, 8);
+      return Array.from(map.values()).map((slot) => {
+        const t = parseTimes(slot.time).map((x) => {
+          const [h, min] = x.split(":").map(Number);
+          return Date.UTC(y, m - 1, d, h - 7, min);
+        });
+        if (!t.length)
+          return { ...slot, allDay: true, start: day(0), end: day(1) };
+        let end = t[1] != null ? t[1] : t[0] + 90 * 60000; // default 90 minutes
+        if (end <= t[0]) end += 86400000;
+        return { ...slot, allDay: false, start: stamp(t[0]), end: stamp(end) };
+      });
+    }
+
+    function calendarTitle(ev) {
+      return (
+        (joinList(ev.mainTitle || ev.title) || "Acara Natal") +
+        " - Katedral Semarang"
+      );
+    }
+
+    function googleCalendarUrl(ev, slots) {
+      const timed = slots.filter((s) => !s.allDay);
+      const list = timed.length ? timed : slots;
+      const start = list.map((s) => s.start).sort()[0];
+      const end = list
+        .map((s) => s.end)
+        .sort()
+        .pop();
+      const details = slots
+        .map(
+          (s) =>
+            (s.time !== "-" ? s.time + " " : "") +
+            s.titles.join(", ") +
+            (s.location ? " (" + s.location + ")" : ""),
+        )
+        .join("\n");
+      return (
+        "https://calendar.google.com/calendar/render?" +
+        new URLSearchParams({
+          action: "TEMPLATE",
+          text: calendarTitle(ev),
+          dates: start + "/" + end,
+          details: details + "\n\n" + SITE.pageUrl,
+          location: (list[0] && list[0].location) || "Gereja Katedral Semarang",
+        })
+      );
+    }
+
+    // Shown on today's and future events. Set calendar: false to hide it.
+    function addCalendarRow(el, ev) {
+      if (ev.calendar === false || ev.type === "dokumentasi") return;
+      if (!hasDate(ev.date) || ev.date < todayIso()) return;
+      const body = el.querySelector(".card-body, .img-body");
+      if (!body || !eventRows(ev).length) return;
+      const row = document.createElement("div");
+      row.className = "doc-row";
+      row.innerHTML =
+        '<span class="doc-lab"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Simpan</span>' +
+        '<a class="doc-link" target="_blank" rel="noopener">Google Calendar</a>';
+      row.querySelector("a").href = googleCalendarUrl(ev, calendarSlots(ev));
+      body.lastElementChild.appendChild(row);
+    }
+
     function renderCard(ev) {
       const t = CARD_TYPES[ev.type] || CARD_TYPES.regular;
       const docs = docLinks(ev);
@@ -5994,6 +6377,10 @@
         "</div>" +
         "</div>";
 
+      addSquareLinks(el, ev);
+      addTodayFlag(el, ev);
+      addCalendarRow(el, ev);
+
       const shareDate = d.valid
         ? titleCase(d.dow) + ", " + d.dd + " " + titleCase(d.mon) + " " + d.y
         : ev.dateLabel || "";
@@ -6579,6 +6966,7 @@
         });
       });
 
+      const today = todayIso();
       let html = "";
       groups.forEach((rows, name) => {
         // date, then time; locations then follow the order of their earliest slot
@@ -6604,11 +6992,14 @@
             locRows.length +
             "</span></td></tr>";
           locRows.forEach((r, i) => {
+            const isToday = r.iso === today;
             body +=
-              "<tr" +
-              (i % 2 ? ' class="t-alt"' : "") +
-              '><td class="t-title">' +
+              '<tr class="' +
+              (i % 2 ? "t-alt " : "") +
+              (isToday ? "t-today" : "") +
+              '"><td class="t-title">' +
               esc(r.title) +
+              (isToday ? ' <span class="today-flag">HARI INI</span>' : "") +
               '</td><td class="t-date">' +
               esc(r.date) +
               '</td><td class="t-time">' +
