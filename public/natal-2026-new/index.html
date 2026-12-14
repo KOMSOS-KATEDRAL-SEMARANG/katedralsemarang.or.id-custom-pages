@@ -2808,22 +2808,6 @@
     gap: 6px 12px;
     margin-top: 6px;
   }
-  #hut98-app .item-cal {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 4px 0;
-    font-size: 12.5px;
-    font-weight: 700;
-    color: var(--cal, inherit);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  @media (max-width: 767px) {
-    #hut98-app .item-cal {
-      color: var(--cal-m, var(--cal, inherit));
-    }
-  }
   /* ===== Denah parkir + lightbox ===== */
   #hut98-app .parkir {
     margin-bottom: 1.5rem;
@@ -4238,13 +4222,6 @@
                                                         "Dokumentasi" filter. Dokumentasi cards are left out of the
                                                         "Tabel" view and of the schema.org Event data.
 
-                                             CALENDAR   "Add to Calendar" link, set on an event or on
-                                                        an activity in items[] (the activity wins)
-                                                        calendar             false hides it, true shows it
-                                                        calendarColor        any CSS colour, e.g. "#b91c1c"
-                                                        calendarColorMobile  optional colour for phones
-                                                        Past dates never show the link.
-
                                              LISTS      tag, location and title may be a single string or a list:
                                                           tag: ["Umum", "Panitia & Petugas"]
                                                           location: ["Gereja Katedral Semarang", "Kapel Markus"]
@@ -4881,9 +4858,6 @@
       {
         date: "2026-12-24",
         type: "image",
-        calendar: true, // hide the link for this whole event
-        calendarColor: "#ffffff", // text and icon colour
-        calendarColorMobile: "#ffffff", // optional, for phones
         mainTitle: "MALAM NATAL",
         keywords: "Misa Malam Natal Gereja Katedral Semarang Stasi Sampangan",
         image:
@@ -4988,9 +4962,7 @@
       {
         date: "2026-12-25",
         type: "image",
-        calendar: true, // hide the link for this whole event
-        calendarColor: "#ffffff", // text and icon colour
-        calendarColorMobile: "#ffffff", // optional, for phonestable: "Perayaan Ekaristi",
+        table: "Perayaan Ekaristi",
         mainTitle: "HARI NATAL",
         keywords:
           "Misa Natal Keluarga Adiyuswa Sore Kapel Markus Maria Fatima Stasi Sampangan Katedral Semarang",
@@ -5131,9 +5103,7 @@
       {
         date: "2026-12-31",
         type: "image",
-        calendar: true, // hide the link for this whole event
-        calendarColor: "#674f2d", // text and icon colour
-        calendarColorMobile: "#674f2d", // optional, for phonestable: "Perayaan Ekaristi",
+        table: "Perayaan Ekaristi",
         mainTitle: "Malam Tahun Baru",
         keywords: "Misa Tutup Tahun 2026",
         location: "Gereja Katedral Semarang",
@@ -5740,140 +5710,14 @@
       );
     }
 
-    /* ---------- Per-activity actions: documentation + add to calendar ---------- */
-    // iPhone / iPad (iPadOS reports itself as a Mac with a touch screen)
-    const IS_IOS =
-      /iP(hone|ad|od)/.test(navigator.userAgent) ||
-      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-
-    // iOS gets an .ics file (Apple Calendar); everything else gets Google Calendar.
-    // Every entry is all-day (length unknown); the start time goes in the title.
-    function calendarUrl(ev, row) {
-      const [y, m, d] = ev.date.split("-").map(Number);
-      const stamp = (ms) =>
-        new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-      const day = (n) => stamp(Date.UTC(y, m - 1, d + n)).slice(0, 8);
-      const start = day(0);
-      const end = day(1); // end date is exclusive
-
-      // "18.00 WIB" -> "06.00 PM - title"
-      let title = row.title;
-      const first = parseTimes(row.time)[0];
-      if (first) {
-        const [h, min] = first.split(":").map(Number);
-        const two = (n) => String(n).padStart(2, "0");
-        title =
-          two(h % 12 || 12) +
-          "." +
-          two(min) +
-          (h < 12 ? " AM" : " PM") +
-          " - " +
-          title;
-      }
-      const location = row.location;
-
-      if (!IS_IOS) {
-        return (
-          "https://calendar.google.com/calendar/render?" +
-          new URLSearchParams({
-            action: "TEMPLATE",
-            text: title,
-            dates: start + "/" + end,
-            details: SITE.pageUrl,
-            location: location,
-          })
-        );
-      }
-      const text = (v) =>
-        String(v)
-          .replace(/([\\;,])/g, "\\$1")
-          .replace(/\r?\n/g, "\\n");
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "PRODID:-//Katedral Semarang//Kalender//ID",
-        "BEGIN:VEVENT",
-        "UID:" +
-          start +
-          "-" +
-          encodeURIComponent(row.title) +
-          "@katedralsemarang.or.id",
-        "DTSTAMP:" + stamp(Date.now()),
-        "DTSTART;VALUE=DATE:" + start,
-        "DTEND;VALUE=DATE:" + end,
-        "SUMMARY:" + text(title),
-        "LOCATION:" + text(location),
-        "DESCRIPTION:" + text(SITE.pageUrl),
-        // reminder the day before at 09.00 (15 hours before the date starts)
-        "BEGIN:VALARM",
-        "ACTION:DISPLAY",
-        "DESCRIPTION:" + text(title),
-        "TRIGGER:-PT15H",
-        "END:VALARM",
-        "END:VEVENT",
-        "END:VCALENDAR",
-      ].join("\r\n");
-      return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
-    }
-
-    function calendarLinkHtml(ev, row, it) {
-      // activity setting wins over the event setting
-      const pick = (key) => (it && it[key]) || ev[key];
-      const vars = [
-        ["--cal", pick("calendarColor")],
-        ["--cal-m", pick("calendarColorMobile")],
-      ]
-        .filter((v) => v[1])
-        .map((v) => v[0] + ":" + esc(v[1]))
-        .join(";");
-      return (
-        '<a class="item-cal"' +
-        (vars ? ' style="' + vars + '"' : "") +
-        ' href="' +
-        esc(calendarUrl(ev, row)) +
-        '"' +
-        (IS_IOS ? "" : ' target="_blank" rel="noopener"') +
-        '><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Add to Calendar</a>'
-      );
-    }
-
-    function canAddToCalendar(ev, it) {
-      const flag = it && it.calendar != null ? it.calendar : ev.calendar;
-      return (
-        String(flag) !== "false" &&
-        ev.type !== "dokumentasi" &&
-        hasDate(ev.date) &&
-        ev.date >= todayIso()
-      );
-    }
-
+    /* ---------- Per-activity documentation buttons ---------- */
     // Map of activity item -> HTML shown under that activity
     function itemActions(ev) {
       const out = new Map();
       getEventGroups(ev).forEach((g) => {
-        let time = "";
-        let clockLoc = null;
         (g.items || []).forEach((it) => {
-          if (isSeparatorItem(it)) return;
-          if (/clock/.test(it.icon || "")) {
-            time = joinList(it.title);
-            clockLoc = asList(it.location).length ? it.location : null;
-            return;
-          }
-          const loc = asList(it.location).length
-            ? it.location
-            : clockLoc || g.location || ev.location;
-          let html = docLinks(it).map(docButtonHtml).join("");
-          if (canAddToCalendar(ev, it))
-            html += calendarLinkHtml(
-              ev,
-              {
-                title: joinList(it.title),
-                time: time,
-                location: joinList(loc),
-              },
-              it,
-            );
+          if (isSeparatorItem(it) || /clock/.test(it.icon || "")) return;
+          const html = docLinks(it).map(docButtonHtml).join("");
           if (html) out.set(it, '<div class="item-actions">' + html + "</div>");
         });
       });
@@ -6714,27 +6558,6 @@
 
       addSquareLinks(el, ev);
       addTodayFlag(el, ev);
-      const hasActivity = getEventGroups(ev).some((g) =>
-        (g.items || []).some(
-          (it) => !isSeparatorItem(it) && !/clock/.test(it.icon || ""),
-        ),
-      );
-      if (!hasActivity && canAddToCalendar(ev)) {
-        const main = el.querySelector(".card-body, .img-body");
-        const r = eventRows(ev)[0];
-        if (main && r)
-          main.lastElementChild.insertAdjacentHTML(
-            "beforeend",
-            '<div class="item-actions">' +
-              calendarLinkHtml(ev, {
-                title: r.title,
-                time: r.time,
-                location: r.location === "-" ? "" : r.location,
-              }) +
-              "</div>",
-          );
-      }
-
       const shareDate = d.valid
         ? titleCase(d.dow) + ", " + d.dd + " " + titleCase(d.mon) + " " + d.y
         : ev.dateLabel || "";
