@@ -5747,26 +5747,29 @@
       (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
     // iOS gets an .ics file (Apple Calendar); everything else gets Google Calendar.
-    // Times are WIB (UTC+7). Without a clock time the event is all-day.
+    // Every entry is all-day (length unknown); the start time goes in the title.
     function calendarUrl(ev, row) {
       const [y, m, d] = ev.date.split("-").map(Number);
       const stamp = (ms) =>
         new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-      const t = parseTimes(row.time).map((x) => {
-        const [h, min] = x.split(":").map(Number);
-        return Date.UTC(y, m - 1, d, h - 7, min);
-      });
-      let start, end;
-      if (t.length) {
-        let last = t[1] != null ? t[1] : t[0] + 90 * 60000; // default 90 minutes
-        if (last <= t[0]) last += 86400000;
-        start = stamp(t[0]);
-        end = stamp(last);
-      } else {
-        start = stamp(Date.UTC(y, m - 1, d)).slice(0, 8);
-        end = stamp(Date.UTC(y, m - 1, d + 1)).slice(0, 8);
+      const day = (n) => stamp(Date.UTC(y, m - 1, d + n)).slice(0, 8);
+      const start = day(0);
+      const end = day(1); // end date is exclusive
+
+      // "18.00 WIB" -> "06.00 PM - title"
+      let title = row.title;
+      const first = parseTimes(row.time)[0];
+      if (first) {
+        const [h, min] = first.split(":").map(Number);
+        const two = (n) => String(n).padStart(2, "0");
+        title =
+          two(h % 12 || 12) +
+          "." +
+          two(min) +
+          (h < 12 ? " AM" : " PM") +
+          " - " +
+          title;
       }
-      const title = row.title;
       const location = row.location;
 
       if (!IS_IOS) {
@@ -5785,7 +5788,6 @@
         String(v)
           .replace(/([\\;,])/g, "\\$1")
           .replace(/\r?\n/g, "\\n");
-      const type = t.length ? "" : ";VALUE=DATE";
       const ics = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -5797,16 +5799,16 @@
           encodeURIComponent(row.title) +
           "@katedralsemarang.or.id",
         "DTSTAMP:" + stamp(Date.now()),
-        "DTSTART" + type + ":" + start,
-        "DTEND" + type + ":" + end,
+        "DTSTART;VALUE=DATE:" + start,
+        "DTEND;VALUE=DATE:" + end,
         "SUMMARY:" + text(title),
         "LOCATION:" + text(location),
         "DESCRIPTION:" + text(SITE.pageUrl),
-        // reminder 1 day before
+        // reminder the day before at 09.00 (15 hours before the date starts)
         "BEGIN:VALARM",
         "ACTION:DISPLAY",
         "DESCRIPTION:" + text(title),
-        "TRIGGER:-P1D",
+        "TRIGGER:-PT15H",
         "END:VALARM",
         "END:VEVENT",
         "END:VCALENDAR",
