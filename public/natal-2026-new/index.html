@@ -2801,6 +2801,151 @@
     box-shadow: 0 4px 10px rgba(111, 88, 53, 0.45);
     color: #ffffff;
   }
+  #hut98-app .item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 6px;
+  }
+  #hut98-app .item-cal {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--cal, inherit);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  @media (max-width: 767px) {
+    #hut98-app .item-cal {
+      color: var(--cal-m, var(--cal, inherit));
+    }
+  }
+  /* ===== Denah parkir + lightbox ===== */
+  #hut98-app .parkir {
+    margin-bottom: 1.5rem;
+    padding: 0.5rem 1rem;
+    background: #fffffe;
+    border: 1px solid #c8920a;
+    border-radius: 14px;
+    text-align: center;
+  }
+  #hut98-app .parkir h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  #hut98-app .parkir-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #574123;
+    cursor: pointer;
+  }
+  #hut98-app .parkir-state {
+    padding: 6px 14px;
+    border: 1px solid #c8920a;
+    background-color: var(--navajo);
+    color: var(--ink);
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  /* slide up / down */
+  #hut98-app .parkir-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.3s,
+      visibility 0.3s;
+  }
+  #hut98-app .parkir.is-open .parkir-panel {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  #hut98-app .parkir-panel > div {
+    min-height: 0;
+    overflow: hidden;
+  }
+  #hut98-app .parkir-note,
+  #hut98-app .parkir-thumb {
+    margin-top: 0.75rem;
+  }
+  #hut98-app .parkir-text p {
+    margin: 0.5rem 0 0;
+    font-size: 14px;
+    color: #574123;
+  }
+  #hut98-app .parkir-thumb {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #6f5835;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: zoom-in;
+  }
+  #hut98-app .parkir-thumb img {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 6px;
+    border-radius: 10px;
+  }
+  #hut98-app .parkir-box {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(0, 0, 0, 0.92);
+  }
+  #hut98-app .parkir-scroll {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+  }
+  #hut98-app .parkir-scroll img {
+    margin: auto;
+    max-width: 100%;
+    max-height: 100%;
+    cursor: zoom-in;
+  }
+  #hut98-app .parkir-scroll img.zoomed {
+    max-width: none;
+    max-height: none;
+    width: 250%;
+    cursor: zoom-out;
+  }
+  #hut98-app .parkir-close {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #111111;
+    font-size: 26px;
+    cursor: pointer;
+  }
   /* ===== Katedral theme: Neo-Gothic accents ===== */
   #hut98-app .rounded-3xl {
     border-radius: 14px;
@@ -3380,6 +3525,13 @@
               rel="noopener noreferrer"
               ><i class="fa-solid fa-comments"></i> Tanya Sekretariat</a
             >
+            <a
+              class="kt-btn kt-btn-gold"
+              href="https://katedralsemarang.or.id/linktree/?dokumentasi-natal-2026"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><i class="fa-solid fa-camera"></i>Akses Dokumentasi</a
+            >
           </div>
 
           <!-- Paroki Info -->
@@ -3394,6 +3546,37 @@
           </div>
         </div>
       </section>
+      <!-- DENAH PARKIR: image is set in PARKING (top of the script) -->
+      <section id="parkingMap" class="parkir" aria-labelledby="parkirTitle">
+        <h2 id="parkirTitle" class="font-display font-extrabold">
+          <button
+            type="button"
+            class="parkir-toggle"
+            aria-expanded="false"
+            aria-controls="parkirPanel"
+          >
+            <span
+              ><i class="fa-solid fa-square-parking" aria-hidden="true"></i>
+              Denah Parkir</span
+            >
+            <span class="parkir-state">Buka</span>
+          </button>
+        </h2>
+        <div id="parkirPanel" class="parkir-panel" inert>
+          <div>
+            <p class="parkir-note">Denah parkir segera tersedia.</p>
+            <div class="parkir-text"></div>
+          </div>
+        </div>
+      </section>
+      <dialog class="parkir-box" aria-label="Denah Parkir">
+        <button type="button" class="parkir-close" aria-label="Tutup">
+          &times;
+        </button>
+        <div class="parkir-scroll">
+          <img alt="Denah parkir Katedral Semarang" />
+        </div>
+      </dialog>
       <section class="mb-6">
         <h2 class="seo-sr">
           Jadwal Misa &amp; Kegiatan Natal 2026 - Tahun Baru 2027
@@ -4047,11 +4230,20 @@
                                                               tag   a linktree tag or title path; the link becomes
                                                                     LINKTREE_BASE + "?" + tag  (see LINKTREE_BASE below)
                                                               url   a full https:// address (wins over tag)
-                                                              label button text (default "Lihat Dokumentasi")
-                                                              icon  Font Awesome name (default "images")
+                                                              label button text (default "Akses dokumentasi")
+                                                              icon  Font Awesome name (default "camera")
+                                                              Add the same docs field to an activity inside items[]
+                                                              to show the button under that activity only.
                                                         Cards with docs / type "dokumentasi" also match the
                                                         "Dokumentasi" filter. Dokumentasi cards are left out of the
                                                         "Tabel" view and of the schema.org Event data.
+
+                                             CALENDAR   "Add to Calendar" link, set on an event or on
+                                                        an activity in items[] (the activity wins)
+                                                        calendar             false hides it, true shows it
+                                                        calendarColor        any CSS colour, e.g. "#b91c1c"
+                                                        calendarColorMobile  optional colour for phones
+                                                        Past dates never show the link.
 
                                              LISTS      tag, location and title may be a single string or a list:
                                                           tag: ["Umum", "Panitia & Petugas"]
@@ -4110,6 +4302,67 @@
                                                         groups[]), or change CHIP_SEPARATOR below for every card.
                                              ===================================================================== */
     const HUT_ROOT = document.getElementById("hut98-app");
+    // DENAH PARKIR
+    const PARKING = {
+      image:
+        "https://katedralsemarang.or.id/wp-content/uploads/2026/12/DENAH-PARKIR.webp", // full https:// image address
+      open: false, // true = already open when the page loads
+      // text below the map: one line per quoted item, [] for none
+      text: [
+        "1. Umat diimbau untuk menggunakan Transportasi Online atau mencari alternatif tempat parkir lain di Museum Mandala Bhakti, Ruko Pandanaran atau DP Mall (berbayar), dikarenakan keterbatasan parkir di kompleks Gereja.",
+        "2. Dimohon untuk <b>tidak berputar balik di sepanjang Jalan Dr. Sutomo.</b>",
+      ],
+    };
+
+    (function () {
+      const section = HUT_ROOT.querySelector("#parkingMap");
+      const box = HUT_ROOT.querySelector(".parkir-box");
+      if (!section || !box) return;
+
+      const toggle = section.querySelector(".parkir-toggle");
+      const panel = section.querySelector(".parkir-panel");
+      const setOpen = (open) => {
+        toggle.setAttribute("aria-expanded", String(open));
+        panel.inert = !open; // hidden content can't be tabbed to
+        section.classList.toggle("is-open", open);
+        toggle.querySelector(".parkir-state").textContent = open
+          ? "Tutup"
+          : "Buka";
+      };
+      toggle.addEventListener("click", () =>
+        setOpen(!section.classList.contains("is-open")),
+      );
+      setOpen(PARKING.open);
+
+      const textHost = section.querySelector(".parkir-text");
+      (PARKING.text || []).forEach((line) => {
+        const para = document.createElement("p");
+        para.innerHTML = line; // HTML tags allowed
+        textHost.appendChild(para);
+      });
+
+      if (!PARKING.image) return;
+      const big = box.querySelector("img");
+      const thumb = document.createElement("button");
+      thumb.type = "button";
+      thumb.className = "parkir-thumb";
+      thumb.innerHTML =
+        '<img alt="Denah parkir Katedral Semarang" />' +
+        '<span><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i> Ketuk untuk memperbesar</span>';
+      thumb.querySelector("img").src = PARKING.image;
+      section.querySelector(".parkir-note").replaceWith(thumb);
+      thumb.addEventListener("click", () => {
+        big.src = PARKING.image;
+        big.classList.remove("zoomed");
+        box.showModal();
+      });
+      // tap the picture to zoom, tap outside or X to close (Esc works too)
+      box.addEventListener("click", (e) => {
+        if (e.target === big) big.classList.toggle("zoomed");
+        else box.close();
+      });
+    })();
+
     const EVENTS = [
       /* ---- EXAMPLE documentation card (edit / duplicate / delete) ---- */
       // {
@@ -4311,7 +4564,6 @@
       {
         date: "2026-12-14",
         type: "regular",
-        location: "Gereja Katedral Semarang",
         keywords:
           "Gladi Bersih Panitia Malam Natal I Sakramen Tobat Pengakuan Dosa Wilayah Yohanes",
         items: [
@@ -4344,6 +4596,7 @@
             icon: "clock",
             tone: "gold",
             title: "18.00 WIB",
+            location: "Gereja Katedral Semarang",
             tag: "Panitia & Petugas",
             category: "Panitia & Petugas",
             separator: true,
@@ -4359,7 +4612,6 @@
       {
         date: "2026-12-15",
         type: "regular",
-        location: "Gereja Katedral Semarang",
         keywords:
           "Gladi Bersih Panitia Malam Natal II Sakramen Tobat Pengakuan Dosa Wilayah Matius",
         items: [
@@ -4393,6 +4645,7 @@
             tone: "gold",
             title: "18.00 WIB",
             tag: "Panitia & Petugas",
+            location: "Gereja Katedral Semarang",
             category: "Panitia & Petugas",
             separator: true,
           },
@@ -4407,7 +4660,6 @@
       {
         date: "2026-12-16",
         type: "regular",
-        location: "Gereja Katedral Semarang",
         keywords:
           "Gladi Bersih Panitia Natal Adiyuswa Sakramen Tobat Pengakuan Dosa Wilayah Lukas",
         items: [
@@ -4440,6 +4692,7 @@
             icon: "clock",
             tone: "gold",
             title: "18.00 WIB",
+            location: "Gereja Katedral Semarang",
             tag: "Panitia & Petugas",
             category: "Panitia & Petugas",
             separator: true,
@@ -4628,7 +4881,9 @@
       {
         date: "2026-12-24",
         type: "image",
-
+        calendar: true, // hide the link for this whole event
+        calendarColor: "#ffffff", // text and icon colour
+        calendarColorMobile: "#ffffff", // optional, for phones
         mainTitle: "MALAM NATAL",
         keywords: "Misa Malam Natal Gereja Katedral Semarang Stasi Sampangan",
         image:
@@ -4733,7 +4988,9 @@
       {
         date: "2026-12-25",
         type: "image",
-        table: "Perayaan Ekaristi",
+        calendar: true, // hide the link for this whole event
+        calendarColor: "#ffffff", // text and icon colour
+        calendarColorMobile: "#ffffff", // optional, for phonestable: "Perayaan Ekaristi",
         mainTitle: "HARI NATAL",
         keywords:
           "Misa Natal Keluarga Adiyuswa Sore Kapel Markus Maria Fatima Stasi Sampangan Katedral Semarang",
@@ -4874,7 +5131,9 @@
       {
         date: "2026-12-31",
         type: "image",
-        table: "Perayaan Ekaristi",
+        calendar: true, // hide the link for this whole event
+        calendarColor: "#674f2d", // text and icon colour
+        calendarColorMobile: "#674f2d", // optional, for phonestable: "Perayaan Ekaristi",
         mainTitle: "Malam Tahun Baru",
         keywords: "Misa Tutup Tahun 2026",
         location: "Gereja Katedral Semarang",
@@ -5481,12 +5740,160 @@
       );
     }
 
+    /* ---------- Per-activity actions: documentation + add to calendar ---------- */
+    // iPhone / iPad (iPadOS reports itself as a Mac with a touch screen)
+    const IS_IOS =
+      /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+    // iOS gets an .ics file (Apple Calendar); everything else gets Google Calendar.
+    // Times are WIB (UTC+7). Without a clock time the event is all-day.
+    function calendarUrl(ev, row) {
+      const [y, m, d] = ev.date.split("-").map(Number);
+      const stamp = (ms) =>
+        new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
+      const t = parseTimes(row.time).map((x) => {
+        const [h, min] = x.split(":").map(Number);
+        return Date.UTC(y, m - 1, d, h - 7, min);
+      });
+      let start, end;
+      if (t.length) {
+        let last = t[1] != null ? t[1] : t[0] + 90 * 60000; // default 90 minutes
+        if (last <= t[0]) last += 86400000;
+        start = stamp(t[0]);
+        end = stamp(last);
+      } else {
+        start = stamp(Date.UTC(y, m - 1, d)).slice(0, 8);
+        end = stamp(Date.UTC(y, m - 1, d + 1)).slice(0, 8);
+      }
+      const title = row.title;
+      const location = row.location;
+
+      if (!IS_IOS) {
+        return (
+          "https://calendar.google.com/calendar/render?" +
+          new URLSearchParams({
+            action: "TEMPLATE",
+            text: title,
+            dates: start + "/" + end,
+            details: SITE.pageUrl,
+            location: location,
+          })
+        );
+      }
+      const text = (v) =>
+        String(v)
+          .replace(/([\\;,])/g, "\\$1")
+          .replace(/\r?\n/g, "\\n");
+      const type = t.length ? "" : ";VALUE=DATE";
+      const ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Katedral Semarang//Kalender//ID",
+        "BEGIN:VEVENT",
+        "UID:" +
+          start +
+          "-" +
+          encodeURIComponent(row.title) +
+          "@katedralsemarang.or.id",
+        "DTSTAMP:" + stamp(Date.now()),
+        "DTSTART" + type + ":" + start,
+        "DTEND" + type + ":" + end,
+        "SUMMARY:" + text(title),
+        "LOCATION:" + text(location),
+        "DESCRIPTION:" + text(SITE.pageUrl),
+        // reminder 1 day before
+        "BEGIN:VALARM",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:" + text(title),
+        "TRIGGER:-P1D",
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+      return "data:text/calendar;charset=utf-8," + encodeURIComponent(ics);
+    }
+
+    function calendarLinkHtml(ev, row, it) {
+      // activity setting wins over the event setting
+      const pick = (key) => (it && it[key]) || ev[key];
+      const vars = [
+        ["--cal", pick("calendarColor")],
+        ["--cal-m", pick("calendarColorMobile")],
+      ]
+        .filter((v) => v[1])
+        .map((v) => v[0] + ":" + esc(v[1]))
+        .join(";");
+      return (
+        '<a class="item-cal"' +
+        (vars ? ' style="' + vars + '"' : "") +
+        ' href="' +
+        esc(calendarUrl(ev, row)) +
+        '"' +
+        (IS_IOS ? "" : ' target="_blank" rel="noopener"') +
+        '><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Add to Calendar</a>'
+      );
+    }
+
+    function canAddToCalendar(ev, it) {
+      const flag = it && it.calendar != null ? it.calendar : ev.calendar;
+      return (
+        String(flag) !== "false" &&
+        ev.type !== "dokumentasi" &&
+        hasDate(ev.date) &&
+        ev.date >= todayIso()
+      );
+    }
+
+    // Map of activity item -> HTML shown under that activity
+    function itemActions(ev) {
+      const out = new Map();
+      getEventGroups(ev).forEach((g) => {
+        let time = "";
+        let clockLoc = null;
+        (g.items || []).forEach((it) => {
+          if (isSeparatorItem(it)) return;
+          if (/clock/.test(it.icon || "")) {
+            time = joinList(it.title);
+            clockLoc = asList(it.location).length ? it.location : null;
+            return;
+          }
+          const loc = asList(it.location).length
+            ? it.location
+            : clockLoc || g.location || ev.location;
+          let html = docLinks(it).map(docButtonHtml).join("");
+          if (canAddToCalendar(ev, it))
+            html += calendarLinkHtml(
+              ev,
+              {
+                title: joinList(it.title),
+                time: time,
+                location: joinList(loc),
+              },
+              it,
+            );
+          if (html) out.set(it, '<div class="item-actions">' + html + "</div>");
+        });
+      });
+      return out;
+    }
+
+    // Card-level docs plus the docs of every activity
+    function allDocs(ev) {
+      return getEventGroups(ev).reduce(
+        (list, g) =>
+          (g.items || []).reduce((l, it) => l.concat(docLinks(it || {})), list),
+        docLinks(ev),
+      );
+    }
+
     function renderItemsHtml(
       items,
       t,
       autoSep,
       hasCardIconColor,
       hasCustomChip,
+      actions,
     ) {
       const sepOn = autoSep !== false;
       return (items || [])
@@ -5597,6 +6004,7 @@
                   esc(it.subtitle) +
                   "</p>"
                 : "") +
+              (actions.get(it) || "") +
               "</div></li>";
           } else {
             liContent =
@@ -5629,6 +6037,7 @@
                   esc(it.subtitle) +
                   "</p>"
                 : "") +
+              (actions.get(it) || "") +
               "</div></li>";
           }
           return separatorHtml + liContent;
@@ -5636,7 +6045,7 @@
         .join("");
     }
 
-    /* ---------- Today marker, box links, add to calendar ---------- */
+    /* ---------- Today marker, box links ---------- */
     function addTodayFlag(el, ev) {
       if (ev.date !== todayIso()) return;
       el.classList.add("is-today");
@@ -5674,89 +6083,10 @@
       });
     }
 
-    // One calendar slot per time + location. Times are WIB (UTC+7).
-    function calendarSlots(ev) {
-      const map = new Map();
-      eventRows(ev).forEach((r) => {
-        const key = r.time + "|" + r.location;
-        if (!map.has(key))
-          map.set(key, {
-            time: r.time,
-            location: r.location === "-" ? "" : r.location,
-            titles: [],
-          });
-        map.get(key).titles.push(r.title);
-      });
-      const [y, m, d] = ev.date.split("-").map(Number);
-      const stamp = (ms) =>
-        new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g, "");
-      const day = (n) => stamp(Date.UTC(y, m - 1, d + n)).slice(0, 8);
-      return Array.from(map.values()).map((slot) => {
-        const t = parseTimes(slot.time).map((x) => {
-          const [h, min] = x.split(":").map(Number);
-          return Date.UTC(y, m - 1, d, h - 7, min);
-        });
-        if (!t.length)
-          return { ...slot, allDay: true, start: day(0), end: day(1) };
-        let end = t[1] != null ? t[1] : t[0] + 90 * 60000; // default 90 minutes
-        if (end <= t[0]) end += 86400000;
-        return { ...slot, allDay: false, start: stamp(t[0]), end: stamp(end) };
-      });
-    }
-
-    function calendarTitle(ev) {
-      return (
-        (joinList(ev.mainTitle || ev.title) || "Acara Natal") +
-        " - Katedral Semarang"
-      );
-    }
-
-    function googleCalendarUrl(ev, slots) {
-      const timed = slots.filter((s) => !s.allDay);
-      const list = timed.length ? timed : slots;
-      const start = list.map((s) => s.start).sort()[0];
-      const end = list
-        .map((s) => s.end)
-        .sort()
-        .pop();
-      const details = slots
-        .map(
-          (s) =>
-            (s.time !== "-" ? s.time + " " : "") +
-            s.titles.join(", ") +
-            (s.location ? " (" + s.location + ")" : ""),
-        )
-        .join("\n");
-      return (
-        "https://calendar.google.com/calendar/render?" +
-        new URLSearchParams({
-          action: "TEMPLATE",
-          text: calendarTitle(ev),
-          dates: start + "/" + end,
-          details: details + "\n\n" + SITE.pageUrl,
-          location: (list[0] && list[0].location) || "Gereja Katedral Semarang",
-        })
-      );
-    }
-
-    // Shown on today's and future events. Set calendar: false to hide it.
-    function addCalendarRow(el, ev) {
-      if (ev.calendar === false || ev.type === "dokumentasi") return;
-      if (!hasDate(ev.date) || ev.date < todayIso()) return;
-      const body = el.querySelector(".card-body, .img-body");
-      if (!body || !eventRows(ev).length) return;
-      const row = document.createElement("div");
-      row.className = "doc-row";
-      row.innerHTML =
-        '<span class="doc-lab"><i class="fa-solid fa-calendar-plus" aria-hidden="true"></i> Simpan</span>' +
-        '<a class="doc-link" target="_blank" rel="noopener">Google Calendar</a>';
-      row.querySelector("a").href = googleCalendarUrl(ev, calendarSlots(ev));
-      body.lastElementChild.appendChild(row);
-    }
-
     function renderCard(ev) {
       const t = CARD_TYPES[ev.type] || CARD_TYPES.regular;
       const docs = docLinks(ev);
+      const actions = itemActions(ev);
       const d = parseDate(ev.date);
       const pickStr = (...vals) => {
         for (const v of vals)
@@ -5795,7 +6125,7 @@
 
       const allKeywords = [
         ev.keywords || "",
-        docs.length || ev.type === "dokumentasi" ? "dokumentasi" : "",
+        allDocs(ev).length || ev.type === "dokumentasi" ? "dokumentasi" : "",
         docs.map((x) => x.label).join(" "),
         joinList(ev.title, " "),
         joinList(ev.mainTitle, " "),
@@ -5912,6 +6242,7 @@
                 sepOn,
                 hasCardIconColor,
                 hasCustomChip,
+                actions,
               ) +
               "</ul>"
             );
@@ -5944,6 +6275,7 @@
                 sepOn,
                 hasCardIconColor,
                 hasCustomChip,
+                actions,
               );
               if (idx === 0) {
                 return (
@@ -6380,7 +6712,26 @@
 
       addSquareLinks(el, ev);
       addTodayFlag(el, ev);
-      addCalendarRow(el, ev);
+      const hasActivity = getEventGroups(ev).some((g) =>
+        (g.items || []).some(
+          (it) => !isSeparatorItem(it) && !/clock/.test(it.icon || ""),
+        ),
+      );
+      if (!hasActivity && canAddToCalendar(ev)) {
+        const main = el.querySelector(".card-body, .img-body");
+        const r = eventRows(ev)[0];
+        if (main && r)
+          main.lastElementChild.insertAdjacentHTML(
+            "beforeend",
+            '<div class="item-actions">' +
+              calendarLinkHtml(ev, {
+                title: r.title,
+                time: r.time,
+                location: r.location === "-" ? "" : r.location,
+              }) +
+              "</div>",
+          );
+      }
 
       const shareDate = d.valid
         ? titleCase(d.dow) + ", " + d.dd + " " + titleCase(d.mon) + " " + d.y
@@ -6527,29 +6878,29 @@
             url = LINKTREE_BASE + "?" + path;
           }
           return {
-            label: d.label || "Lihat Dokumentasi",
-            icon: d.icon || "images",
+            label: d.label || "Akses dokumentasi",
+            icon: d.icon || "camera",
             url: url,
           };
         })
         .filter((d) => /^https?:\/\//i.test(d.url));
     }
+    function docButtonHtml(d) {
+      return (
+        '<a class="doc-link" href="' +
+        esc(d.url) +
+        '" target="_blank" rel="noopener">' +
+        iconHtml(d.icon) +
+        " " +
+        esc(d.label) +
+        "</a>"
+      );
+    }
     function docsHtml(links) {
       if (!links.length) return "";
       return (
         '<div class="doc-row"><span class="doc-lab"><i class="fa-solid fa-camera-retro" aria-hidden="true"></i> Dokumentasi</span>' +
-        links
-          .map(
-            (d) =>
-              '<a class="doc-link" href="' +
-              esc(d.url) +
-              '" target="_blank" rel="noopener">' +
-              iconHtml(d.icon) +
-              " " +
-              esc(d.label) +
-              "</a>",
-          )
-          .join("") +
+        links.map(docButtonHtml).join("") +
         "</div>"
       );
     }
@@ -6599,7 +6950,7 @@
           ? "📸 *" + heading + "*"
           : "";
 
-      const docs = docLinks(ev);
+      const docs = allDocs(ev);
       if (docs.length) {
         const docLines = docs
           .map((d) => "🔗 *" + d.label + "*:\n" + d.url)
@@ -6869,7 +7220,7 @@
                 (r.location && r.location !== "-" ? ", " + r.location : ""),
             );
           }
-          const links = docLinks(ev)
+          const links = allDocs(ev)
             .map((l) => '<a href="' + esc(l.url) + '">' + esc(l.label) + "</a>")
             .join(" ");
           li.push(
