@@ -2049,6 +2049,45 @@
       flex: 1 1 100%;
     }
   }
+  /* Past events: greyed out, listed under a divider at the bottom */
+  #hut98-app .event-card.is-past {
+    opacity: 0.55;
+    filter: grayscale(1);
+    transition:
+      opacity 0.2s ease,
+      filter 0.2s ease;
+  }
+  #hut98-app .event-card.is-past:hover {
+    opacity: 0.85;
+    filter: grayscale(0.35);
+  }
+  #hut98-app .past-divider {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 4px 4px;
+    color: #f3dca0;
+    font-weight: 700;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  }
+  #hut98-app .past-divider::before,
+  #hut98-app .past-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(243, 220, 160, 0.7));
+  }
+  #hut98-app .past-divider::after {
+    background: linear-gradient(270deg, transparent, rgba(243, 220, 160, 0.7));
+  }
+  #hut98-app tr.t-past td {
+    opacity: 0.5;
+  }
+
   #hut98-app #dateFilterGroup {
     scrollbar-width: thin;
     scrollbar-color: #5e4828 #f5efe3;
@@ -3855,14 +3894,6 @@
               class="hidden bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
             >
               <i class="fa-solid fa-layer-group mr-1"></i> Semua kategori
-            </button>
-            <button
-              id="showAllBtn"
-              type="button"
-              onclick="showAllEvents()"
-              class="hidden bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
-            >
-              <i class="fa-solid fa-list-ul mr-1"></i> Lihat semua acara
             </button>
           </div>
         </div>
@@ -6998,6 +7029,7 @@
         .forEach((ev) => {
           const card = renderCard(ev);
           card._ev = ev;
+          card._idx = host.childElementCount; // original order, used to restore it
           host.appendChild(card);
         });
     }
@@ -7211,6 +7243,7 @@
       });
 
       const today = todayIso();
+      const dimPast = (getScope(STATE.scope) || {}).type === "upcoming";
       let html = "";
       groups.forEach((rows, name) => {
         // date, then time; locations then follow the order of their earliest slot
@@ -7241,6 +7274,7 @@
               '<tr class="' +
               (i % 2 ? "t-alt " : "") +
               (isToday ? "t-today" : "") +
+              (dimPast && r.iso < today ? " t-past" : "") +
               '"><td class="t-title">' +
               esc(r.title) +
               (isToday ? ' <span class="today-flag">HARI INI</span>' : "") +
@@ -7382,14 +7416,6 @@
           icon: "calendar-check",
           title: seasonLabel(live),
         });
-        list.push({
-          id: "all",
-          type: "all",
-          season: live,
-          label: "Semua Acara",
-          icon: "list-ul",
-          title: seasonLabel(live),
-        });
       }
       Array.from(years)
         .filter(
@@ -7418,13 +7444,7 @@
     // first view when the page opens
     function defaultScope() {
       const up = SCOPES.find((s) => s.type === "upcoming");
-      if (up) {
-        const hasDated = cardsList().some(
-          (c) => c.dataset.isoDate && scopeMatches(up, c),
-        );
-        const all = SCOPES.find((s) => s.type === "all");
-        return hasDated || !all ? up : all;
-      }
+      if (up) return up;
       return SCOPES.find((s) => s.type === "archive") || null; // newest first
     }
     // rebuild the buttons when the date has changed (page left open overnight)
@@ -7446,9 +7466,8 @@
       if (sc.type === "archive") return s === sc.season;
       // upcoming / all: only the running season (cards with no season at all stay)
       if (s != null && s !== sc.season) return false;
-      if (sc.type === "all") return true;
-      const iso = card.dataset.isoDate || "";
-      return !iso || iso >= todayIso();
+      // upcoming: the whole running season; past cards are greyed + moved down by applyAll()
+      return true;
     }
     function catMatches(cat, card) {
       const kw = (card.getAttribute("data-keywords") || "").toLowerCase();
@@ -7507,6 +7526,43 @@
       if (clr) clr.style.display = STATE.q ? "flex" : "none";
     }
 
+    /* ---- past events: greyed out, moved below a divider ---- */
+    function isPastCard(card, today) {
+      const iso = card.dataset.isoDate || "";
+      if (!iso || (card._ev && card._ev.type === "dokumentasi")) return false;
+      return iso < today;
+    }
+    function orderCards(cards, live) {
+      const host = document.getElementById("eventList");
+      if (!host) return;
+      let div = document.getElementById("pastDivider");
+      if (!div) {
+        div = document.createElement("div");
+        div.id = "pastDivider";
+        div.className = "past-divider";
+        div.setAttribute("role", "separator");
+        div.textContent = "Acara yang sudah berlalu";
+      }
+      const sorted = cards
+        .slice()
+        .sort(
+          (a, b) =>
+            (live && a._past ? 1 : 0) - (live && b._past ? 1 : 0) ||
+            a._idx - b._idx,
+        );
+      sorted.forEach((c) => host.appendChild(c));
+      const firstPast = live
+        ? sorted.find((c) => c._past && c.style.display !== "none")
+        : null;
+      if (firstPast) {
+        host.insertBefore(div, firstPast);
+        div.style.display = "flex";
+      } else {
+        div.style.display = "none";
+        if (!div.parentNode) host.appendChild(div);
+      }
+    }
+
     /* ---- the one function that applies everything ---- */
     function applyAll(writeToUrl) {
       ensureScopes();
@@ -7520,7 +7576,13 @@
       const catCounts = {};
       CATEGORIES.forEach((c) => (catCounts[c.id] = 0));
 
-      cardsList().forEach((card) => {
+      const today = todayIso();
+      const live = !!sc && sc.type === "upcoming";
+      const cards = cardsList();
+
+      cards.forEach((card) => {
+        card._past = live && isPastCard(card, today);
+        card.classList.toggle("is-past", card._past);
         const inS = !!sc && scopeMatches(sc, card);
         const okQ = inS && queryMatches(q, card);
         if (inS) inScope++;
@@ -7535,6 +7597,7 @@
         if (show) shown++;
       });
 
+      orderCards(cards, live);
       syncFilterUI(catCounts, afterSearch);
       checkNoResults(shown, inScope);
       if (writeToUrl) writeUrl();
@@ -7550,11 +7613,6 @@
       STATE.cat = getCat(id) ? id : "";
       applyAll(true);
     }
-    function showAllEvents() {
-      const all = SCOPES.find((s) => s.type === "all");
-      if (all) setScope(all.id);
-    }
-
     let searchTimer = 0;
     function searchEventsDebounced() {
       const si = document.getElementById("searchInput");
@@ -7643,13 +7701,12 @@
         text.textContent =
           "Mohon menunggu pengumuman selanjutnya mengenai acara yang akan datang.";
       }
-      const all = SCOPES.find((s) => s.type === "all");
       const b1 = document.getElementById("clearSearchBtn");
       const b2 = document.getElementById("clearCatBtn");
       const b3 = document.getElementById("showAllBtn");
       if (b1) b1.classList.toggle("hidden", !STATE.q);
       if (b2) b2.classList.toggle("hidden", !cat);
-      if (b3) b3.classList.toggle("hidden", !(all && STATE.scope !== all.id));
+      if (b3) b3.classList.add("hidden"); // "show all" no longer exists
     }
 
     function checkNoResults(count, inScope) {
