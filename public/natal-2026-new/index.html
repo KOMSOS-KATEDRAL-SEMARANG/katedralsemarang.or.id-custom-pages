@@ -2004,6 +2004,46 @@
       animation: none !important;
     }
   }
+  #hut98-app .hut-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  #hut98-app .hut-search-clear:hover {
+    color: #334155;
+    background: #e2e8f0;
+  }
+  #hut98-app .hut-nores-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  #hut98-app .hut-fdiv {
+    display: none;
+    width: 1px;
+    height: 24px;
+    flex-shrink: 0;
+    background: #cbd5e1;
+  }
+  @media (min-width: 768px) {
+    #hut98-app .hut-fdiv {
+      display: block;
+    }
+  }
   #hut98-app #dateFilterGroup {
     scrollbar-width: thin;
     scrollbar-color: #5e4828 #f5efe3;
@@ -3689,10 +3729,10 @@
         <div
           class="bg-white/95 rounded-2xl p-3 md:p-4 shadow-lg flex flex-col md:flex-row gap-3 items-center justify-between border border-white/50"
         >
-          <!-- Event filter: dropdown + pinned buttons.
-               Built by renderFilterBar() from the FILTERS list in the script. -->
+          <!-- Event filter: scope buttons > category dropdown.
+               Built by renderFilterBar() from the season + CATEGORIES settings in the script. -->
           <div
-            class="flex items-center gap-2 w-full md:w-auto"
+            class="flex flex-wrap items-center gap-2 w-full md:w-auto"
             id="dateFilterGroup"
           ></div>
 
@@ -3732,12 +3772,22 @@
                 aria-label="Cari kegiatan"
                 autocomplete="off"
                 oninput="searchEventsDebounced()"
+                onkeydown="if (event.key === 'Escape') clearSearch();"
                 placeholder="Cari kegiatan..."
-                class="w-full bg-gradient-to-b from-white to-slate-50 text-slate-800 text-xs rounded-xl pl-8 pr-3 py-2 border border-slate-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-pine focus:bg-white transition-all"
+                class="w-full bg-gradient-to-b from-white to-slate-50 text-slate-800 text-xs rounded-xl pl-8 pr-8 py-2 border border-slate-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-pine focus:bg-white transition-all"
               />
               <i
                 class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs"
               ></i>
+              <button
+                id="searchClear"
+                type="button"
+                class="hut-search-clear"
+                aria-label="Hapus pencarian"
+                onclick="clearSearch()"
+              >
+                <i class="fa-solid fa-xmark"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -3777,19 +3827,39 @@
           <i
             class="fa-solid fa-calendar-xmark text-4xl text-slate-400 mb-2"
           ></i>
-          <p class="font-bold text-slate-700">Belum ada acara</p>
-          <p class="text-xs text-slate-500 mt-1">
+          <p id="noResTitle" class="font-bold text-slate-700">
+            Belum ada acara
+          </p>
+          <p id="noResText" class="text-xs text-slate-500 mt-1">
             Mohon menunggu pengumuman selanjutnya mengenai acara yang akan
             datang.
           </p>
-          <button
-            id="showAllBtn"
-            type="button"
-            onclick="showAllEvents()"
-            class="hidden mt-4 bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
-          >
-            <i class="fa-solid fa-list-ul mr-1"></i> Tampilkan semua acara
-          </button>
+          <div class="hut-nores-actions">
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="clearSearch()"
+              class="hidden bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
+            >
+              <i class="fa-solid fa-xmark mr-1"></i> Hapus pencarian
+            </button>
+            <button
+              id="clearCatBtn"
+              type="button"
+              onclick="setCategory('')"
+              class="hidden bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
+            >
+              <i class="fa-solid fa-layer-group mr-1"></i> Semua kategori
+            </button>
+            <button
+              id="showAllBtn"
+              type="button"
+              onclick="showAllEvents()"
+              class="hidden bg-pine-dark text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm hover:opacity-90 transition-all"
+            >
+              <i class="fa-solid fa-list-ul mr-1"></i> Lihat semua acara
+            </button>
+          </div>
         </div>
       </section>
     </main>
@@ -4173,8 +4243,11 @@
                                              date      optional! "YYYY-MM-DD". Leave it out and the date square shows an
                                                        icon instead (dateIcon: "camera-retro", optional caption:
                                                        dateLabel: "Album"). With a date it shows day / date / month.
-                                             alwaysShow  true/false. Album cards (type "dokumentasi") are always listed
-                                                       under "Hari Ini & Mendatang"; set false to follow the date.
+                                             season      optional, year of the Natal season the card belongs to: 2026 =
+                                                       "Natal 2026 & Tahun Baru 2027" (1 Nov 2026 - 5 Jan 2027).
+                                                       Cards with a date get it from the date. A card WITHOUT a date
+                                                       (type "dokumentasi") must set it, so it only shows while that
+                                                       season runs and later under its "Arsip" button.
                                              share     optional text for the "Bagikan" button
                                                        (defaults to the activity titles)
                                              keywords  extra words matched by the search box
@@ -4378,6 +4451,7 @@
       {
         type: "dokumentasi",
         title: "Dokumentasi",
+        season: 2026, // Natal 2026 & Tahun Baru 2027
         dateIcon: "camera-retro",
         docs: {
           label: "Akses Disini",
@@ -5248,55 +5322,43 @@
     const DATE_BG = "";
     const TITLE_BG = "";
 
-    /* ---- Event filters ----
-                                       Every entry is one way to filter the schedule.
-                                         id        unique name
-                                         label     text shown to visitors
-                                         icon      Font Awesome icon name (used on pinned buttons)
-                                         type      "all"       every event
-                                                   "upcoming"  today and later
-                                                   "category"  events whose text contains one of  keywords
-                                                   "range"     events between  from  and  to  (YYYY-MM-DD)
-                                         pinned    true  = shown as a button next to the dropdown (like a pinned
-                                                           chat); false / missing = listed inside the dropdown
-                                         default   true  = selected when the page opens
-                                       The order here is the order on screen. */
-    const FILTERS = [
-      {
-        id: "upcoming",
-        label: "Hari Ini & Mendatang",
-        icon: "calendar-check",
-        type: "upcoming",
-        pinned: true,
-        default: true,
-      },
-      { id: "all", label: "Semua Acara", icon: "list-ul", type: "all" },
+    /* ---- Season (the "mode" that decides what the schedule shows) ----
+       One season = 1 Nov of year Y until 5 Jan of year Y+1, labelled
+       "Natal Y & Tahun Baru Y+1". It switches on and off by itself, following
+       today's date (WIB):
+         - while a season is running: buttons "Hari Ini & Mendatang" and
+           "Semua Acara" show only that season's cards
+         - after it ends: those two buttons disappear and a button
+           "Arsip Y" appears for it (only for Y >= ARCHIVE_FROM_YEAR)
+       A card belongs to the season of its date. A card WITHOUT a date
+       (Dokumentasi album) needs  season: 2026  so it follows the right season. */
+    const SEASON_START = { month: 11, day: 1 };
+    const SEASON_END = { month: 1, day: 5 }; // falls in the NEXT year
+    const ARCHIVE_FROM_YEAR = 2026; // no "Arsip" button for seasons before this
+
+    /* ---- Category dropdown (second layer, works inside the chosen button) ----
+         id        unique name
+         label     text shown to visitors
+         keywords  a card matches when its text contains one of these */
+    const CATEGORIES = [
       {
         id: "tobat",
         label: "Pengakuan Dosa",
-        icon: "person-praying",
-        type: "category",
         keywords: ["tobat", "pengakuan", "dosa"],
       },
       {
         id: "panitia",
         label: "Panitia & Petugas",
-        icon: "people-group",
-        type: "category",
         keywords: ["gladi", "panitia", "petugas"],
       },
       {
         id: "ekaristi",
         label: "Perayaan Ekaristi",
-        icon: "hands-praying",
-        type: "category",
         keywords: ["ekaristi"],
       },
       {
         id: "dokumentasi",
         label: "Dokumentasi",
-        icon: "images",
-        type: "category",
         keywords: ["dokumentasi"],
       },
     ];
@@ -7217,21 +7279,26 @@
         btn.classList.toggle("text-slate-600", !active);
       });
 
-      const searchBar = document.getElementById("searchDiv");
-
-      if (searchBar) searchBar.style.display = isTable ? "none" : "";
       if (isTable) renderTables();
     }
 
-    /* ---------- Filter bar: dropdown + pinned buttons ---------- */
-    var activeFilterId = null; // which FILTERS entry is selected
-    var searchActive = false; // true while the search box has text
+    /* ---------- Filter bar ----------
+       Three layers, each one only narrows the layer above it:
+         1) scope button   Hari Ini & Mendatang | Semua Acara | Arsip YYYY
+         2) category       dropdown
+         3) search         text box
+       Which scope buttons exist depends on today's date (see SEASON_* above). */
+    var STATE = { scope: null, cat: "", q: "" };
+    var SCOPES = [];
+    var SCOPES_DAY = "";
 
     const SELECT_IDLE =
       "bg-gradient-to-b from-white to-slate-100 border-slate-300 text-slate-700";
     const SELECT_ACTIVE = "bg-pine-dark border-pine-dark text-white";
     const PIN_IDLE = "bg-emerald-50 border-emerald-500 text-emerald-800";
     const PIN_ACTIVE = "bg-pine-dark border-pine-dark text-white";
+    const PIN_BASE =
+      "flex-shrink-0 outline-none border px-3 py-1.5 rounded-xl font-semibold text-xs transition-all whitespace-nowrap shadow-sm hover:opacity-90 ";
 
     // "today" in the church's time zone (WIB), not the visitor's
     function todayIso() {
@@ -7251,33 +7318,146 @@
       }
     }
 
-    function getFilter(id) {
-      return FILTERS.find((f) => f.id === id);
+    /* ---- seasons ---- */
+    function pad2(n) {
+      return String(n).padStart(2, "0");
     }
-    function defaultFilter() {
-      return (
-        FILTERS.find((f) => f.default) ||
-        FILTERS.find((f) => f.pinned) ||
-        FILTERS[0]
-      );
+    function seasonStartIso(y) {
+      return y + "-" + pad2(SEASON_START.month) + "-" + pad2(SEASON_START.day);
+    }
+    function seasonEndIso(y) {
+      return y + 1 + "-" + pad2(SEASON_END.month) + "-" + pad2(SEASON_END.day);
+    }
+    function seasonLabel(y) {
+      return "Natal " + y + " & Tahun Baru " + (y + 1);
+    }
+    // year of the season that contains this date, or null
+    function seasonOfIso(iso) {
+      const y = parseInt(String(iso).slice(0, 4), 10);
+      if (isNaN(y)) return null;
+      if (iso >= seasonStartIso(y) && iso <= seasonEndIso(y)) return y;
+      if (iso >= seasonStartIso(y - 1) && iso <= seasonEndIso(y - 1))
+        return y - 1;
+      return null;
+    }
+    // explicit  season: 2026  wins, else the season of the card's date
+    function cardSeason(ev) {
+      if (ev && ev.season != null && ev.season !== "") {
+        const n = parseInt(ev.season, 10);
+        return isNaN(n) ? null : n;
+      }
+      return ev && hasDate(ev.date)
+        ? seasonOfIso(String(ev.date).trim())
+        : null;
+    }
+    function seasonOfCard(card) {
+      if (card._season === undefined) card._season = cardSeason(card._ev);
+      return card._season;
+    }
+    function cardsList() {
+      return Array.from(HUT_ROOT.querySelectorAll(".event-card"));
     }
 
-    function filterMatches(f, card) {
-      if (f.type === "all") return true;
-      const iso = card.getAttribute("data-iso-date") || "";
-      if (f.type === "upcoming")
-        return !iso || card.dataset.always === "1" || iso >= todayIso();
-      if (f.type === "range")
-        return (!f.from || iso >= f.from) && (!f.to || iso <= f.to);
-      if (f.type === "category") {
-        const kw = (card.getAttribute("data-keywords") || "").toLowerCase();
-        const text = card._txt || (card._txt = card.textContent.toLowerCase());
-        return asList(f.keywords).some((k) => {
-          const w = String(k).toLowerCase();
-          return kw.includes(w) || text.includes(w);
+    /* ---- scope buttons ---- */
+    function buildScopes() {
+      const today = todayIso();
+      const live = seasonOfIso(today);
+      const years = new Set();
+      cardsList().forEach((c) => {
+        const s = seasonOfCard(c);
+        if (s != null) years.add(s);
+      });
+      const list = [];
+      if (live != null) {
+        list.push({
+          id: "upcoming",
+          type: "upcoming",
+          season: live,
+          label: "Hari Ini & Mendatang",
+          icon: "calendar-check",
+          title: seasonLabel(live),
+        });
+        list.push({
+          id: "all",
+          type: "all",
+          season: live,
+          label: "Semua Acara",
+          icon: "list-ul",
+          title: seasonLabel(live),
         });
       }
-      return true;
+      Array.from(years)
+        .filter(
+          (y) =>
+            y >= ARCHIVE_FROM_YEAR && y !== live && seasonEndIso(y) < today,
+        )
+        .sort((a, b) => b - a)
+        .forEach((y) =>
+          list.push({
+            id: "arsip-" + y,
+            type: "archive",
+            season: y,
+            label: "Arsip " + y,
+            icon: "box-archive",
+            title: seasonLabel(y),
+          }),
+        );
+      return list;
+    }
+    function getScope(id) {
+      return SCOPES.find((s) => s.id === id) || null;
+    }
+    function getCat(id) {
+      return CATEGORIES.find((c) => c.id === id) || null;
+    }
+    // first view when the page opens
+    function defaultScope() {
+      const up = SCOPES.find((s) => s.type === "upcoming");
+      if (up) {
+        const hasDated = cardsList().some(
+          (c) => c.dataset.isoDate && scopeMatches(up, c),
+        );
+        const all = SCOPES.find((s) => s.type === "all");
+        return hasDated || !all ? up : all;
+      }
+      return SCOPES.find((s) => s.type === "archive") || null; // newest first
+    }
+    // rebuild the buttons when the date has changed (page left open overnight)
+    function ensureScopes() {
+      const t = todayIso();
+      if (t === SCOPES_DAY) return;
+      SCOPES_DAY = t;
+      SCOPES = buildScopes();
+      if (!getScope(STATE.scope)) {
+        const d = defaultScope();
+        STATE.scope = d ? d.id : null;
+      }
+      renderFilterBar();
+    }
+
+    /* ---- matching ---- */
+    function scopeMatches(sc, card) {
+      const s = seasonOfCard(card);
+      if (sc.type === "archive") return s === sc.season;
+      // upcoming / all: only the running season (cards with no season at all stay)
+      if (s != null && s !== sc.season) return false;
+      if (sc.type === "all") return true;
+      const iso = card.dataset.isoDate || "";
+      return !iso || iso >= todayIso();
+    }
+    function catMatches(cat, card) {
+      const kw = (card.getAttribute("data-keywords") || "").toLowerCase();
+      const text = card._txt || (card._txt = card.textContent.toLowerCase());
+      return asList(cat.keywords).some((k) => {
+        const w = String(k).toLowerCase();
+        return kw.includes(w) || text.includes(w);
+      });
+    }
+    function queryMatches(q, card) {
+      if (!q) return true;
+      const kw = (card.getAttribute("data-keywords") || "").toLowerCase();
+      const text = card._txt || (card._txt = card.textContent.toLowerCase());
+      return kw.includes(q) || text.includes(q);
     }
 
     function swapClasses(el, remove, add) {
@@ -7286,202 +7466,305 @@
       el.classList.add(...add.split(" "));
     }
 
-    // Paint the dropdown / pinned buttons to match the current selection
-    function syncFilterUI() {
-      const f = searchActive ? null : getFilter(activeFilterId);
-      const inDropdown = !!f && !f.pinned;
+    // Paint buttons / dropdown / counts to match STATE
+    function syncFilterUI(catCounts, allCount) {
+      SCOPES.forEach((sc) => {
+        const btn = document.getElementById("pin-" + sc.id);
+        if (!btn) return;
+        const on = sc.id === STATE.scope;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.className =
+          PIN_BASE +
+          (on ? PIN_ACTIVE : sc.type === "archive" ? SELECT_IDLE : PIN_IDLE);
+      });
 
       const sel = document.getElementById("filterSelect");
       if (sel) {
-        sel.value = inDropdown ? f.id : "";
+        Array.from(sel.options).forEach((o) => {
+          const n = o.value === "" ? allCount : catCounts[o.value] || 0;
+          o.textContent = o.getAttribute("data-label") + " (" + n + ")";
+        });
+        sel.value = STATE.cat;
+        const on = !!STATE.cat;
         swapClasses(
           sel,
-          inDropdown ? SELECT_IDLE : SELECT_ACTIVE,
-          inDropdown ? SELECT_ACTIVE : SELECT_IDLE,
+          on ? SELECT_IDLE : SELECT_ACTIVE,
+          on ? SELECT_ACTIVE : SELECT_IDLE,
         );
         const chev = document.getElementById("filterChevron");
         if (chev) {
-          chev.classList.toggle("text-white", inDropdown);
-          chev.classList.toggle("text-slate-500", !inDropdown);
+          chev.classList.toggle("text-white", on);
+          chev.classList.toggle("text-slate-500", !on);
         }
       }
-      FILTERS.filter((p) => p.pinned).forEach((p) => {
-        const btn = document.getElementById("pin-" + p.id);
-        if (!btn) return;
-        const on = !!f && f.id === p.id;
-        btn.setAttribute("aria-pressed", on ? "true" : "false");
-        swapClasses(
-          btn,
-          on ? PIN_IDLE : PIN_ACTIVE,
-          on ? PIN_ACTIVE : PIN_IDLE,
-        );
-      });
+
+      const clr = document.getElementById("searchClear");
+      if (clr) clr.style.display = STATE.q ? "flex" : "none";
     }
 
-    function applyFilter(id) {
-      const f = getFilter(id) || defaultFilter();
-      activeFilterId = f.id;
-      searchActive = false;
-      const si = document.getElementById("searchInput");
-      if (si && si.value) si.value = "";
+    /* ---- the one function that applies everything ---- */
+    function applyAll(writeToUrl) {
+      ensureScopes();
+      const sc = getScope(STATE.scope);
+      const cat = getCat(STATE.cat);
+      const q = STATE.q.toLowerCase().trim();
 
-      let visibleCount = 0;
-      HUT_ROOT.querySelectorAll(".event-card").forEach((card) => {
-        const show = filterMatches(f, card);
+      let inScope = 0;
+      let shown = 0;
+      let afterSearch = 0;
+      const catCounts = {};
+      CATEGORIES.forEach((c) => (catCounts[c.id] = 0));
+
+      cardsList().forEach((card) => {
+        const inS = !!sc && scopeMatches(sc, card);
+        const okQ = inS && queryMatches(q, card);
+        if (inS) inScope++;
+        if (okQ) {
+          afterSearch++;
+          CATEGORIES.forEach((c) => {
+            if (catMatches(c, card)) catCounts[c.id]++;
+          });
+        }
+        const show = okQ && (!cat || catMatches(cat, card));
         card.style.display = show ? "block" : "none";
-        if (show) visibleCount++;
+        if (show) shown++;
       });
-      syncFilterUI();
-      checkNoResults(visibleCount);
+
+      syncFilterUI(catCounts, afterSearch);
+      checkNoResults(shown, inScope);
+      if (writeToUrl) writeUrl();
     }
 
+    /* ---- actions used by the page ---- */
+    function setScope(id) {
+      if (!getScope(id)) return;
+      STATE.scope = id; // category + search stay: they now work inside the new scope
+      applyAll(true);
+    }
+    function setCategory(id) {
+      STATE.cat = getCat(id) ? id : "";
+      applyAll(true);
+    }
     function showAllEvents() {
-      const all = FILTERS.find((f) => f.type === "all");
-      if (all) applyFilter(all.id);
+      const all = SCOPES.find((s) => s.type === "all");
+      if (all) setScope(all.id);
     }
 
     let searchTimer = 0;
     function searchEventsDebounced() {
+      const si = document.getElementById("searchInput");
+      const clr = document.getElementById("searchClear");
+      if (clr) clr.style.display = si && si.value ? "flex" : "none";
       clearTimeout(searchTimer);
       searchTimer = setTimeout(searchEvents, 120);
     }
-
     function searchEvents() {
-      const query = document
-        .getElementById("searchInput")
-        .value.toLowerCase()
-        .trim();
-
-      // Search box emptied -> go back to the selected filter
-      if (query.length === 0) {
-        applyFilter(activeFilterId || defaultFilter().id);
-        return;
+      const si = document.getElementById("searchInput");
+      STATE.q = si ? si.value.trim() : "";
+      applyAll(true);
+    }
+    function clearSearch() {
+      clearTimeout(searchTimer);
+      const si = document.getElementById("searchInput");
+      if (si) {
+        si.value = "";
+        si.focus();
       }
-
-      searchActive = true;
-      syncFilterUI();
-
-      let visibleCount = 0;
-      HUT_ROOT.querySelectorAll(".event-card").forEach((card) => {
-        const keywords = card.getAttribute("data-keywords").toLowerCase();
-        const textContent =
-          card._txt || (card._txt = card.textContent.toLowerCase());
-        if (keywords.includes(query) || textContent.includes(query)) {
-          card.style.display = "block";
-          visibleCount++;
-        } else {
-          card.style.display = "none";
-        }
-      });
-      checkNoResults(visibleCount);
+      STATE.q = "";
+      applyAll(true);
     }
 
-    // "Menampilkan 5 dari 22 acara · Hari Ini & Mendatang"
-    function updateFilterStatus(count) {
+    /* ---- status line + empty state ---- */
+    function updateFilterStatus(count, inScope) {
+      const sc = getScope(STATE.scope);
+      const cat = getCat(STATE.cat);
       const el = document.getElementById("filterStatus");
-      const total = HUT_ROOT.querySelectorAll(".event-card").length;
-      const f = getFilter(activeFilterId);
       if (el) {
-        const si = document.getElementById("searchInput");
-        const label = searchActive
-          ? 'pencarian "' + ((si && si.value.trim()) || "") + '"'
-          : f
-            ? f.label
-            : "";
-        el.textContent =
-          "Menampilkan " +
-          count +
-          " dari " +
-          total +
-          " acara" +
-          (label ? " \u00b7 " + label : "");
-      }
-      // empty-state shortcut: only useful when something is narrowing the list
-      const btn = document.getElementById("showAllBtn");
-      if (btn) {
-        const hasAll = FILTERS.some((x) => x.type === "all");
-        const narrowed = searchActive || (f && f.type !== "all");
-        btn.classList.toggle("hidden", !(hasAll && narrowed));
+        const parts = [];
+        if (sc)
+          parts.push(
+            sc.type === "archive"
+              ? sc.label + " (" + seasonLabel(sc.season) + ")"
+              : seasonLabel(sc.season) + " \u00b7 " + sc.label,
+          );
+        if (cat) parts.push(cat.label);
+        if (STATE.q) parts.push('pencarian "' + STATE.q + '"');
+        el.textContent = sc
+          ? "Menampilkan " +
+            count +
+            " dari " +
+            inScope +
+            " acara \u00b7 " +
+            parts.join(" \u00b7 ")
+          : "";
       }
     }
 
-    // Build the dropdown + pinned buttons from FILTERS
+    function nextSeasonYear() {
+      const t = todayIso();
+      const y = parseInt(t.slice(0, 4), 10);
+      return seasonStartIso(y) > t ? y : y + 1;
+    }
+
+    function fillNoResults() {
+      const sc = getScope(STATE.scope);
+      const cat = getCat(STATE.cat);
+      const title = document.getElementById("noResTitle");
+      const text = document.getElementById("noResText");
+      const context =
+        (sc ? sc.label : "") + (cat ? " \u00b7 " + cat.label : "");
+      if (!sc) {
+        const y = nextSeasonYear();
+        const p = seasonStartIso(y).split("-").map(Number);
+        title.textContent = "Belum ada acara";
+        text.textContent =
+          "Jadwal " +
+          seasonLabel(y) +
+          " akan tampil mulai " +
+          new Date(p[0], p[1] - 1, p[2]).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          }) +
+          ".";
+      } else if (STATE.q) {
+        title.textContent = 'Tidak ada hasil untuk "' + STATE.q + '"';
+        text.textContent = "Dicari di: " + context;
+      } else if (cat) {
+        title.textContent = 'Belum ada acara di kategori "' + cat.label + '"';
+        text.textContent = "Dilihat di: " + sc.label;
+      } else {
+        title.textContent = "Belum ada acara";
+        text.textContent =
+          "Mohon menunggu pengumuman selanjutnya mengenai acara yang akan datang.";
+      }
+      const all = SCOPES.find((s) => s.type === "all");
+      const b1 = document.getElementById("clearSearchBtn");
+      const b2 = document.getElementById("clearCatBtn");
+      const b3 = document.getElementById("showAllBtn");
+      if (b1) b1.classList.toggle("hidden", !STATE.q);
+      if (b2) b2.classList.toggle("hidden", !cat);
+      if (b3) b3.classList.toggle("hidden", !(all && STATE.scope !== all.id));
+    }
+
+    function checkNoResults(count, inScope) {
+      updateFilterStatus(count, inScope);
+      if (viewMode === "table") renderTables();
+      const noResults = document.getElementById("noResults");
+      if (count === 0) {
+        fillNoResults();
+        noResults.classList.remove("hidden");
+      } else {
+        noResults.classList.add("hidden");
+      }
+    }
+
+    /* ---- shareable link: #waktu=arsip-2026&kategori=ekaristi&cari=misa ---- */
+    const HASH_RE = /(^|&)(waktu|kategori|cari)=/;
+    function readUrl() {
+      const h = location.hash.replace(/^#/, "");
+      if (!HASH_RE.test(h)) return null;
+      const p = new URLSearchParams(h);
+      return {
+        waktu: p.get("waktu") || "",
+        kategori: p.get("kategori") || "",
+        cari: (p.get("cari") || "").trim().slice(0, 80),
+      };
+    }
+    function writeUrl() {
+      const def = defaultScope();
+      const out = [];
+      if (STATE.scope && def && STATE.scope !== def.id)
+        out.push("waktu=" + encodeURIComponent(STATE.scope));
+      if (STATE.cat) out.push("kategori=" + encodeURIComponent(STATE.cat));
+      if (STATE.q) out.push("cari=" + encodeURIComponent(STATE.q));
+      const next = out.join("&");
+      // never touch a hash that is not ours (e.g. an in-page anchor)
+      if (!next && !HASH_RE.test(location.hash.replace(/^#/, ""))) return;
+      try {
+        history.replaceState(
+          null,
+          "",
+          location.pathname + location.search + (next ? "#" + next : ""),
+        );
+      } catch (e) {}
+    }
+    function stateFromUrl(h) {
+      const d = defaultScope();
+      STATE.scope = h && getScope(h.waktu) ? h.waktu : d ? d.id : null;
+      STATE.cat = h && getCat(h.kategori) ? h.kategori : "";
+      STATE.q = h ? h.cari : "";
+      const si = document.getElementById("searchInput");
+      if (si) si.value = STATE.q;
+    }
+
+    // Build scope buttons + category dropdown
     function renderFilterBar() {
       const host = document.getElementById("dateFilterGroup");
       if (!host) return;
-      const cards = Array.from(HUT_ROOT.querySelectorAll(".event-card"));
-      const countOf = (f) => cards.filter((c) => filterMatches(f, c)).length;
-
-      const inDropdown = FILTERS.filter((f) => !f.pinned);
-      const pinned = FILTERS.filter((f) => f.pinned);
       let html = "";
 
-      if (inDropdown.length) {
+      SCOPES.forEach((sc) => {
+        html +=
+          '<button id="pin-' +
+          esc(sc.id) +
+          '" type="button" aria-pressed="false" title="' +
+          esc(sc.title) +
+          '" onclick="setScope(\'' +
+          esc(sc.id) +
+          "')\" " +
+          'class="' +
+          PIN_BASE +
+          (sc.type === "archive" ? SELECT_IDLE : PIN_IDLE) +
+          '">' +
+          '<i class="fa-solid fa-' +
+          esc(sc.icon || "filter") +
+          ' mr-1"></i> ' +
+          esc(sc.label) +
+          "</button>";
+      });
+
+      if (SCOPES.length && CATEGORIES.length) {
+        html += '<span class="hut-fdiv" aria-hidden="true"></span>';
+      }
+
+      if (SCOPES.length && CATEGORIES.length) {
         html +=
           '<div class="relative flex-1 md:flex-none min-w-0">' +
-          '<select id="filterSelect" aria-label="Filter acara" ' +
-          'onchange="if (this.value) applyFilter(this.value)" ' +
+          '<select id="filterSelect" aria-label="Filter kategori acara" ' +
+          'onchange="setCategory(this.value)" ' +
           'class="appearance-none outline-none cursor-pointer w-full md:w-48 border ' +
           SELECT_IDLE +
           ' pl-3 pr-8 py-1.5 rounded-xl font-semibold text-xs shadow-sm transition-all">' +
-          '<option value="" disabled selected>Filter Acara</option>' +
-          inDropdown
-            .map(
-              (f) =>
-                '<option value="' +
-                esc(f.id) +
-                '">' +
-                esc(f.label) +
-                " (" +
-                countOf(f) +
-                ")</option>",
-            )
-            .join("") +
+          '<option value="" data-label="Semua Kategori">Semua Kategori</option>' +
+          CATEGORIES.map(
+            (c) =>
+              '<option value="' +
+              esc(c.id) +
+              '" data-label="' +
+              esc(c.label) +
+              '">' +
+              esc(c.label) +
+              "</option>",
+          ).join("") +
           "</select>" +
           '<i id="filterChevron" class="fa-solid fa-chevron-down text-slate-500 absolute right-3 top-2.5 text-[10px] pointer-events-none"></i>' +
           "</div>";
       }
 
-      if (inDropdown.length && pinned.length) {
-        html +=
-          '<span class="w-px h-6 bg-slate-300 flex-shrink-0" aria-hidden="true"></span>';
-      }
-
-      pinned.forEach((f) => {
-        html +=
-          '<button id="pin-' +
-          esc(f.id) +
-          '" type="button" aria-pressed="false" ' +
-          "onclick=\"applyFilter('" +
-          esc(f.id) +
-          "')\" " +
-          'class="flex-shrink-0 outline-none border ' +
-          PIN_IDLE +
-          ' px-3 py-1.5 rounded-xl font-semibold text-xs transition-all whitespace-nowrap shadow-sm hover:opacity-90">' +
-          '<i class="fa-solid fa-' +
-          esc(f.icon || "filter") +
-          ' mr-1"></i> ' +
-          esc(f.label) +
-          "</button>";
-      });
-
       host.innerHTML = html;
     }
 
     function initFilterBar() {
-      renderFilterBar();
-      applyFilter(defaultFilter().id);
-    }
-
-    function checkNoResults(count) {
-      updateFilterStatus(count);
-      if (viewMode === "table") renderTables();
-      const noResults = document.getElementById("noResults");
-      if (count === 0) {
-        noResults.classList.remove("hidden");
-      } else {
-        noResults.classList.add("hidden");
-      }
+      ensureScopes();
+      stateFromUrl(readUrl());
+      applyAll(false);
+      window.addEventListener("hashchange", () => {
+        const h = readUrl();
+        if (!h) return;
+        stateFromUrl(h);
+        applyAll(false);
+      });
     }
 
     let toastTimer = 0;
