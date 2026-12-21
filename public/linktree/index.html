@@ -1559,12 +1559,12 @@
            <button class="kt-retry" onclick="location.reload()"><i class="fas fa-rotate-right"></i> Coba lagi</button>`;
             });
 
-        if (IS_GAS && !document.getElementById("kt-env-dot") && (/[?&#]debug\b/i.test(location.href) || (function () { try { return localStorage.getItem("kt-debug") === "1"; } catch (e) { return false; } })())) {
+        if (IS_GAS && !document.getElementById("kt-env-dot")) {
             const d = document.createElement("span");
             d.id = "kt-env-dot";
             d.dataset.env = "gas";
             d.title = "GAS";
-            d.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:100002;width:10px;height:10px;border-radius:50%;background:#e53935;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.6)";
+            d.style.cssText = "position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:100002;width:10px;height:10px;border-radius:50%;background:#e53935;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.6);pointer-events:none";
             document.body.appendChild(d);
         }
     }
@@ -1729,7 +1729,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
-                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
+                    //if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
@@ -1923,18 +1923,11 @@
         const manualBtn = document.getElementById("btn-manual-redirect");
         manualBtn.href = url;
         if (IN_IFRAME) {
-            if (progressEl) {
-                // restart CSS animation so it plays every time
-                progressEl.style.display = "";
-                const bar = progressEl.querySelector("span");
-                if (bar) {
-                    bar.style.animation = "none";
-                    void bar.offsetWidth;
-                    bar.style.animation = "";
-                }
-            }
-            if (fallbackNote) fallbackNote.textContent = "Klik tombol di bawah untuk membuka tautan:";
-            fallbackActions.style.display = "flex";
+            manualBtn.target = "_top";
+            manualBtn.rel = "noopener noreferrer";
+        } else {
+            manualBtn.removeAttribute("target");
+            manualBtn.rel = "noopener noreferrer";
         }
 
         const msgDiv = document.getElementById("processing-msg");
@@ -1944,15 +1937,22 @@
         const progressEl = msgDiv.querySelector(".kt-progress");
         const fallbackActions = document.getElementById("kt-fallback-actions");
         const fallbackNote = fallbackActions.querySelector("p");
-        if (IN_IFRAME) {
-            if (progressEl) progressEl.style.display = "none";
-            if (fallbackNote) fallbackNote.textContent = "Klik tombol di bawah untuk membuka tautan:";
-            fallbackActions.style.display = "flex";
-        } else {
-            if (progressEl) progressEl.style.display = "";
-            if (fallbackNote) fallbackNote.textContent = "Tidak dialihkan secara otomatis?";
-            fallbackActions.style.display = "none";
+
+        if (progressEl) {
+            progressEl.style.display = "";
+            const bar = progressEl.querySelector("span");
+            if (bar) {
+                bar.style.animation = "none";
+                void bar.offsetWidth;
+                bar.style.animation = "";
+            }
         }
+        if (fallbackNote) {
+            fallbackNote.textContent = IN_IFRAME
+                ? "Klik tombol di bawah untuk membuka tautan:"
+                : "Tidak dialihkan secara otomatis?";
+        }
+        fallbackActions.style.display = IN_IFRAME ? "flex" : "none";
 
         if (activeViewId !== "view-dynamic") switchView("view-dynamic");
 
@@ -1989,24 +1989,20 @@
             liteMode ? 0 : 400,
         );
 
-        // Redirect once the minimum time has passed AND the result has been on screen
-        // for ~700ms (or the check gave up, which is at most ~2.7s).
-        if (!IN_IFRAME) {
-            const go = () => {
-                if (myToken !== probeToken) return;
-                const elapsed = performance.now() - startedAt;
-                const target =
-                    resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
-                if (elapsed >= target) {
-                    window.location.href = url;
-                    // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
-                    fallbackActions.style.display = "flex";
-                } else {
-                    setTimeout(go, 100);
-                }
-            };
-            setTimeout(go, 1500);
-        }
+        const go = () => {
+            if (myToken !== probeToken) return;
+            const elapsed = performance.now() - startedAt;
+            const target =
+                resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
+            if (elapsed >= target) {
+                window.location.href = url;
+                // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
+                fallbackActions.style.display = "flex";
+            } else {
+                setTimeout(go, 100);
+            }
+        };
+        setTimeout(go, 1500);
     }
 
     // ---- Connection check to the destination server ----
