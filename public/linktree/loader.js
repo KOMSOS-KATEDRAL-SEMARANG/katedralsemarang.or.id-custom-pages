@@ -5,7 +5,10 @@
     if (!root || root.getAttribute("data-loaded")) return;
     root.setAttribute("data-loaded", "1");
 
-    function showHelp(reason) {
+    function showHelp(reason, cause) {
+        var box = document.getElementById("linktree-cause");
+        if (box) box.textContent = "Kemungkinan penyebab: " + (cause ||
+            "halaman tidak dapat diproses, mungkin browser versi lama.") + " (" + reason + ")";
         if (window.console) console.error("[linktree]", reason);
         var help = document.getElementById("linktree-help");
         if (help) {
@@ -19,7 +22,7 @@
     function mount(html) {
         var doc = new DOMParser().parseFromString(html, "text/html");
         var app = doc.getElementById("katedral-linktree-app");
-        if (!app) return showHelp("#katedral-linktree-app tidak ditemukan");
+        if (!app) return showHelp("isi salah", "server mengirim halaman yang keliru.");
 
         var each = function (selector, fn) {
             Array.prototype.forEach.call(doc.querySelectorAll(selector), fn);
@@ -55,9 +58,9 @@
     var xhr = new XMLHttpRequest();
     xhr.open("GET", BASE + "/index.html?v=" + Math.floor(new Date().getTime() / 300000));
     xhr.onload = function () {
-        if (xhr.status !== 200) return showHelp("HTTP " + xhr.status);
+        if (xhr.status !== 200) return showHelp("HTTP " + xhr.status, "server Linktree sedang bermasalah.");
         try { mount(xhr.responseText); } catch (e) { showHelp(e); }
     };
-    xhr.onerror = function () { showHelp("network error"); };
+    xhr.onerror = function () { showHelp("jaringan", "koneksi terputus, atau pemblokir iklan/jaringan memblokir server."); };
     xhr.send();
 })();

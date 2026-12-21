@@ -1487,7 +1487,7 @@
             .catch((err) => {
                 console.error("Error loading spreadsheet:", err);
                 document.getElementById("view-loading").innerHTML =
-                    `<p class="kt-loading-text">Gagal memuat data. Periksa koneksi internet Anda.</p>
+                    `<p class="kt-loading-text">Gagal memuat data. ${navigator.onLine === false ? "Perangkat sedang offline." : "Koneksi lemah, script.google.com diblokir, atau server data bermasalah."}</p>
            <button class="kt-retry" onclick="location.reload()"><i class="fas fa-rotate-right"></i> Coba lagi</button>`;
             });
     }
@@ -2439,7 +2439,7 @@
         var box = document.getElementById("kt-legacy");
 
         function fail() {
-            box.innerHTML = "Gagal memuat data. <a href=''>Coba lagi</a>";
+            box.innerHTML = "Gagal memuat data. Kemungkinan koneksi lemah, script.google.com diblokir, atau server data bermasalah. <a href=''>Coba lagi</a>";
         }
         function parseCSV(text) {
             var rows = [], row = [], cell = "", q = false, i, c;
@@ -2474,7 +2474,7 @@
                     key = "$" + title.toLowerCase().replace(/\s+/g, " ");
                     n = parent.map[key];
                     if (!n) {
-                        n = parent.map[key] = { title: title, url: "", tags: [], kids: [], map: {} };
+                        n = parent.map[key] = { title: title, url: "", tags: [], kids: [], map: {}, parent: parent === root ? null : parent };
                         parent.kids.push(n);
                         all.push(n);
                     }
@@ -2520,7 +2520,7 @@
                 box.appendChild(h);
             }
             view.kids.forEach(function (n) {
-                if (hidden(n)) return;
+                if (hidden(n) && !view.showHidden) return;
                 var kids = n.kids;
                 if (isTrigger(n)) {
                     kids = all.filter(function (x) {
@@ -2536,13 +2536,62 @@
             });
         }
 
+        function slug(t) {
+            return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        }
+        // ?tag, #tag and ?folder/sub-folder links, same rules as the normal page
+        function route(tree) {
+            var raw = location.search.substring(1) || location.hash.substring(1);
+            try { raw = decodeURIComponent(raw); } catch (e) { }
+            var q = raw.split("&").filter(function (p) { return p !== "legacy"; })[0] || "";
+            q = trim(q.replace(/\/$/, ""));
+            var stack = [{ title: "", kids: tree.roots }], all = tree.all;
+            function done() { show(stack, all); }
+            function open(node) {
+                var n;
+                for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids });
+                if (node.kids.length) stack.push({ title: node.title, kids: node.kids });
+                else if (isTrigger(node)) stack.push({
+                    title: node.title, kids: all.filter(function (x) {
+                        return !isTrigger(x) && !hidden(x) && topics(node).some(function (t) {
+                            return x.tags.indexOf(t) > -1;
+                        });
+                    })
+                });
+                done();
+                if (node.url) window.location.replace(node.url);
+            }
+            if (!q || q.indexOf("=") > -1 || slug(q) === "home" || slug(q) === "hidden") return done();
+
+            if (q.indexOf("/") > -1) {
+                var list = tree.roots, found = null;
+                q.split("/").every(function (seg) {
+                    found = list.filter(function (n) { return !hidden(n) && slug(n.title) === slug(seg); })[0];
+                    if (found) list = found.kids;
+                    return !!found;
+                });
+                return found ? open(found) : done();
+            }
+
+            var tag = slug(q);
+            var hits = all.filter(function (n) { return !isTrigger(n) && n.tags.indexOf(tag) > -1; });
+            var group = all.filter(function (n) { return isTrigger(n) && n.tags.indexOf(tag) > -1; })[0];
+            if (!group && hits.length === 1 && (hits[0].url || hits[0].kids.length)) return open(hits[0]);
+            if (group || hits.length) {
+                stack.push({ title: group ? group.title : tag.replace(/-/g, " ").toUpperCase(), kids: hits, showHidden: true });
+                return done();
+            }
+            var named = all.filter(function (n) { return !hidden(n) && slug(n.title) === tag; })[0];
+            return named ? open(named) : done();
+        }
+
         var xhr = new XMLHttpRequest();
         xhr.open("GET", "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec?t=" + Math.floor(new Date().getTime() / 60000));
         xhr.onload = function () {
             if (xhr.status !== 200 || /^\s*</.test(xhr.responseText)) return fail();
             try {
                 var tree = build(parseCSV(xhr.responseText).slice(1));
-                show([{ title: "", kids: tree.roots }], tree.all);
+                route(tree);
             } catch (e) { fail(); }
         };
         xhr.onerror = fail;
