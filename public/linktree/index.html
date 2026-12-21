@@ -1798,7 +1798,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
-                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
+                    //if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
