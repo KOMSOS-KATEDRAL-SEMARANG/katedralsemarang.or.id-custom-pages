@@ -1558,6 +1558,15 @@
                     `<p class="kt-loading-text">Gagal memuat data. ${navigator.onLine === false ? "Perangkat sedang offline." : "Koneksi lemah, script.google.com diblokir, atau server data bermasalah."}</p>
            <button class="kt-retry" onclick="location.reload()"><i class="fas fa-rotate-right"></i> Coba lagi</button>`;
             });
+
+        if (IS_GAS && !document.getElementById("kt-env-dot") && (/[?&#]debug\b/i.test(location.href) || (function () { try { return localStorage.getItem("kt-debug") === "1"; } catch (e) { return false; } })())) {
+            const d = document.createElement("span");
+            d.id = "kt-env-dot";
+            d.dataset.env = "gas";
+            d.title = "GAS";
+            d.style.cssText = "position:fixed;left:14px;bottom:14px;z-index:100002;width:10px;height:10px;border-radius:50%;background:#e53935;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.6)";
+            document.body.appendChild(d);
+        }
     }
 
     if (document.readyState === "loading") {
