@@ -2545,25 +2545,40 @@
         css.appendChild(document.createTextNode(
             "#kt-l{position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:99999;" +
             "background:#333 url(https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png) center;" +
-            "background-size:cover;font-family:'Playfair Display',serif;text-align:center;color:#fff}" +
-            "#kt-l .in{background:rgba(0,0,0,.6);min-height:100%;box-sizing:border-box;padding:40px 20px}" +
-            "#kt-l h1{color:#fff;font-size:30px;text-transform:uppercase;letter-spacing:2px;margin:0 0 10px}" +
-            "#kt-l .sub{font-style:italic;font-size:24px;margin:0}" +
-            "#kt-l hr{height:3px;border:0;border-top:1px solid #fff;border-bottom:1px solid #fff;max-width:400px;margin:25px auto}" +
-            "#kt-l .btn{display:block;max-width:400px;margin:0 auto 15px;padding:15px 20px;cursor:pointer;" +
-            "background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:30px;" +
-            "color:#fff;text-decoration:none;font:19px sans-serif}" +
-            "#kt-l .btn:hover{background:rgba(255,255,255,.35)}"
+            "background-size:cover;text-align:center;color:#fff;font:16px/1.4 sans-serif}" +
+            "#kt-l *{-webkit-box-sizing:border-box;box-sizing:border-box}" +
+            "#kt-l .in{background:rgba(0,0,0,.68);min-height:100%;padding:32px 16px}" +
+            "#kt-l .col{max-width:420px;margin:0 auto}" +
+            "#kt-l h1,#kt-l h2{color:#fff;font-family:'Playfair Display',Georgia,serif;line-height:1.25}" +
+            "#kt-l h1{font-size:26px;margin:0 0 4px}" +
+            "#kt-l .sub{font:italic 18px Georgia,serif;margin:0;color:#ffd700}" +
+            "#kt-l h2{font-size:21px;margin:4px 0 16px}" +
+            "#kt-l input{display:block;width:100%;height:46px;margin:22px 0 16px;padding:0 18px;border:0;border-radius:8px;" +
+            "background:#fff;color:#222;font-size:16px}" +
+            "#kt-l .btn{display:block;position:relative;margin:0 0 10px;padding:15px 36px;min-height:52px;" +
+            "background:#fff;border:2px solid #fff;border-radius:12px;color:#222;text-decoration:none;font-weight:bold}" +
+            "#kt-l .btn i{position:absolute;right:16px;top:50%;margin-top:-12px;font:22px/24px sans-serif;color:#777}" +
+            "#kt-l .btn:active{background:#ffe766}" +
+            "#kt-l .alt{background:transparent;color:#fff}" +
+            "#kt-l .alt:active{color:#222}" +
+            "#kt-l .back{display:inline-block;padding:10px 22px;min-height:44px}" +
+            "#kt-l a:focus,#kt-l input:focus{outline:3px solid #ffd700;outline-offset:2px}" +
+            "#kt-l .msg{padding:20px 0}"
         ));
         document.head.appendChild(css);
         app.id = "kt-l";
-        app.innerHTML = "<div class='in'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
-            "<div id='kt-legacy'>Memuat data...</div>" +
-            "<p><a class='btn' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") + "href='https://katedralsemarang.or.id/'>Website Katedral Semarang</a></p></div>";
+        app.innerHTML = "<div class='in'><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p>" +
+            "<input id='kt-find' type='search' placeholder='Cari menu' aria-label='Cari menu' style='display:none'>" +
+            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div>" +
+            "<p><a class='btn alt' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") + "href='https://katedralsemarang.or.id/'>Website Katedral Semarang</a></p></div></div>";
         var box = document.getElementById("kt-legacy");
+        var find = document.getElementById("kt-find");
+        var past = []; // earlier screens, so the phone's Back button works
+        var current;
 
         function fail() {
-            box.innerHTML = "Gagal memuat data. Kemungkinan koneksi lemah, script.google.com diblokir, atau server data bermasalah. <a href=''>Coba lagi</a>";
+            box.innerHTML = "<p class='msg'>Menu gagal dimuat. Periksa koneksi internet, atau script.google.com mungkin diblokir.</p>" +
+                "<a class='btn' href=''>Coba lagi</a>";
         }
         function parseCSV(text) {
             var rows = [], row = [], cell = "", q = false, i, c;
@@ -2622,7 +2637,8 @@
         function isTrigger(n) {
             return n.tags.indexOf("home") > -1 && !n.url && !n.kids.length && topics(n).length > 0;
         }
-        function button(text, href, onTap) {
+        function plain(t) { return String(t).replace(/<br\s*\/?>/gi, " "); }
+        function button(text, href, onTap, folder) {
             var a = document.createElement("a");
             a.className = "btn";
             a.href = href || "#";
@@ -2630,38 +2646,77 @@
                 a.target = "_top";
                 a.rel = "noopener noreferrer";
             }
-            a.appendChild(document.createTextNode(text.replace(/<br\s*\/?>/gi, " ")));
-            if (onTap) a.onclick = function () { onTap(); document.getElementById("kt-l").scrollTop = 0; return false; };
+            a.appendChild(document.createTextNode(plain(text)));
+            if (folder) {
+                var mark = document.createElement("i");
+                mark.setAttribute("aria-hidden", "true");
+                mark.appendChild(document.createTextNode("\u203A"));
+                a.appendChild(mark);
+            }
+            if (onTap) a.onclick = function () { onTap(); return false; };
             return a;
         }
-        // stack = folders opened so far; the last one is on screen
-        function show(stack, all) {
+        function note(text) {
+            var p = document.createElement("p");
+            p.className = "msg";
+            p.appendChild(document.createTextNode(text));
+            box.appendChild(p);
+        }
+        function top() { document.getElementById("kt-l").scrollTop = 0; }
+        function folderKids(n, all) {
+            if (!isTrigger(n)) return n.kids;
+            return all.filter(function (x) {
+                return x !== n && !isTrigger(x) && !hidden(x) && topics(n).some(function (t) {
+                    return x.tags.indexOf(t) > -1;
+                });
+            });
+        }
+        function add(n, stack, all) {
+            var kids = folderKids(n, all);
+            if (n.url) box.appendChild(button(n.title, n.url));
+            else if (kids.length) box.appendChild(button(n.title, "", function () {
+                try { window.history.pushState({ kt: 1 }, ""); past.push(stack); } catch (e) { }
+                show(stack.concat({ title: n.title, kids: kids }), all);
+                top();
+            }, true));
+        }
+        function list(stack, all) {
             var view = stack[stack.length - 1];
+            var q = trim(find.value).toLowerCase();
             box.innerHTML = "";
+            if (q) {
+                all.filter(function (n) {
+                    for (var p = n; p; p = p.parent) if (hidden(p)) return false;
+                    return plain(n.title).toLowerCase().indexOf(q) > -1;
+                }).forEach(function (n) { add(n, stack, all); });
+                if (!box.firstChild) note("Tidak ada menu yang cocok. Coba kata lain.");
+                return;
+            }
             if (stack.length > 1) {
-                box.appendChild(button("\u2190 BACK", "", function () {
-                    show(stack.slice(0, -1), all);
-                }));
+                var back = button("\u2039 Kembali", "", function () {
+                    if (past.length) window.history.back();
+                    else { show(stack.slice(0, -1), all); top(); }
+                });
+                back.className = "btn alt back";
+                box.appendChild(back);
                 var h = document.createElement("h2");
-                h.style.color = "#fff";
-                h.appendChild(document.createTextNode(view.title.replace(/<br\s*\/?>/gi, " ")));
+                h.appendChild(document.createTextNode(plain(view.title)));
                 box.appendChild(h);
             }
             view.kids.forEach(function (n) {
-                if (hidden(n) && !view.showHidden) return;
-                var kids = n.kids;
-                if (isTrigger(n)) {
-                    kids = all.filter(function (x) {
-                        return x !== n && !isTrigger(x) && !hidden(x) && topics(n).some(function (t) {
-                            return x.tags.indexOf(t) > -1;
-                        });
-                    });
-                }
-                if (n.url) box.appendChild(button(n.title, n.url));
-                else if (kids.length) box.appendChild(button(n.title, "", function () {
-                    show(stack.concat({ title: n.title, kids: kids }), all);
-                }));
+                if (!hidden(n) || view.showHidden) add(n, stack, all);
             });
+        }
+        // stack = folders opened so far; the last one is on screen
+        function show(stack, all) {
+            current = stack;
+            find.value = "";
+            find.style.display = "block";
+            find.oninput = function () { list(current, all); };
+            window.onpopstate = function () {
+                if (past.length) { show(past.pop(), all); top(); }
+            };
+            list(stack, all);
         }
 
         function slug(t) {
