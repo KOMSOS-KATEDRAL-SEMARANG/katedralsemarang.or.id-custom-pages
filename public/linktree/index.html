@@ -1487,7 +1487,7 @@
     //     const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&t=${cacheInterval}`;
     //     // 1. REPLACE WITH YOUR DEPLOYED APPS SCRIPT WEB APP URL
     //     const APPS_SCRIPT_URL =
-    //       "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
+    //       "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
 
     //     fetch(url)
     //       .then((res) => {
@@ -1523,7 +1523,7 @@
         }
 
         const APPS_SCRIPT_URL =
-            "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
+            "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
         const cacheInterval = Math.floor(Date.now() / 60000);
         const url = `${APPS_SCRIPT_URL}?t=${cacheInterval}`;
 
@@ -2730,7 +2730,7 @@
         }
 
         var xhr = new XMLHttpRequest();
-        xhr.open("GET", "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec?t=" + Math.floor(new Date().getTime() / 60000));
+        xhr.open("GET", "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec?t=" + Math.floor(new Date().getTime() / 60000));
         xhr.onload = function () {
             if (xhr.status !== 200 || /^\s*</.test(xhr.responseText)) return fail();
             try {
