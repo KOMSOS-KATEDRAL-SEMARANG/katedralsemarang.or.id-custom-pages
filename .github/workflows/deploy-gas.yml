@@ -1,0 +1,52 @@
+name: Deploy linktree backup to Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/linktree/**", ".github/workflows/deploy-gas.yml"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install -g @google/clasp@3.4.1
+
+      - name: Prepare files
+        run: |
+          mkdir gas
+          cp public/linktree/index.html gas/index.html
+          cp public/linktree/loader.js gas/loader.html
+          cat > gas/Code.js <<'EOF'
+          function doGet(e) {
+            var isLoader = !e || e.parameter.file !== "index";
+            var content = HtmlService.createTemplateFromFile(isLoader ? "loader" : "index")
+              .getRawContent();
+            return ContentService.createTextOutput(content).setMimeType(
+              isLoader ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.TEXT
+            );
+          }
+          EOF
+          cat > gas/appsscript.json <<'EOF'
+          {
+            "timeZone": "Asia/Jakarta",
+            "runtimeVersion": "V8",
+            "webapp": { "executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS" }
+          }
+          EOF
+
+      - name: Push and deploy
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+          SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
+          cd gas
+          printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
+          clasp push -f
+          clasp update-deployment "$DEPLOYMENT_ID" -d "$GITHUB_SHA"
