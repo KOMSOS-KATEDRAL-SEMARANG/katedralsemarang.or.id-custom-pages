@@ -2547,30 +2547,44 @@
             "background:#333 url(https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png) center;" +
             "background-size:cover;text-align:center;color:#fff;font:16px/1.4 sans-serif}" +
             "#kt-l *{-webkit-box-sizing:border-box;box-sizing:border-box}" +
-            "#kt-l .in{background:rgba(0,0,0,.68);min-height:100%;padding:32px 16px}" +
-            "#kt-l .col{max-width:420px;margin:0 auto}" +
-            "#kt-l h1,#kt-l h2{color:#fff;font-family:'Playfair Display',Georgia,serif;line-height:1.25}" +
-            "#kt-l h1{font-size:26px;margin:0 0 4px}" +
-            "#kt-l .sub{font:italic 18px Georgia,serif;margin:0;color:#ffd700}" +
-            "#kt-l h2{font-size:21px;margin:4px 0 16px}" +
-            "#kt-l input{display:block;width:100%;height:46px;margin:22px 0 16px;padding:0 18px;border:0;border-radius:8px;" +
-            "background:#fff;color:#222;font-size:16px}" +
-            "#kt-l .btn{display:block;position:relative;margin:0 0 10px;padding:15px 36px;min-height:52px;" +
-            "background:#fff;border:2px solid #fff;border-radius:12px;color:#222;text-decoration:none;font-weight:bold}" +
-            "#kt-l .btn i{position:absolute;right:16px;top:50%;margin-top:-12px;font:22px/24px sans-serif;color:#777}" +
-            "#kt-l .btn:active{background:#ffe766}" +
-            "#kt-l .alt{background:transparent;color:#fff}" +
-            "#kt-l .alt:active{color:#222}" +
-            "#kt-l .back{display:inline-block;padding:10px 22px;min-height:44px}" +
+            "#kt-l .in{background:rgba(0,0,0,.6);min-height:100%;padding:70px 5% 40px}" +
+            "#kt-l .col{max-width:760px;margin:0 auto}" +
+            "#kt-l h1,#kt-l h2,#kt-l .sub{color:#fff;font-family:'Playfair Display',Georgia,serif;text-shadow:2px 2px 4px rgba(0,0,0,.7)}" +
+            "#kt-l h1{font-size:40px;text-transform:uppercase;letter-spacing:2px;line-height:1.2;margin:0 0 10px}" +
+            "#kt-l .sub{font-style:italic;font-size:32px;margin:0}" +
+            "#kt-l hr{height:3px;border:0;border-top:1px solid rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.8);background:transparent;margin:30px auto}" +
+            "#kt-l h2{font-size:29px;letter-spacing:1px;margin:0 0 22px}" +
+            "#kt-l input{display:block;width:100%;max-width:400px;height:46px;margin:0 auto 30px;padding:0 20px;border:1px solid rgba(255,255,255,.4);border-radius:30px;background:#fff;color:#222;font-size:16px}" +
+            "#kt-l .tile{display:inline-block;vertical-align:top;width:120px;margin:0 16px 30px;color:#fff;text-decoration:none}" +
+            "#kt-l .ico{display:block;width:70px;height:70px;line-height:70px;margin:0 auto 15px;border-radius:50%;background:#fff;color:#333;font-size:32px;box-shadow:0 4px 10px rgba(0,0,0,.3)}" +
+            "#kt-l .ico i{line-height:70px}" +
+            "#kt-l .label{display:block;font-size:18px;line-height:1.2;text-shadow:1px 1px 3px rgba(0,0,0,.8)}" +
+            "#kt-l .btn{display:block;position:relative;max-width:400px;margin:0 auto 15px;padding:15px 48px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:19px;text-shadow:1px 1px 2px rgba(0,0,0,.5)}" +
+            "#kt-l .btn:hover,#kt-l .btn:active{background:#966331}" +
+            "#kt-l .btn i{position:absolute;top:50%;margin-top:-10px;line-height:20px}" +
+            "#kt-l .btn .lead{left:20px}#kt-l .btn .trail{right:20px;opacity:.6;font-size:14px}" +
+            "#kt-l .back{background:transparent;color:#ddd;font-size:16px;font-weight:bold}" +
+            "#kt-l .site{position:absolute;top:25px;left:25px;margin:0;padding:10px 18px;font-size:14px}" +
+            "#kt-l .fas,#kt-l .fa-solid{font-family:'Font Awesome 6 Free';font-weight:900;font-style:normal}" +
+            "#kt-l .fab,#kt-l .fa-brands{font-family:'Font Awesome 6 Brands';font-weight:400;font-style:normal}" +
             "#kt-l a:focus,#kt-l input:focus{outline:3px solid #ffd700;outline-offset:2px}" +
-            "#kt-l .msg{padding:20px 0}"
+            "#kt-l .msg{padding:20px 0}" +
+            "@media (max-width:768px){#kt-l h1{font-size:29px}#kt-l .sub{font-size:24px}#kt-l .site{top:15px;left:15px;padding:8px 14px}" +
+            "#kt-l .tile{width:100px;margin:0 7px 20px}#kt-l .ico{width:60px;height:60px;line-height:60px;font-size:28px}#kt-l .ico i{line-height:60px}#kt-l .label{font-size:14px}}"
         ));
         document.head.appendChild(css);
+        ["https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css",
+            "https://fonts.googleapis.com/css?family=Playfair+Display:400,700,400italic"].forEach(function (url) {
+                var l = document.createElement("link");
+                l.rel = "stylesheet";
+                l.href = url;
+                document.head.appendChild(l);
+            });
         app.id = "kt-l";
-        app.innerHTML = "<div class='in'><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p>" +
+        app.innerHTML = "<div class='in'><a class='btn site' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") +
+            "href='https://katedralsemarang.or.id/'>\u2039 Website</a><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
             "<input id='kt-find' type='search' placeholder='Cari menu' aria-label='Cari menu' style='display:none'>" +
-            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div>" +
-            "<p><a class='btn alt' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") + "href='https://katedralsemarang.or.id/'>Website Katedral Semarang</a></p></div></div>";
+            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div></div></div>";
         var box = document.getElementById("kt-legacy");
         var find = document.getElementById("kt-find");
         var past = []; // earlier screens, so the phone's Back button works
@@ -2613,7 +2627,7 @@
                     key = "$" + title.toLowerCase().replace(/\s+/g, " ");
                     n = parent.map[key];
                     if (!n) {
-                        n = parent.map[key] = { title: title, url: "", tags: [], kids: [], map: {}, parent: parent === root ? null : parent };
+                        n = parent.map[key] = { icon: "", title: title, url: "", tags: [], kids: [], map: {}, parent: parent === root ? null : parent };
                         parent.kids.push(n);
                         all.push(n);
                     }
@@ -2622,6 +2636,8 @@
                         if (t && n.tags.indexOf(t) < 0) n.tags.push(t);
                     });
                     if (!n.url) n.url = safe(trim(cells[b + 2]));
+                    var ic = trim(cells[b + 4]);
+                    if (!n.icon && /^[a-z0-9 _-]+$/i.test(ic) && ic !== "empty") n.icon = ic;
                     parent = n;
                 }
             });
@@ -2638,22 +2654,42 @@
             return n.tags.indexOf("home") > -1 && !n.url && !n.kids.length && topics(n).length > 0;
         }
         function plain(t) { return String(t).replace(/<br\s*\/?>/gi, " "); }
-        function button(text, href, onTap, folder) {
-            var a = document.createElement("a");
-            a.className = "btn";
+        function plain(t) { return String(t).replace(/<br\s*\/?>/gi, " "); }
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            e.className = cls;
+            if (text) e.appendChild(document.createTextNode(text));
+            return e;
+        }
+        function icon(cls) {
+            var i = el("i", cls);
+            i.setAttribute("aria-hidden", "true");
+            return i;
+        }
+        function link(cls, href, onTap) {
+            var a = el("a", cls);
             a.href = href || "#";
             if (IN_IFRAME && href && href !== "#") {
                 a.target = "_top";
                 a.rel = "noopener noreferrer";
             }
-            a.appendChild(document.createTextNode(plain(text)));
-            if (folder) {
-                var mark = document.createElement("i");
-                mark.setAttribute("aria-hidden", "true");
-                mark.appendChild(document.createTextNode("\u203A"));
-                a.appendChild(mark);
-            }
             if (onTap) a.onclick = function () { onTap(); return false; };
+            return a;
+        }
+        function button(text, href, onTap, lead, trail) {
+            var a = link("btn", href, onTap);
+            if (lead) a.appendChild(icon(lead + " lead"));
+            a.appendChild(document.createTextNode(plain(text)));
+            if (trail) a.appendChild(icon(trail + " trail"));
+            return a;
+        }
+        // round icon with a label, like the main page
+        function tile(n, href, onTap) {
+            var a = link("tile", href, onTap);
+            var circle = el("span", "ico");
+            circle.appendChild(icon(n.icon || (isTrigger(n) ? "fas fa-tags" : "fas fa-link")));
+            a.appendChild(circle);
+            a.appendChild(el("span", "label", plain(n.title)));
             return a;
         }
         function note(text) {
@@ -2671,14 +2707,16 @@
                 });
             });
         }
-        function add(n, stack, all) {
+        function add(n, stack, all, grid) {
             var kids = folderKids(n, all);
-            if (n.url) box.appendChild(button(n.title, n.url));
-            else if (kids.length) box.appendChild(button(n.title, "", function () {
+            var open = n.url ? null : function () {
                 try { window.history.pushState({ kt: 1 }, ""); past.push(stack); } catch (e) { }
                 show(stack.concat({ title: n.title, kids: kids }), all);
                 top();
-            }, true));
+            };
+            if (!n.url && !kids.length) return;
+            box.appendChild(grid ? tile(n, n.url, open) :
+                button(n.title, n.url, open, n.icon, n.url ? "fas fa-arrow-up-right-from-square" : "fas fa-chevron-right"));
         }
         function list(stack, all) {
             var view = stack[stack.length - 1];
@@ -2693,18 +2731,16 @@
                 return;
             }
             if (stack.length > 1) {
-                var back = button("\u2039 Kembali", "", function () {
+                var back = button("Kembali", "", function () {
                     if (past.length) window.history.back();
                     else { show(stack.slice(0, -1), all); top(); }
-                });
-                back.className = "btn alt back";
+                }, "fas fa-chevron-left");
+                back.className = "btn back";
                 box.appendChild(back);
-                var h = document.createElement("h2");
-                h.appendChild(document.createTextNode(plain(view.title)));
-                box.appendChild(h);
+                box.appendChild(el("h2", "", plain(view.title)));
             }
             view.kids.forEach(function (n) {
-                if (!hidden(n) || view.showHidden) add(n, stack, all);
+                if (!hidden(n) || view.showHidden) add(n, stack, all, stack.length === 1);
             });
         }
         // stack = folders opened so far; the last one is on screen
