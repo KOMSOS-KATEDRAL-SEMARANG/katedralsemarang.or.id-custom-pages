@@ -1720,6 +1720,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
+                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
@@ -1788,6 +1789,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
+                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
@@ -1912,11 +1914,18 @@
         const manualBtn = document.getElementById("btn-manual-redirect");
         manualBtn.href = url;
         if (IN_IFRAME) {
-            manualBtn.target = "_top";
-            manualBtn.rel = "noopener noreferrer";
-        } else {
-            manualBtn.removeAttribute("target");
-            manualBtn.rel = "noopener noreferrer";
+            if (progressEl) {
+                // restart CSS animation so it plays every time
+                progressEl.style.display = "";
+                const bar = progressEl.querySelector("span");
+                if (bar) {
+                    bar.style.animation = "none";
+                    void bar.offsetWidth;
+                    bar.style.animation = "";
+                }
+            }
+            if (fallbackNote) fallbackNote.textContent = "Klik tombol di bawah untuk membuka tautan:";
+            fallbackActions.style.display = "flex";
         }
 
         const msgDiv = document.getElementById("processing-msg");
