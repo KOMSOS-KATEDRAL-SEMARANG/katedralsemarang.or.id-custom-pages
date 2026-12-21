@@ -1,52 +1,74 @@
-name: Deploy linktree backup to Apps Script
+name: Deploy GAS Backup
 
 on:
   push:
-    branches: [main]
-    paths: ["public/linktree/**", ".github/workflows/deploy-gas.yml"]
+    branches:
+      - main
+    paths:
+      - "public/**/*.html"
+      - "gas/**"
+      - ".github/workflows/deploy-gas.yml"
   workflow_dispatch:
+
+concurrency:
+  group: deploy-gas
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm install -g @google/clasp@3.4.1
+          node-version: "20"
 
-      - name: Prepare files
-        run: |
-          mkdir gas
-          cp public/linktree/index.html gas/index.html
-          cp public/linktree/loader.js gas/loader.html
-          cat > gas/Code.js <<'EOF'
-          function doGet(e) {
-            var isLoader = !e || e.parameter.file !== "index";
-            var content = HtmlService.createTemplateFromFile(isLoader ? "loader" : "index")
-              .getRawContent();
-            return ContentService.createTextOutput(content).setMimeType(
-              isLoader ? ContentService.MimeType.JAVASCRIPT : ContentService.MimeType.TEXT
-            );
-          }
-          EOF
-          cat > gas/appsscript.json <<'EOF'
-          {
-            "timeZone": "Asia/Jakarta",
-            "runtimeVersion": "V8",
-            "webapp": { "executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS" }
-          }
-          EOF
+      - name: Install clasp
+        run: npm install -g @google/clasp@2.4.2
 
-      - name: Push and deploy
+      - name: Validate secrets and write clasp credentials
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
-          SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
-          DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         run: |
-          printf '%s' "$CLASPRC_JSON" > ~/.clasprc.json
-          cd gas
-          printf '{"scriptId":"%s","rootDir":"."}' "$SCRIPT_ID" > .clasp.json
-          clasp push -f
-          clasp update-deployment "$DEPLOYMENT_ID" -d "$GITHUB_SHA"
+          test -n "$CLASPRC_JSON" || { echo "Missing repository secret: CLASPRC_JSON"; exit 1; }
+          test -n "$GAS_SCRIPT_ID" || { echo "Missing repository secret: GAS_SCRIPT_ID"; exit 1; }
+          test -n "$GAS_DEPLOYMENT_ID" || { echo "Missing repository secret: GAS_DEPLOYMENT_ID"; exit 1; }
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+          chmod 600 "$HOME/.clasprc.json"
+
+      - name: Stage GAS files (HTML only from public/)
+        env:
+          GAS_SCRIPT_ID: ${{ secrets.GAS_SCRIPT_ID }}
+        run: |
+          rm -rf gas-dist
+          mkdir -p gas-dist
+
+          cp gas/Code.gs gas-dist/Code.gs
+          cp gas/appsscript.json gas-dist/appsscript.json
+
+          (
+            cd public
+            find . -type f -name "*.html" ! -path "./backup/*" -exec cp --parents -t ../gas-dist {} +
+          )
+
+          html_count=$(find gas-dist -type f -name "*.html" | wc -l)
+          echo "Staged HTML files: $html_count"
+          test "$html_count" -gt 0 || { echo "No .html files found in public/ (excluding backup/)."; exit 1; }
+
+          jq -n --arg id "$GAS_SCRIPT_ID" '{scriptId: $id, rootDir: "."}' > gas-dist/.clasp.json
+
+          echo "Files to push to GAS:"
+          find gas-dist -type f | sort
+
+      - name: Push to Apps Script and update deployment
+        working-directory: gas-dist
+        env:
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
+        run: |
+          clasp push --force
+          clasp deploy --deploymentId "$GAS_DEPLOYMENT_ID" --description "GitHub Actions ${GITHUB_SHA::7}"
