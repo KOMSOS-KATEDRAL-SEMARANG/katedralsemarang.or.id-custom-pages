@@ -1,6 +1,10 @@
 // ES5 only, so old browsers can run it too
 (function () {
-    var BASE = "https://katedralsemarang.mkikatedral.workers.dev/linktree";
+    // Fetch index.html from wherever this loader came from (main or backup)
+    var me = document.currentScript;
+    var BASE = me && me.src
+        ? me.src.replace(/\/loader\.js.*$/, "")
+        : "https://katedralsemarang.mkikatedral.workers.dev/linktree";
     var root = document.getElementById("linktree-root");
     if (!root || root.getAttribute("data-loaded")) return;
     root.setAttribute("data-loaded", "1");
