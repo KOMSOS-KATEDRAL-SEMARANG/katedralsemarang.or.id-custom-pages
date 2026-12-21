@@ -1235,12 +1235,29 @@
     //   const SHORTENER_HOSTS = ["bit.ly", "tr.ee", "tinyurl.com", "s.id", "t.ly", "cutt.ly", "is.gd", "rb.gy", "shorturl.at", "ow.ly"];
 
     const MAX_LEVELS = 6; // Supports up to 6 folders deep automatically
+    const CANONICAL_BASE = "https://katedralsemarang.or.id/linktree/";
+    const IN_IFRAME = (() => {
+        try { return window.top !== window.self; } catch (e) { return true; }
+    })();
+    const IS_GAS = Boolean(
+        window.google &&
+        google.script &&
+        google.script.url &&
+        typeof google.script.url.getLocation === "function"
+    );
+    const RESERVED_ROUTE_KEYS = [
+        "page", "legacy", "testgas", "preview", "elementor-preview",
+        "fbclid", "gclid", "src", "ref",
+        "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"
+    ];
+    let gasLocation = null;
+
     // ---- Security helpers: spreadsheet content is treated as untrusted ----
     // Only normal web/contact links may be opened (blocks javascript:, data:, etc.)
     function safeUrl(u) {
         if (!u) return "";
         try {
-            const x = new URL(u, window.location.href);
+            const x = new URL(u, IN_IFRAME ? CANONICAL_BASE : window.location.href);
             return ["https:", "http:", "mailto:", "tel:"].includes(x.protocol)
                 ? x.href
                 : "";
@@ -1264,6 +1281,37 @@
         } catch (e) {
             return t;
         }
+    }
+    // Reads ?slug even when tracking params or ?page=linktree come first
+    function extractRouteFromSearch(searchStr) {
+        const raw = String(searchStr || "").replace(/^\?/, "");
+        if (!raw) return "";
+        const pairs = raw.split("&");
+        for (let i = 0; i < pairs.length; i++) {
+            if (!pairs[i]) continue;
+            const eq = pairs[i].indexOf("=");
+            const key = safeDecode((eq === -1 ? pairs[i] : pairs[i].slice(0, eq)).replace(/\+/g, " ")).trim();
+            const val = eq === -1 ? "" : safeDecode(pairs[i].slice(eq + 1).replace(/\+/g, " "));
+            if (key && val === "" && !RESERVED_ROUTE_KEYS.includes(key.toLowerCase())) {
+                return key;
+            }
+        }
+        return "";
+    }
+    function getGasLocation() {
+        if (!IS_GAS) return Promise.resolve(null);
+        return new Promise((resolve) => {
+            const timer = setTimeout(() => resolve(null), 2000);
+            try {
+                google.script.url.getLocation((loc) => {
+                    clearTimeout(timer);
+                    resolve(loc || null);
+                });
+            } catch (e) {
+                clearTimeout(timer);
+                resolve(null);
+            }
+        });
     }
     let redirecting = false; // stops double-taps from queuing several redirects
 
@@ -1330,9 +1378,17 @@
         return "#";
     }
     function decorateLink(a, n) {
-        a.href = nodeHref(n);
+        const href = nodeHref(n);
         if (n.url) {
-            a.rel = isChatOnly(n) ? "nofollow noopener" : "noopener";
+            a.href = href;
+            a.rel = isChatOnly(n) ? "nofollow noopener noreferrer" : "noopener noreferrer";
+            if (IN_IFRAME) a.target = "_top";
+        } else if (IN_IFRAME && href.startsWith("?")) {
+            a.href = CANONICAL_BASE + href;
+            a.target = "_top";
+            a.rel = "noopener noreferrer";
+        } else {
+            a.href = href;
         }
     }
     // let Ctrl/Cmd/Shift/middle-click open the real address in a new tab
@@ -1343,6 +1399,7 @@
     }
     // Machine-readable list of the main buttons (rendered once the sheet has loaded)
     function injectItemList() {
+        if (IN_IFRAME) return;
         const items = visible(roots).filter((n) => n.url || n.children.length);
         if (!items.length || document.getElementById("kt-itemlist")) return;
         const data = {
@@ -1430,7 +1487,7 @@
     //     const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&t=${cacheInterval}`;
     //     // 1. REPLACE WITH YOUR DEPLOYED APPS SCRIPT WEB APP URL
     //     const APPS_SCRIPT_URL =
-    //       "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
+    //       "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
 
     //     fetch(url)
     //       .then((res) => {
@@ -1458,19 +1515,28 @@
 
     // 2. FETCH DATA FROM GOOGLE SHEETS & APP SCRIPT
     function initLinktree() {
+        if (IN_IFRAME) {
+            document.querySelectorAll(".katedral-floating-back").forEach((el) => {
+                el.target = "_top";
+                el.rel = "noopener noreferrer";
+            });
+        }
+
         const APPS_SCRIPT_URL =
-            "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec";
+            "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
         const cacheInterval = Math.floor(Date.now() / 60000);
         const url = `${APPS_SCRIPT_URL}?t=${cacheInterval}`;
 
-        fetch(url)
-            .then((res) => {
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                return res.text();
-            })
-            .then((text) => {
+        const csvPromise = fetch(url).then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.text();
+        });
+
+        Promise.all([csvPromise, getGasLocation()])
+            .then(([text, loc]) => {
                 if (/^\s*</.test(text))
                     throw new Error("Apps Script did not return CSV");
+                gasLocation = loc;
                 const rows = parseCSV(text).slice(1);
 
                 buildTree(rows);
@@ -1478,11 +1544,13 @@
                 applyRouting();
 
                 // Hash links typed/pasted while the page is already open
-                window.addEventListener("hashchange", () => {
-                    if (!window.location.hash) return;
-                    navStack = [];
-                    applyRouting();
-                });
+                if (!IS_GAS) {
+                    window.addEventListener("hashchange", () => {
+                        if (!window.location.hash) return;
+                        navStack = [];
+                        applyRouting();
+                    });
+                }
             })
             .catch((err) => {
                 console.error("Error loading spreadsheet:", err);
@@ -1533,15 +1601,29 @@
 
     // 3. ROUTING LOGIC (Tag vs Path)
     function clearQuery() {
+        if (IS_GAS) return;
         // clears both ?param and #param so a reload does not re-trigger the route
-        if (window.location.search || window.location.hash)
-            history.replaceState(null, "", window.location.pathname);
+        try {
+            if (window.location.search || window.location.hash)
+                history.replaceState(null, "", window.location.pathname);
+        } catch (e) { }
     }
 
     // Route text from the URL: ?param wins, otherwise #param
     // (linktree?tag  and  linktree#tag  behave the same)
     function getRouteQuery() {
-        const fromSearch = safeDecode(window.location.search.substring(1));
+        if (IS_GAS && gasLocation) {
+            const params = gasLocation.parameter || {};
+            const keys = Object.keys(params);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                if (params[k] === "" && !RESERVED_ROUTE_KEYS.includes(k.toLowerCase())) {
+                    return k;
+                }
+            }
+            return String(gasLocation.hash || "").replace(/^#/, "");
+        }
+        const fromSearch = extractRouteFromSearch(window.location.search);
         if (fromSearch) return fromSearch;
         return safeDecode(window.location.hash.substring(1));
     }
@@ -1562,16 +1644,10 @@
     }
 
     function applyRouting() {
-        let query = getRouteQuery()
-            .split("&")[0] // ?tag&fbclid=... -> tag
+        const query = getRouteQuery()
             .replace(/\/$/, "")
             .trim();
-        // key=value params (e.g. menu=..., fbclid=...) are not linktree links: ignore and clean the URL
-        if (query.includes("=")) {
-            query = "";
-            clearQuery();
-        }
-        if (!query || slug(query) === "home" || slug(query) === "hidden") {
+        if (!query || query.includes("=") || slug(query) === "home" || slug(query) === "hidden") {
             renderCurrentPath();
             return;
         }
@@ -1756,7 +1832,9 @@
 
     // ---- SHARE ----
     function shareUrl(n) {
-        const base = window.location.origin + window.location.pathname;
+        const base = IN_IFRAME
+            ? CANONICAL_BASE
+            : window.location.origin + window.location.pathname;
         const tag = topicTags(n)[0];
         if (tag) {
             const owners = nodesWithTags([tag], null, true);
@@ -1831,13 +1909,32 @@
         document.getElementById("dynamic-list").style.display = "none";
         document.getElementById("no-data-msg").style.display = "none";
 
-        // HIDE FALLBACK BUTTONS ON NEW CLICK AND SET THE TARGET URL
-        document.getElementById("kt-fallback-actions").style.display = "none";
-        document.getElementById("btn-manual-redirect").href = url;
+        const manualBtn = document.getElementById("btn-manual-redirect");
+        manualBtn.href = url;
+        if (IN_IFRAME) {
+            manualBtn.target = "_top";
+            manualBtn.rel = "noopener noreferrer";
+        } else {
+            manualBtn.removeAttribute("target");
+            manualBtn.rel = "noopener noreferrer";
+        }
 
         const msgDiv = document.getElementById("processing-msg");
         msgDiv.style.display = "block";
-        document.getElementById("processing-event-name").innerText = title;
+        document.getElementById("processing-event-name").innerText = cleanTitle(title);
+
+        const progressEl = msgDiv.querySelector(".kt-progress");
+        const fallbackActions = document.getElementById("kt-fallback-actions");
+        const fallbackNote = fallbackActions.querySelector("p");
+        if (IN_IFRAME) {
+            if (progressEl) progressEl.style.display = "none";
+            if (fallbackNote) fallbackNote.textContent = "Klik tombol di bawah untuk membuka tautan:";
+            fallbackActions.style.display = "flex";
+        } else {
+            if (progressEl) progressEl.style.display = "";
+            if (fallbackNote) fallbackNote.textContent = "Tidak dialihkan secara otomatis?";
+            fallbackActions.style.display = "none";
+        }
 
         if (activeViewId !== "view-dynamic") switchView("view-dynamic");
 
@@ -1846,7 +1943,7 @@
         const myToken = ++probeToken;
         const startedAt = performance.now();
         let resultAt = null;
-        renderStatus(null, url, title); // <-- Add 'title' as the 3rd parameter
+        renderStatus(null, url, title);
         Promise.race([
             checkConnection(url, startedAt + CHECK_BUDGET_MS),
             new Promise((r) =>
@@ -1855,7 +1952,7 @@
         ]).then((result) => {
             if (myToken !== probeToken) return;
             resultAt = performance.now() - startedAt;
-            renderStatus(result, url, title); // <-- Add 'title' as the 3rd parameter
+            renderStatus(result, url, title);
         });
 
         // Measure how busy the device is. Starts after the view fade (~350ms) so the
@@ -1876,20 +1973,22 @@
 
         // Redirect once the minimum time has passed AND the result has been on screen
         // for ~700ms (or the check gave up, which is at most ~2.7s).
-        const go = () => {
-            if (myToken !== probeToken) return;
-            const elapsed = performance.now() - startedAt;
-            const target =
-                resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
-            if (elapsed >= target) {
-                window.location.href = url;
-                // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
-                document.getElementById("kt-fallback-actions").style.display = "flex";
-            } else {
-                setTimeout(go, 100);
-            }
-        };
-        setTimeout(go, 1500);
+        if (!IN_IFRAME) {
+            const go = () => {
+                if (myToken !== probeToken) return;
+                const elapsed = performance.now() - startedAt;
+                const target =
+                    resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
+                if (elapsed >= target) {
+                    window.location.href = url;
+                    // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
+                    fallbackActions.style.display = "flex";
+                } else {
+                    setTimeout(go, 100);
+                }
+            };
+            setTimeout(go, 1500);
+        }
     }
 
     // ---- Connection check to the destination server ----
@@ -2039,6 +2138,8 @@
             title ||
             host.replace("www.", "").split(".")[0].charAt(0).toUpperCase() +
             host.replace("www.", "").split(".")[0].slice(1);
+        const safeName = safeText(cleanTitle(friendlyName));
+        const safeHost = safeText(host);
 
         let dot = "",
             text = "",
@@ -2046,27 +2147,27 @@
         switch (result.state) {
             case "good":
                 dot = "good";
-                text = `Koneksi ke ${friendlyName} lancar (${result.ms} ms)`;
+                text = `Koneksi ke ${safeName} lancar (${result.ms} ms)`;
                 break;
             case "ok":
                 dot = "ok";
-                text = `Koneksi ke ${friendlyName} stabil (${result.ms} ms)`;
+                text = `Koneksi ke ${safeName} stabil (${result.ms} ms)`;
                 break;
             case "slow":
                 dot = "slow";
                 // User-friendly slow connection message
                 if (busy) {
                     // slow connection AND busy device: one combined message
-                    text = `Koneksi kurang stabil dan perangkat Anda sedang sibuk. Menampilkan data dari ${friendlyName} mungkin akan memakan waktu cukup lama...`;
+                    text = `Koneksi kurang stabil dan perangkat Anda sedang sibuk. Menampilkan data dari ${safeName} mungkin akan memakan waktu cukup lama...`;
                 } else {
                     text = result.timedOut
-                        ? `Koneksi sepertinya kurang stabil. Menampilkan data dari ${friendlyName} mungkin akan sedikit lebih lama...`
-                        : `Koneksi ke ${friendlyName} agak lambat (${result.ms} ms). Mohon tunggu sebentar...`;
+                        ? `Koneksi sepertinya kurang stabil. Menampilkan data dari ${safeName} mungkin akan sedikit lebih lama...`
+                        : `Koneksi ke ${safeName} agak lambat (${result.ms} ms). Mohon tunggu sebentar...`;
                 }
                 break;
             case "server-down":
                 dot = "bad";
-                text = `Layanan ${friendlyName} sedang tidak dapat dijangkau.`;
+                text = `Layanan ${safeName} sedang tidak dapat dijangkau.`;
                 break;
             case "no-internet":
                 dot = "bad";
@@ -2082,7 +2183,7 @@
         }
 
         // Change "Diperiksa ke" to a softer technical detail for the subtext
-        if (result.note === "probe") extra += `<small>Rute server: ${host}</small>`;
+        if (result.note === "probe") extra += `<small>Rute server: ${safeHost}</small>`;
 
         // Bonus hint, only on browsers that expose it (Chrome/Android)
         const c = navigator.connection;
@@ -2093,7 +2194,7 @@
         // Busy device with a healthy connection: add a separate hint line
         let devLine = "";
         if (busy && (result.state === "good" || result.state === "ok"))
-            devLine = `<span class="kt-devline"><span class="kt-dot slow"></span>Perangkat Anda sedang sibuk, menampilkan data dari ${friendlyName} mungkin terasa lebih lambat. Tutup aplikasi lain jika perlu.</span>`;
+            devLine = `<span class="kt-devline"><span class="kt-dot slow"></span>Perangkat Anda sedang sibuk, menampilkan data dari ${safeName} mungkin terasa lebih lambat. Tutup aplikasi lain jika perlu.</span>`;
 
         el.innerHTML = `<span class="kt-dot ${dot}"></span>${text}${devLine}${extra}`;
     }
@@ -2324,7 +2425,7 @@
         const continueBtn = document.getElementById("modal-continue-btn");
         let span = document.getElementById("nama-layanan");
 
-        span.textContent = title;
+        span.textContent = cleanTitle(title);
         modal.style.display = "flex";
         setTimeout(() => modal.classList.add("show"), 10); // Delay for animation
 
@@ -2414,6 +2515,15 @@
         catch (e) { if (e.name === "SyntaxError") old = true; }
         if (!old && !/[?&#]legacy\b/.test(location.href)) return;
 
+        var IN_IFRAME = true;
+        try { IN_IFRAME = window.top !== window.self; } catch (e) { }
+        var IS_GAS = !!(window.google && google.script && google.script.url && google.script.url.getLocation);
+        var RESERVED_KEYS = {
+            page: 1, legacy: 1, testgas: 1, preview: 1, "elementor-preview": 1,
+            fbclid: 1, gclid: 1, src: 1, ref: 1,
+            utm_source: 1, utm_medium: 1, utm_campaign: 1, utm_content: 1, utm_term: 1
+        };
+
         var app = document.getElementById("katedral-linktree-app");
         if (!app) return;
         app.className = "";
@@ -2435,7 +2545,7 @@
         app.id = "kt-l";
         app.innerHTML = "<div class='in'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
             "<div id='kt-legacy'>Memuat data...</div>" +
-            "<p><a class='btn' href='https://katedralsemarang.or.id/'>Website Katedral Semarang</a></p></div>";
+            "<p><a class='btn' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") + "href='https://katedralsemarang.or.id/'>Website Katedral Semarang</a></p></div>";
         var box = document.getElementById("kt-legacy");
 
         function fail() {
@@ -2502,6 +2612,10 @@
             var a = document.createElement("a");
             a.className = "btn";
             a.href = href || "#";
+            if (IN_IFRAME && href && href !== "#") {
+                a.target = "_top";
+                a.rel = "noopener noreferrer";
+            }
             a.appendChild(document.createTextNode(text.replace(/<br\s*\/?>/gi, " ")));
             if (onTap) a.onclick = function () { onTap(); document.getElementById("kt-l").scrollTop = 0; return false; };
             return a;
@@ -2539,12 +2653,36 @@
         function slug(t) {
             return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
         }
-        // ?tag, #tag and ?folder/sub-folder links, same rules as the normal page
-        function route(tree) {
-            var raw = location.search.substring(1) || location.hash.substring(1);
+        function extractLegacyQuery(gasLoc) {
+            var i, eq, k, v, keys, raw, pairs;
+            if (IS_GAS && gasLoc) {
+                var params = gasLoc.parameter || {};
+                keys = Object.keys(params);
+                for (i = 0; i < keys.length; i++) {
+                    k = keys[i];
+                    if (params[k] === "" && !RESERVED_KEYS[k.toLowerCase()]) return k;
+                }
+                return String(gasLoc.hash || "").replace(/^#/, "");
+            }
+            raw = location.search.substring(1);
+            if (raw) {
+                pairs = raw.split("&");
+                for (i = 0; i < pairs.length; i++) {
+                    if (!pairs[i]) continue;
+                    eq = pairs[i].indexOf("=");
+                    k = eq === -1 ? pairs[i] : pairs[i].slice(0, eq);
+                    v = eq === -1 ? "" : pairs[i].slice(eq + 1);
+                    try { k = decodeURIComponent(k.replace(/\+/g, " ")); } catch (e) { }
+                    if (v === "" && !RESERVED_KEYS[k.toLowerCase()]) return k;
+                }
+            }
+            raw = location.hash.substring(1);
             try { raw = decodeURIComponent(raw); } catch (e) { }
-            var q = raw.split("&").filter(function (p) { return p !== "legacy"; })[0] || "";
-            q = trim(q.replace(/\/$/, ""));
+            return raw;
+        }
+        // ?tag, #tag and ?folder/sub-folder links, same rules as the normal page
+        function route(tree, gasLoc) {
+            var q = trim(extractLegacyQuery(gasLoc).replace(/\/$/, ""));
             var stack = [{ title: "", kids: tree.roots }], all = tree.all;
             function done() { show(stack, all); }
             function open(node) {
@@ -2559,7 +2697,13 @@
                     })
                 });
                 done();
-                if (node.url) window.location.replace(node.url);
+                if (node.url) {
+                    if (IN_IFRAME) {
+                        box.insertBefore(button("Buka " + node.title, node.url), box.firstChild);
+                    } else {
+                        window.location.replace(node.url);
+                    }
+                }
             }
             if (!q || q.indexOf("=") > -1 || slug(q) === "home" || slug(q) === "hidden") return done();
 
@@ -2586,12 +2730,22 @@
         }
 
         var xhr = new XMLHttpRequest();
-        xhr.open("GET", "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec?t=" + Math.floor(new Date().getTime() / 60000));
+        xhr.open("GET", "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec?t=" + Math.floor(new Date().getTime() / 60000));
         xhr.onload = function () {
             if (xhr.status !== 200 || /^\s*</.test(xhr.responseText)) return fail();
             try {
                 var tree = build(parseCSV(xhr.responseText).slice(1));
-                route(tree);
+                if (IS_GAS) {
+                    var routed = false;
+                    var locTimer = setTimeout(function () {
+                        if (!routed) { routed = true; route(tree, null); }
+                    }, 2000);
+                    google.script.url.getLocation(function (loc) {
+                        if (!routed) { routed = true; clearTimeout(locTimer); route(tree, loc); }
+                    });
+                } else {
+                    route(tree, null);
+                }
             } catch (e) { fail(); }
         };
         xhr.onerror = fail;

@@ -1,6 +1,5 @@
 // ES5 only, so old browsers can run it too
 (function () {
-    // Fetch index.html from wherever this loader came from (main or backup)
     var me = document.currentScript;
     var BASE = me && me.src
         ? me.src.replace(/\/loader\.js.*$/, "")
@@ -9,11 +8,27 @@
     if (!root || root.getAttribute("data-loaded")) return;
     root.setAttribute("data-loaded", "1");
 
+    function fallbackAlreadyActive() {
+        return !!(
+            root.getAttribute("data-fallback") === "1" ||
+            document.querySelector('iframe[title="Linktree Katedral Semarang"]')
+        );
+    }
+
+    function isInsideNoscript(el) {
+        var p = el.parentNode;
+        while (p) {
+            if (p.tagName && p.tagName.toLowerCase() === "noscript") return true;
+            p = p.parentNode;
+        }
+        return false;
+    }
+
     function showHelp(reason, cause) {
+        if (window.console) console.error("[linktree]", reason);
         var box = document.getElementById("linktree-cause");
         if (box) box.textContent = "Kemungkinan penyebab: " + (cause ||
             "halaman tidak dapat diproses, mungkin browser versi lama.") + " (" + reason + ")";
-        if (window.console) console.error("[linktree]", reason);
         var help = document.getElementById("linktree-help");
         if (help) {
             help.style.webkitAnimation = help.style.animation = "none";
@@ -21,9 +36,14 @@
         } else {
             root.textContent = "Gagal memuat Linktree. Silakan muat ulang halaman.";
         }
+        if (typeof window.__ktTriggerGasFallback === "function") {
+            window.__ktTriggerGasFallback();
+        }
     }
 
     function mount(html) {
+        if (fallbackAlreadyActive()) return;
+
         var doc = new DOMParser().parseFromString(html, "text/html");
         var app = doc.getElementById("katedral-linktree-app");
         if (!app) return showHelp("isi salah", "server mengirim halaman yang keliru.");
@@ -32,6 +52,7 @@
             Array.prototype.forEach.call(doc.querySelectorAll(selector), fn);
         };
         each('link[rel="stylesheet"][href]', function (link) {
+            if (isInsideNoscript(link)) return;
             var copy = document.importNode(link, true);
             copy.media = "all";
             copy.removeAttribute("onload");
@@ -61,10 +82,17 @@
 
     var xhr = new XMLHttpRequest();
     xhr.open("GET", BASE + "/index.html?v=" + Math.floor(new Date().getTime() / 300000));
+    xhr.timeout = 6000;
     xhr.onload = function () {
+        if (fallbackAlreadyActive()) return;
         if (xhr.status !== 200) return showHelp("HTTP " + xhr.status, "server Linktree sedang bermasalah.");
         try { mount(xhr.responseText); } catch (e) { showHelp(e); }
     };
-    xhr.onerror = function () { showHelp("jaringan", "koneksi terputus, atau pemblokir iklan/jaringan memblokir server."); };
+    xhr.ontimeout = function () {
+        showHelp("timeout", "server Linktree terlalu lama merespons.");
+    };
+    xhr.onerror = function () {
+        showHelp("jaringan", "koneksi terputus, atau pemblokir iklan/jaringan memblokir server.");
+    };
     xhr.send();
 })();
