@@ -1,7 +1,14 @@
 {
   "ExpandedNodes": [
-    ""
+    "",
+    "\\.github",
+    "\\.github\\workflows",
+    "\\gas",
+    "\\public",
+    "\\public\\linktree",
+    "\\public\\pengumuman",
+    "\\src"
   ],
-  "SelectedNode": "\\D:\\katedralsemarang.or.id-custom-pages",
+  "SelectedNode": "\\public\\linktree\\index.html",
   "PreviewInSolutionExplorer": false
 }
