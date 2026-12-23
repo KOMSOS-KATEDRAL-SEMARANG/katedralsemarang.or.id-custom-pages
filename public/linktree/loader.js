@@ -26,6 +26,13 @@
 
     function showHelp(reason, cause) {
         if (window.console) console.error("[linktree]", reason);
+        var fallback =
+            (window.__ktFallback && window.__ktFallback.linktree) ||
+            window.__ktTriggerGasFallback;
+        if (typeof fallback === "function") {
+            fallback();
+            return;
+        }
         var box = document.getElementById("linktree-cause");
         if (box) box.textContent = "Kemungkinan penyebab: " + (cause ||
             "halaman tidak dapat diproses, mungkin browser versi lama.") + " (" + reason + ")";
@@ -35,9 +42,6 @@
             help.style.visibility = "visible";
         } else {
             root.textContent = "Gagal memuat Linktree. Silakan muat ulang halaman.";
-        }
-        if (typeof window.__ktTriggerGasFallback === "function") {
-            window.__ktTriggerGasFallback();
         }
     }
 
@@ -94,5 +98,9 @@
     xhr.onerror = function () {
         showHelp("jaringan", "koneksi terputus, atau pemblokir iklan/jaringan memblokir server.");
     };
-    xhr.send();
+    try {
+        xhr.send();
+    } catch (e) {
+        showHelp(e, "koneksi ke server Linktree gagal.");
+    }
 })();

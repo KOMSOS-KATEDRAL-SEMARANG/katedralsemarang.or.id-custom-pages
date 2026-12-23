@@ -119,12 +119,16 @@
     }
 
     .modal-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         padding: 10px 20px;
         border: none;
         border-radius: 20px;
         cursor: pointer;
         font-weight: bold;
         font-size: 0.9rem;
+        text-decoration: none;
         transition: all 0.2s ease;
     }
 
@@ -1236,9 +1240,9 @@
                 <button class="modal-btn btn-cancel" onclick="closeModal()">
                     Batal
                 </button>
-                <button id="modal-continue-btn" class="modal-btn btn-continue">
+                <a id="modal-continue-btn" href="#" class="modal-btn btn-continue">
                     Lanjutkan
-                </button>
+                </a>
             </div>
         </div>
     </div>
@@ -1753,7 +1757,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
-                    //if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
+                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
@@ -1822,7 +1826,7 @@
                 a.style.setProperty("--i", idx);
                 a.onclick = (e) => {
                     if (!isPlainClick(e)) return;
-                    //if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
+                    if (IN_IFRAME && child.url && !isChatOnly(child)) return; // let target="_top" open immediately
                     e.preventDefault();
                     handleNodeClick(child);
                 };
@@ -2022,6 +2026,13 @@
             const target =
                 resultAt === null ? Infinity : Math.max(1500, resultAt + 700);
             if (elapsed >= target) {
+                // Inside a sandboxed iframe, top navigation needs a direct click
+                // and navigating the iframe itself is blocked by X-Frame-Options.
+                if (IN_IFRAME) {
+                    if (progressEl) progressEl.style.display = "none";
+                    fallbackActions.style.display = "flex";
+                    return;
+                }
                 window.location.href = url;
                 // SHOW FALLBACK BUTTONS IF PAGE DOESN'T UNLOAD
                 fallbackActions.style.display = "flex";
@@ -2394,6 +2405,7 @@
             a.style.setProperty("--i", Math.min(idx, 8));
             a.onclick = (ev) => {
                 if (!isPlainClick(ev)) return;
+                if (IN_IFRAME && n.url && !isChatOnly(n)) return; // let target="_top" open immediately
                 ev.preventDefault();
                 openSearchResult(n);
             };
@@ -2468,13 +2480,29 @@
         const modal = document.getElementById("chat-only-modal");
         const continueBtn = document.getElementById("modal-continue-btn");
         let span = document.getElementById("nama-layanan");
+        const safe = safeUrl(url);
 
         span.textContent = cleanTitle(title);
         modal.style.display = "flex";
         setTimeout(() => modal.classList.add("show"), 10); // Delay for animation
 
+        if (safe) {
+            continueBtn.href = safe;
+            continueBtn.rel = "nofollow noopener noreferrer";
+            if (IN_IFRAME) continueBtn.target = "_top";
+            else continueBtn.removeAttribute("target");
+        } else {
+            continueBtn.href = "#";
+            continueBtn.removeAttribute("target");
+        }
+
         // Pass data to continue button
-        continueBtn.onclick = function () {
+        continueBtn.onclick = function (e) {
+            if (IN_IFRAME && safe) {
+                closeModal();
+                return; // let <a target="_top"> navigate immediately with user activation
+            }
+            if (e) e.preventDefault();
             closeModal();
             processRedirect(title, url);
         };

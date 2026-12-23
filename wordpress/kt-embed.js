@@ -5,14 +5,14 @@
   var WORKER = "https://katedralsemarang.mkikatedral.workers.dev/";
   var WAIT = 12000;
   var FORCE_GAS = false; // true = every page uses GAS
-  // page: [root id used by loader.js, element that proves the page loaded]
+  // page: [root id used by loader.js, element that proves the page loaded, attribute set synchronously by loader.js]
   var PAGES = {
-    linktree: ["linktree-root", "katedral-linktree-app"],
-    "majalah-berkat": ["majalah-berkat-root", "komsos-app"],
-    "natal-2026-new": ["natal-2026-new-root", "hut98-app"],
-    pengumuman: ["pengumuman-root", "komsos-app"],
-    pernikahan: ["pernikahan-widget-root", "pp-app"],
-    "teks-misa": ["misa-widget-root", "buku-misa-container"],
+    linktree: ["linktree-root", "katedral-linktree-app", "data-loaded"],
+    "majalah-berkat": ["majalah-berkat-root", "komsos-app", "data-majalah-loaded"],
+    "natal-2026-new": ["natal-2026-new-root", "hut98-app", "data-natal-loaded"],
+    pengumuman: ["pengumuman-root", "komsos-app", "data-pengumuman-loaded"],
+    pernikahan: ["pernikahan-widget-root", "pp-app", "data-misa-loaded"],
+    "teks-misa": ["misa-widget-root", "buku-misa-container", "data-misa-loaded"],
   };
   if (/elementor-preview=/.test(location.search)) return;
 
@@ -92,7 +92,8 @@
     var frame,
       done = false,
       poll,
-      timer;
+      timer,
+      loadCheck;
 
     var version = modern ? "normal" : "legacy";
     setDot("loading", name);
@@ -227,6 +228,7 @@
       done = true;
       clearInterval(poll);
       clearTimeout(timer);
+      clearTimeout(loadCheck);
       setDot("gas", name + ", " + version);
       // Preserve body/root background before renaming root.id breaks :has(#...-root)
       pageBg = getPageBg() || pageBg;
@@ -249,6 +251,7 @@
       return gas();
 
     if (!modern) {
+      var workerReady = false;
       timer = setTimeout(gas, WAIT);
       window.addEventListener("message", function (e) {
         if (
@@ -256,20 +259,38 @@
           e.source === frame.contentWindow &&
           e.data === "natal-ready"
         ) {
+          workerReady = true;
           clearTimeout(timer);
+          clearTimeout(loadCheck);
           if (!done) setDot("worker", name + ", " + version);
           ready();
         }
       });
-      return show(
+      show(
         WORKER +
           name +
           "/legacy.html" +
           (query.length ? "?" + query.join("&") : "") +
           hash,
       );
+      if (frame) {
+        frame.onerror = function () {
+          if (!workerReady && !done) gas();
+        };
+        frame.onload = function () {
+          if (!workerReady && !done) {
+            clearTimeout(loadCheck);
+            loadCheck = setTimeout(function () {
+              if (!workerReady && !done) gas();
+            }, 250);
+          }
+        };
+      }
+      return;
     }
 
+    window.__ktFallback = window.__ktFallback || {};
+    window.__ktFallback[name] = gas;
     if (name === "linktree") window.__ktTriggerGasFallback = gas;
     var began = new Date().getTime();
     poll = setInterval(function () {
@@ -278,7 +299,7 @@
         setDot("worker", name + ", " + version);
         ready();
       } else if (
-        /Gagal memuat/.test(root.textContent) ||
+        /gagal memuat|gagal dimuat/i.test(root.textContent) ||
         new Date().getTime() - began > WAIT
       )
         gas();
@@ -287,6 +308,14 @@
     s.src = WORKER + name + "/loader.js";
     s.setAttribute("data-no-optimize", "1");
     s.onerror = gas;
+    s.onload = function () {
+      if (
+        !done &&
+        !root.getAttribute(cfg[2]) &&
+        !root.querySelector("#" + cfg[1])
+      )
+        gas();
+    };
     document.body.appendChild(s);
   }
 

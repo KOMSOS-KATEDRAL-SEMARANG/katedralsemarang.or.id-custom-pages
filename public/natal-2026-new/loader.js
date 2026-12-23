@@ -29,6 +29,15 @@
 
   const abs = (u) => new URL(u, BASE + "/").href;
 
+  const triggerGas = () => {
+    const fn = window.__ktFallback && window.__ktFallback["natal-2026-new"];
+    if (typeof fn === "function") {
+      fn();
+      return true;
+    }
+    return false;
+  };
+
   async function init() {
     const root = document.getElementById(ROOT_ID);
     if (!root) return;
@@ -66,6 +75,7 @@
         } catch (_) {}
       } catch (err) {
         console.error(TAG, "gagal memuat widget:", err);
+        if (triggerGas()) return;
         root.textContent =
           "Gagal memuat jadwal Natal & Tahun Baru. Silakan muat ulang halaman.";
         root.dataset.natalLoaded = "0";
@@ -104,6 +114,7 @@
     const widget = doc.getElementById(WIDGET_ID);
     if (!widget) {
       console.error(TAG, `#${WIDGET_ID} tidak ditemukan di index.html`);
+      if (triggerGas()) return;
       root.dataset.natalLoaded = "0";
       return;
     }

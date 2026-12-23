@@ -4,6 +4,15 @@
   const root = document.getElementById("pengumuman-root");
   if (!root) return;
 
+  const triggerGas = () => {
+    const fn = window.__ktFallback && window.__ktFallback.pengumuman;
+    if (typeof fn === "function") {
+      fn();
+      return true;
+    }
+    return false;
+  };
+
   // Prevent double initialisation if the embed is included twice
   if (root.dataset.pengumumanLoaded === "1") return;
   root.dataset.pengumumanLoaded = "1";
@@ -26,6 +35,7 @@
       } catch (_) {}
     } catch (err) {
       console.error("[pengumuman] gagal memuat widget:", err);
+      if (triggerGas()) return;
       root.textContent = "Gagal memuat Pengumuman. Silakan muat ulang halaman.";
       return;
     }
@@ -58,6 +68,7 @@
   const widget = doc.getElementById("komsos-app");
   if (!widget) {
     console.error("[pengumuman] #komsos-app tidak ditemukan di index.html");
+    triggerGas();
     return;
   }
   root.replaceChildren(document.importNode(widget, true));

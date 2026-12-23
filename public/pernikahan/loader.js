@@ -3,6 +3,15 @@
   const root = document.getElementById("pernikahan-widget-root");
   if (!root) return;
 
+  const triggerGas = () => {
+    const fn = window.__ktFallback && window.__ktFallback.pernikahan;
+    if (typeof fn === "function") {
+      fn();
+      return true;
+    }
+    return false;
+  };
+
   // Prevent double initialisation if the embed is included twice
   if (root.dataset.misaLoaded === "1") return;
   root.dataset.misaLoaded = "1";
@@ -76,6 +85,7 @@
     }
   } catch (err) {
     console.error("[pernikahan] Gagal memuat Pengumuman Pernikahan:", err);
+    if (triggerGas()) return;
     root.innerHTML = `
       <div style="text-align:center; padding:24px; background:#f7f5f0; border-radius:8px;">
         <p style="color:#5f3f1f; margin-bottom:12px;">Gagal memuat Pengumuman Pernikahan</p>

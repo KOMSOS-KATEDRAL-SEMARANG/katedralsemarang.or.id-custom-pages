@@ -3,6 +3,15 @@
   const root = document.getElementById("misa-widget-root");
   if (!root) return;
 
+  const triggerGas = () => {
+    const fn = window.__ktFallback && window.__ktFallback["teks-misa"];
+    if (typeof fn === "function") {
+      fn();
+      return true;
+    }
+    return false;
+  };
+
   // Prevent double initialisation if the embed is included twice
   if (root.dataset.misaLoaded === "1") return;
   root.dataset.misaLoaded = "1";
@@ -74,6 +83,7 @@
     }
   } catch (err) {
     console.error("[teks-misa] Gagal memuat Teks Misa:", err);
+    if (triggerGas()) return;
     root.innerHTML = `
       <div style="text-align:center; padding:24px; background:#f7f5f0; border-radius:8px;">
         <p style="color:#5f3f1f; margin-bottom:12px;">Teks Misa gagal dimuat.</p>

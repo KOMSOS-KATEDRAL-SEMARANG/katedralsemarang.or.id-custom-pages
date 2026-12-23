@@ -5,6 +5,15 @@
   const root = document.getElementById("majalah-berkat-root");
   if (!root) return;
 
+  const triggerGas = () => {
+    const fn = window.__ktFallback && window.__ktFallback["majalah-berkat"];
+    if (typeof fn === "function") {
+      fn();
+      return true;
+    }
+    return false;
+  };
+
   // Prevent double initialisation if the embed is included twice
   if (root.dataset.majalahLoaded === "1") return;
   root.dataset.majalahLoaded = "1";
@@ -27,6 +36,7 @@
       } catch (_) {}
     } catch (err) {
       console.error("[majalah-berkat] gagal memuat widget:", err);
+      if (triggerGas()) return;
       root.textContent =
         "Gagal memuat Perpustakaan Majalah Berkat. Silakan muat ulang halaman.";
       return;
@@ -60,6 +70,7 @@
   const widget = doc.getElementById("komsos-app");
   if (!widget) {
     console.error("[majalah-berkat] #komsos-app tidak ditemukan di index.html");
+    triggerGas();
     return;
   }
   root.replaceChildren(document.importNode(widget, true));
