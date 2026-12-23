@@ -4,6 +4,7 @@
     "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
   var WORKER = "https://katedralsemarang.mkikatedral.workers.dev/";
   var WAIT = 12000;
+  var FORCE_GAS = false; // true = every page uses GAS
   // page: [root id used by loader.js, element that proves the page loaded]
   var PAGES = {
     linktree: ["linktree-root", "katedral-linktree-app"],
@@ -106,9 +107,30 @@
       );
       frame.style.cssText =
         "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:99990";
+      // linktree is full screen; other pages stay below the WordPress navbar
+      if (name !== "linktree") frame.style.zIndex = "90";
       if (url.indexOf(GAS) === 0) frame.onload = ready;
       frame.src = url;
       document.body.appendChild(frame);
+
+      // lock the page behind the frame, so there is only one scrollbar
+      document.documentElement.style.overflow = document.body.style.overflow =
+        "hidden";
+      if (name === "linktree") return;
+      window.scrollTo(0, 0);
+      fit();
+      window.addEventListener("resize", fit);
+      window.addEventListener("load", fit);
+      setTimeout(fit, 1000);
+    }
+    function fit() {
+      var top = root.getBoundingClientRect().top + (window.pageYOffset || 0);
+      top = Math.max(
+        0,
+        Math.min(Math.round(top), Math.round(window.innerHeight * 0.4)),
+      );
+      frame.style.top = top + "px";
+      frame.style.height = window.innerHeight - top + "px";
     }
     function gas() {
       if (done) return;
@@ -126,7 +148,12 @@
       );
     }
 
-    if (/gas/.test(test)) return gas();
+    if (
+      FORCE_GAS ||
+      root.getAttribute("data-kt-source") === "gas" ||
+      /gas/.test(test)
+    )
+      return gas();
 
     if (!modern) {
       timer = setTimeout(gas, WAIT);
