@@ -54,14 +54,20 @@
       dot = document.createElement("button");
       dot.type = "button";
       dot.id = "kt-env-dot";
-      dot.style.cssText =
-        "position:fixed!important;left:14px!important;bottom:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;" +
-        "z-index:2147483647!important;display:block!important;width:12px!important;height:12px!important;min-width:0!important;min-height:0!important;" +
-        "margin:0!important;padding:0!important;border:1.5px solid #fff!important;border-radius:50%!important;" +
-        "box-shadow:0 1px 4px rgba(0,0,0,.65);cursor:pointer";
       dot.onclick = function () {
         alert(dot.title);
       };
+    }
+    dot.style.cssText =
+      "position:fixed!important;left:14px!important;top:auto!important;right:auto!important;" +
+      "bottom:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;" +
+      "z-index:2147483647!important;display:block!important;visibility:visible!important;" +
+      "opacity:1!important;pointer-events:auto!important;transform:none!important;" +
+      "clip:auto!important;clip-path:none!important;filter:none!important;" +
+      "width:12px!important;height:12px!important;min-width:0!important;min-height:0!important;" +
+      "margin:0!important;padding:0!important;border:1.5px solid #fff!important;" +
+      "border-radius:50%!important;box-shadow:0 1px 4px rgba(0,0,0,.65)!important;cursor:pointer!important";
+    if (!dot.parentNode || dot.parentNode !== document.body) {
       document.body.appendChild(dot);
     }
     var color = { worker: "#25d366", gas: "#1e88e5" }[env] || "#9e9e9e";
@@ -95,6 +101,46 @@
       if (loading && loading.parentNode)
         loading.parentNode.removeChild(loading);
     }
+
+    function lockScroll() {
+      var targets = [document.documentElement, document.body];
+      for (var i = 0; i < targets.length; i++) {
+        var el = targets[i];
+        if (el.style.setProperty) {
+          el.style.setProperty("overflow", "hidden", "important");
+          el.style.setProperty("overflow-y", "hidden", "important");
+          el.style.setProperty("overflow-x", "hidden", "important");
+        } else {
+          el.style.overflow = "hidden";
+        }
+      }
+    }
+
+    function getHeaderBottom() {
+      var bottom = 0;
+      var nodes = document.querySelectorAll(
+        "#wpadminbar, header.elementor-location-header, [data-elementor-type='header'], header",
+      );
+      for (var i = 0; i < nodes.length; i++) {
+        var el = nodes[i];
+        var cs = window.getComputedStyle
+          ? window.getComputedStyle(el)
+          : el.currentStyle;
+        if (cs && (cs.display === "none" || cs.visibility === "hidden"))
+          continue;
+        var r = el.getBoundingClientRect();
+        if (
+          r.height > 0 &&
+          r.height < window.innerHeight * 0.35 &&
+          r.top >= -10 &&
+          r.top < 120
+        ) {
+          bottom = Math.max(bottom, Math.round(r.bottom));
+        }
+      }
+      return bottom;
+    }
+
     function show(url) {
       if (frame) frame.parentNode.removeChild(frame);
       frame = document.createElement("iframe");
@@ -108,14 +154,13 @@
       frame.style.cssText =
         "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:#fff;z-index:99990";
       // linktree is full screen; other pages stay below the WordPress navbar
-      if (name !== "linktree") frame.style.zIndex = "90";
+      if (name !== "linktree") frame.style.zIndex = "1";
       if (url.indexOf(GAS) === 0) frame.onload = ready;
       frame.src = url;
       document.body.appendChild(frame);
 
       // lock the page behind the frame, so there is only one scrollbar
-      document.documentElement.style.overflow = document.body.style.overflow =
-        "hidden";
+      lockScroll();
       if (name === "linktree") return;
       window.scrollTo(0, 0);
       fit();
@@ -123,15 +168,23 @@
       window.addEventListener("load", fit);
       setTimeout(fit, 1000);
     }
+
     function fit() {
-      var top = root.getBoundingClientRect().top + (window.pageYOffset || 0);
-      top = Math.max(
+      var rootTop =
+        root.getBoundingClientRect().top + (window.pageYOffset || 0);
+      rootTop = Math.max(
         0,
-        Math.min(Math.round(top), Math.round(window.innerHeight * 0.4)),
+        Math.min(Math.round(rootTop), Math.round(window.innerHeight * 0.4)),
       );
+      var top = Math.max(getHeaderBottom(), rootTop);
+      top = Math.min(top, Math.round(window.innerHeight * 0.4));
+      var vh = window.visualViewport
+        ? Math.round(window.visualViewport.height)
+        : window.innerHeight;
       frame.style.top = top + "px";
-      frame.style.height = window.innerHeight - top + "px";
+      frame.style.height = vh - top + "px";
     }
+
     function gas() {
       if (done) return;
       done = true;
