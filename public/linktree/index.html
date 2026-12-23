@@ -47,6 +47,7 @@
         margin: 0;
         padding: 0;
         height: 100%;
+        overflow: hidden;
     }
 
     .katedral-linktree-wrapper {
@@ -270,6 +271,7 @@
         margin: 15px auto 30px auto;
     }
 
+    #katedral-linktree-app input#katedralSearch.katedral-search-input,
     .katedral-search-input {
         width: 100%;
         box-sizing: border-box;
@@ -277,13 +279,14 @@
         background: rgba(255, 255, 255, 0.2);
         backdrop-filter: blur(5px);
         border: 1px solid rgba(255, 255, 255, 0.4);
-        /*border-radius: 30px;*/
+        border-radius: 9999px !important;
+        -webkit-appearance: none !important;
+        appearance: none !important;
         color: #ffffff;
         font-size: 1rem;
         font-family: sans-serif;
         outline: none;
         transition: all 0.3s ease;
-        border-radius: 9999px;
         text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
     }
 
