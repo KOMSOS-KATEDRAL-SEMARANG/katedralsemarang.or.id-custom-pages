@@ -26,6 +26,12 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Build legacy pages
+        working-directory: tools
+        run: |
+          npm ci
+          npm run build
+
       - name: Install clasp
         run: npm install -g @google/clasp@2.4.2
 
