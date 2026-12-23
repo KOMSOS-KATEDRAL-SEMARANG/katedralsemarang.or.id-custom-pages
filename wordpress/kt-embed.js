@@ -46,6 +46,35 @@
   }
   var hash = /^#[\w\/-]+$/.test(location.hash) ? location.hash : "";
 
+  // Status dot: green = Cloudflare Worker, blue = GAS backup, grey = loading
+  var dot;
+  function setDot(env, detail) {
+    if (!dot) {
+      dot = document.createElement("button");
+      dot.type = "button";
+      dot.id = "kt-env-dot";
+      dot.style.cssText =
+        "position:fixed!important;left:14px!important;bottom:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;" +
+        "z-index:2147483647!important;display:block!important;width:12px!important;height:12px!important;min-width:0!important;min-height:0!important;" +
+        "margin:0!important;padding:0!important;border:1.5px solid #fff!important;border-radius:50%!important;" +
+        "box-shadow:0 1px 4px rgba(0,0,0,.65);cursor:pointer";
+      dot.onclick = function () {
+        alert(dot.title);
+      };
+      document.body.appendChild(dot);
+    }
+    var color = { worker: "#25d366", gas: "#1e88e5" }[env] || "#9e9e9e";
+    dot.style.setProperty
+      ? dot.style.setProperty("background", color, "important")
+      : (dot.style.background = color);
+    dot.setAttribute("data-env", env);
+    dot.title =
+      { worker: "Cloudflare Worker", gas: "GAS Backup" }[env] || "Loading";
+    if (detail) dot.title += " (" + detail + ")";
+    dot.setAttribute("aria-label", dot.title);
+    if (window.console) console.info("[kt-embed] " + dot.title);
+  }
+
   function start(name) {
     var cfg = PAGES[name],
       root = document.getElementById(cfg[0]);
@@ -57,6 +86,9 @@
       done = false,
       poll,
       timer;
+
+    var version = modern ? "normal" : "legacy";
+    setDot("loading", name);
 
     function ready() {
       if (loading && loading.parentNode)
@@ -82,6 +114,8 @@
       if (done) return;
       done = true;
       clearInterval(poll);
+      clearTimeout(timer);
+      setDot("gas", name + ", " + version);
       root.setAttribute("data-fallback", "1");
       root.id = cfg[0] + "-off"; // a late loader.js finds nothing to mount into
       show(
@@ -103,6 +137,7 @@
           e.data === "natal-ready"
         ) {
           clearTimeout(timer);
+          if (!done) setDot("worker", name + ", " + version);
           ready();
         }
       });
@@ -120,6 +155,7 @@
     poll = setInterval(function () {
       if (root.querySelector("#" + cfg[1])) {
         clearInterval(poll);
+        setDot("worker", name + ", " + version);
         ready();
       } else if (
         /Gagal memuat/.test(root.textContent) ||
