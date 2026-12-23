@@ -1,12 +1,8 @@
-var PAGES = {
-  "linktree": "linktree/index",
-  "majalah-berkat": "majalah-berkat/index",
-  "natal-2026": "natal-2026/index",
-  "natal-2026-new": "natal-2026-new/index",
-  "pengumuman": "pengumuman/index",
-  "pernikahan": "pernikahan/index",
-  "teks-misa": "teks-misa/index"
-};
+var PAGES = {};
+["linktree", "majalah-berkat", "natal-2026-new", "pengumuman", "pernikahan", "teks-misa"].forEach(function (name) {
+  PAGES[name] = name + "/index";
+  PAGES[name + "-legacy"] = name + "/legacy";
+});
 
 function renderMessage(title, message) {
   return HtmlService.createHtmlOutput(

@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "scripts": { "build": "node build-legacy.js ../public" },
+  "dependencies": {
+    "@babel/core": "^7",
+    "@babel/preset-env": "^7",
+    "@csstools/postcss-is-pseudo-class": "^5",
+    "core-js-bundle": "^3",
+    "postcss": "^8",
+    "whatwg-fetch": "^3"
+  }
+}

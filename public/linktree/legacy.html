@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><base target="_top"><title>Linktree Katedral Semarang</title></head>
+<body><div id="katedral-linktree-app"></div>
+<!-- LEGACY VERSION: runs only on old browsers (or with ?legacy). ES5 only. -->
+<script>
+    (function () {
+        var old = !(window.fetch && window.Promise && window.Map && window.Set && window.URL);
+        try { new Function("var f = async () => {};"); }
+        catch (e) { if (e.name === "SyntaxError") old = true; }
+
+        var IN_IFRAME = true;
+        try { IN_IFRAME = window.top !== window.self; } catch (e) { }
+        var IS_GAS = !!(window.google && google.script && google.script.url && google.script.url.getLocation);
+        var RESERVED_KEYS = {
+            page: 1, legacy: 1, testgas: 1, preview: 1, "elementor-preview": 1,
+            fbclid: 1, gclid: 1, src: 1, ref: 1,
+            utm_source: 1, utm_medium: 1, utm_campaign: 1, utm_content: 1, utm_term: 1
+        };
+
+        var app = document.getElementById("katedral-linktree-app");
+        if (!app) return;
+        app.className = "";
+        var css = document.createElement("style");
+        css.appendChild(document.createTextNode(
+            "#kt-l{position:fixed;top:0;right:0;bottom:0;left:0;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:99999;" +
+            "background:#333 url(https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png) center;" +
+            "background-size:cover;text-align:center;color:#fff;font:16px/1.4 sans-serif}" +
+            "#kt-l *{-webkit-box-sizing:border-box;box-sizing:border-box}" +
+            "#kt-l .in{background:rgba(0,0,0,.6);min-height:100%;padding:70px 5% 40px}" +
+            "#kt-l .col{max-width:760px;margin:0 auto}" +
+            "#kt-l h1,#kt-l h2,#kt-l .sub{color:#fff;font-family:'Playfair Display',Georgia,serif;text-shadow:2px 2px 4px rgba(0,0,0,.7)}" +
+            "#kt-l h1{font-size:40px;text-transform:uppercase;letter-spacing:2px;line-height:1.2;margin:0 0 10px}" +
+            "#kt-l .sub{font-style:italic;font-size:32px;margin:0}" +
+            "#kt-l hr{height:3px;border:0;border-top:1px solid rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.8);background:transparent;margin:30px auto}" +
+            "#kt-l h2{font-size:29px;letter-spacing:1px;margin:0 0 22px}" +
+            "#kt-l input{display:block;width:100%;max-width:400px;height:46px;margin:0 auto 30px;padding:0 20px;border:1px solid rgba(255,255,255,.4);border-radius:30px;background:#fff;color:#222;font-size:16px}" +
+            "#kt-l .tile{display:inline-block;vertical-align:top;width:120px;margin:0 16px 30px;color:#fff;text-decoration:none}" +
+            "#kt-l .ico{display:block;width:70px;height:70px;line-height:70px;margin:0 auto 15px;border-radius:50%;background:#fff;color:#333;font-size:32px;box-shadow:0 4px 10px rgba(0,0,0,.3)}" +
+            "#kt-l .ico i{line-height:70px}" +
+            "#kt-l .label{display:block;font-size:18px;line-height:1.2;text-shadow:1px 1px 3px rgba(0,0,0,.8)}" +
+            "#kt-l .btn{display:block;position:relative;max-width:400px;margin:0 auto 15px;padding:15px 48px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4);border-radius:30px;color:#fff;text-decoration:none;font-size:19px;text-shadow:1px 1px 2px rgba(0,0,0,.5)}" +
+            "#kt-l .btn:hover,#kt-l .btn:active{background:#966331}" +
+            "#kt-l .btn i{position:absolute;top:50%;margin-top:-10px;line-height:20px}" +
+            "#kt-l .btn .lead{left:20px}#kt-l .btn .trail{right:20px;opacity:.6;font-size:14px}" +
+            "#kt-l .back{background:transparent;color:#ddd;font-size:16px;font-weight:bold}" +
+            "#kt-l .site{position:absolute;top:25px;left:25px;margin:0;padding:10px 18px;font-size:14px}" +
+            "#kt-l .fas,#kt-l .fa-solid{font-family:'Font Awesome 6 Free';font-weight:900;font-style:normal}" +
+            "#kt-l .fab,#kt-l .fa-brands{font-family:'Font Awesome 6 Brands';font-weight:400;font-style:normal}" +
+            "#kt-l a:focus,#kt-l input:focus{outline:3px solid #ffd700;outline-offset:2px}" +
+            "#kt-l .msg{padding:20px 0}" +
+            "@media (max-width:768px){#kt-l h1{font-size:29px}#kt-l .sub{font-size:24px}#kt-l .site{top:15px;left:15px;padding:8px 14px}" +
+            "#kt-l .tile{width:100px;margin:0 7px 20px}#kt-l .ico{width:60px;height:60px;line-height:60px;font-size:28px}#kt-l .ico i{line-height:60px}#kt-l .label{font-size:14px}}"
+        ));
+        document.head.appendChild(css);
+        ["https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css",
+            "https://fonts.googleapis.com/css?family=Playfair+Display:400,700,400italic"].forEach(function (url) {
+                var l = document.createElement("link");
+                l.rel = "stylesheet";
+                l.href = url;
+                document.head.appendChild(l);
+            });
+        app.id = "kt-l";
+        app.innerHTML = "<div class='in'><a class='btn site' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") +
+            "href='https://katedralsemarang.or.id/'>\u2039 Website</a><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
+            "<input id='kt-find' type='search' placeholder='Cari menu' aria-label='Cari menu' style='display:none'>" +
+            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div></div></div>";
+        var box = document.getElementById("kt-legacy");
+        var find = document.getElementById("kt-find");
+        var past = []; // earlier screens, so the phone's Back button works
+        var current;
+
+        function fail() {
+            box.innerHTML = "<p class='msg'>Menu gagal dimuat. Periksa koneksi internet, atau script.google.com mungkin diblokir.</p>" +
+                "<a class='btn' href=''>Coba lagi</a>";
+        }
+        function parseCSV(text) {
+            var rows = [], row = [], cell = "", q = false, i, c;
+            for (i = 0; i < text.length; i++) {
+                c = text.charAt(i);
+                if (q) {
+                    if (c !== '"') cell += c;
+                    else if (text.charAt(i + 1) === '"') { cell += '"'; i++; }
+                    else q = false;
+                } else if (c === '"') q = true;
+                else if (c === ",") { row.push(cell); cell = ""; }
+                else if (c === "\n" || c === "\r") {
+                    if (c === "\r" && text.charAt(i + 1) === "\n") i++;
+                    row.push(cell); rows.push(row); row = []; cell = "";
+                } else cell += c;
+            }
+            if (cell !== "" || row.length) { row.push(cell); rows.push(row); }
+            return rows;
+        }
+        function trim(v) { return String(v || "").replace(/^\s+|\s+$/g, ""); }
+        function safe(u) {
+            return /^(https?:|mailto:|tel:)/i.test(u) || !/^[^\/?#]*:/.test(u) ? u : "";
+        }
+        function build(rows) {
+            var root = { kids: [], map: {} }, all = [];
+            rows.forEach(function (cells) {
+                var parent = root, i, b, title, key, n;
+                for (i = 0; i < 6; i++) {
+                    b = i * 5 + 1;
+                    title = trim(cells[b]);
+                    if (!title) continue;
+                    key = "$" + title.toLowerCase().replace(/\s+/g, " ");
+                    n = parent.map[key];
+                    if (!n) {
+                        n = parent.map[key] = { icon: "", title: title, url: "", tags: [], kids: [], map: {}, parent: parent === root ? null : parent };
+                        parent.kids.push(n);
+                        all.push(n);
+                    }
+                    trim(cells[b + 1]).split(/[,;]/).forEach(function (t) {
+                        t = trim(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+                        if (t && n.tags.indexOf(t) < 0) n.tags.push(t);
+                    });
+                    if (!n.url) n.url = safe(trim(cells[b + 2]));
+                    var ic = trim(cells[b + 4]);
+                    if (!n.icon && /^[a-z0-9 _-]+$/i.test(ic) && ic !== "empty") n.icon = ic;
+                    parent = n;
+                }
+            });
+            return { roots: root.kids, all: all };
+        }
+        function hidden(n) {
+            return n.tags.indexOf("hidden") > -1 ||
+                (!n.url && n.kids.length > 0 && n.kids.every(hidden));
+        }
+        function topics(n) {
+            return n.tags.filter(function (t) { return t !== "home" && t !== "hidden"; });
+        }
+        function isTrigger(n) {
+            return n.tags.indexOf("home") > -1 && !n.url && !n.kids.length && topics(n).length > 0;
+        }
+        function plain(t) { return String(t).replace(/<br\s*\/?>/gi, " "); }
+        function plain(t) { return String(t).replace(/<br\s*\/?>/gi, " "); }
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            e.className = cls;
+            if (text) e.appendChild(document.createTextNode(text));
+            return e;
+        }
+        function icon(cls) {
+            var i = el("i", cls);
+            i.setAttribute("aria-hidden", "true");
+            return i;
+        }
+        function link(cls, href, onTap) {
+            var a = el("a", cls);
+            a.href = href || "#";
+            if (IN_IFRAME && href && href !== "#") {
+                a.target = "_top";
+                a.rel = "noopener noreferrer";
+            }
+            if (onTap) a.onclick = function () { onTap(); return false; };
+            return a;
+        }
+        function button(text, href, onTap, lead, trail) {
+            var a = link("btn", href, onTap);
+            if (lead) a.appendChild(icon(lead + " lead"));
+            a.appendChild(document.createTextNode(plain(text)));
+            if (trail) a.appendChild(icon(trail + " trail"));
+            return a;
+        }
+        // round icon with a label, like the main page
+        function tile(n, href, onTap) {
+            var a = link("tile", href, onTap);
+            var circle = el("span", "ico");
+            circle.appendChild(icon(n.icon || (isTrigger(n) ? "fas fa-tags" : "fas fa-link")));
+            a.appendChild(circle);
+            a.appendChild(el("span", "label", plain(n.title)));
+            return a;
+        }
+        function note(text) {
+            var p = document.createElement("p");
+            p.className = "msg";
+            p.appendChild(document.createTextNode(text));
+            box.appendChild(p);
+        }
+        function top() { document.getElementById("kt-l").scrollTop = 0; }
+        function folderKids(n, all) {
+            if (!isTrigger(n)) return n.kids;
+            return all.filter(function (x) {
+                return x !== n && !isTrigger(x) && !hidden(x) && topics(n).some(function (t) {
+                    return x.tags.indexOf(t) > -1;
+                });
+            });
+        }
+        function add(n, stack, all, grid) {
+            var kids = folderKids(n, all);
+            var open = n.url ? null : function () {
+                try { window.history.pushState({ kt: 1 }, ""); past.push(stack); } catch (e) { }
+                show(stack.concat({ title: n.title, kids: kids }), all);
+                top();
+            };
+            if (!n.url && !kids.length) return;
+            box.appendChild(grid ? tile(n, n.url, open) :
+                button(n.title, n.url, open, n.icon, n.url ? "fas fa-arrow-up-right-from-square" : "fas fa-chevron-right"));
+        }
+        function list(stack, all) {
+            var view = stack[stack.length - 1];
+            var q = trim(find.value).toLowerCase();
+            box.innerHTML = "";
+            if (q) {
+                all.filter(function (n) {
+                    for (var p = n; p; p = p.parent) if (hidden(p)) return false;
+                    return plain(n.title).toLowerCase().indexOf(q) > -1;
+                }).forEach(function (n) { add(n, stack, all); });
+                if (!box.firstChild) note("Tidak ada menu yang cocok. Coba kata lain.");
+                return;
+            }
+            if (stack.length > 1) {
+                var back = button("Kembali", "", function () {
+                    if (past.length) window.history.back();
+                    else { show(stack.slice(0, -1), all); top(); }
+                }, "fas fa-chevron-left");
+                back.className = "btn back";
+                box.appendChild(back);
+                box.appendChild(el("h2", "", plain(view.title)));
+            }
+            view.kids.forEach(function (n) {
+                if (!hidden(n) || view.showHidden) add(n, stack, all, stack.length === 1);
+            });
+        }
+        // stack = folders opened so far; the last one is on screen
+        function show(stack, all) {
+            current = stack;
+            find.value = "";
+            find.style.display = "block";
+            find.oninput = function () { list(current, all); };
+            window.onpopstate = function () {
+                if (past.length) { show(past.pop(), all); top(); }
+            };
+            list(stack, all);
+        }
+
+        function slug(t) {
+            return String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+        }
+        function extractLegacyQuery(gasLoc) {
+            var i, eq, k, v, keys, raw, pairs;
+            if (IS_GAS && gasLoc) {
+                var params = gasLoc.parameter || {};
+                keys = Object.keys(params);
+                for (i = 0; i < keys.length; i++) {
+                    k = keys[i];
+                    if (params[k] === "" && !RESERVED_KEYS[k.toLowerCase()]) return k;
+                }
+                return String(gasLoc.hash || "").replace(/^#/, "");
+            }
+            raw = location.search.substring(1);
+            if (raw) {
+                pairs = raw.split("&");
+                for (i = 0; i < pairs.length; i++) {
+                    if (!pairs[i]) continue;
+                    eq = pairs[i].indexOf("=");
+                    k = eq === -1 ? pairs[i] : pairs[i].slice(0, eq);
+                    v = eq === -1 ? "" : pairs[i].slice(eq + 1);
+                    try { k = decodeURIComponent(k.replace(/\+/g, " ")); } catch (e) { }
+                    if (v === "" && !RESERVED_KEYS[k.toLowerCase()]) return k;
+                }
+            }
+            raw = location.hash.substring(1);
+            try { raw = decodeURIComponent(raw); } catch (e) { }
+            return raw;
+        }
+        // ?tag, #tag and ?folder/sub-folder links, same rules as the normal page
+        function route(tree, gasLoc) {
+            var q = trim(extractLegacyQuery(gasLoc).replace(/\/$/, ""));
+            var stack = [{ title: "", kids: tree.roots }], all = tree.all;
+            function done() { show(stack, all); }
+            function open(node) {
+                var n;
+                for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids });
+                if (node.kids.length) stack.push({ title: node.title, kids: node.kids });
+                else if (isTrigger(node)) stack.push({
+                    title: node.title, kids: all.filter(function (x) {
+                        return !isTrigger(x) && !hidden(x) && topics(node).some(function (t) {
+                            return x.tags.indexOf(t) > -1;
+                        });
+                    })
+                });
+                done();
+                if (node.url) {
+                    if (IN_IFRAME) {
+                        box.insertBefore(button("Buka " + node.title, node.url), box.firstChild);
+                    } else {
+                        window.location.replace(node.url);
+                    }
+                }
+            }
+            if (!q || q.indexOf("=") > -1 || slug(q) === "home" || slug(q) === "hidden") return done();
+
+            if (q.indexOf("/") > -1) {
+                var list = tree.roots, found = null;
+                q.split("/").every(function (seg) {
+                    found = list.filter(function (n) { return !hidden(n) && slug(n.title) === slug(seg); })[0];
+                    if (found) list = found.kids;
+                    return !!found;
+                });
+                return found ? open(found) : done();
+            }
+
+            var tag = slug(q);
+            var hits = all.filter(function (n) { return !isTrigger(n) && n.tags.indexOf(tag) > -1; });
+            var group = all.filter(function (n) { return isTrigger(n) && n.tags.indexOf(tag) > -1; })[0];
+            if (!group && hits.length === 1 && (hits[0].url || hits[0].kids.length)) return open(hits[0]);
+            if (group || hits.length) {
+                stack.push({ title: group ? group.title : tag.replace(/-/g, " ").toUpperCase(), kids: hits, showHidden: true });
+                return done();
+            }
+            var named = all.filter(function (n) { return !hidden(n) && slug(n.title) === tag; })[0];
+            return named ? open(named) : done();
+        }
+
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "https://script.google.com/macros/s/AKfycbwRPRppoU0LBg7XiQz4lRcazE-hiMgqiwv84tThj2IA8B0a6PO4j3FtM3nZEB54DcSK/exec?t=" + Math.floor(new Date().getTime() / 60000));
+        xhr.onload = function () {
+            if (xhr.status !== 200 || /^\s*</.test(xhr.responseText)) return fail();
+            try {
+                var tree = build(parseCSV(xhr.responseText).slice(1));
+                if (IS_GAS) {
+                    var routed = false;
+                    var locTimer = setTimeout(function () {
+                        if (!routed) { routed = true; route(tree, null); }
+                    }, 2000);
+                    google.script.url.getLocation(function (loc) {
+                        if (!routed) { routed = true; clearTimeout(locTimer); route(tree, loc); }
+                    });
+                } else {
+                    route(tree, null);
+                }
+            } catch (e) { fail(); }
+        };
+        xhr.onerror = fail;
+        xhr.send();
+    })();
+</script>
+<script>if (window.parent !== window) parent.postMessage("natal-ready", "*");</script>
+</body></html>

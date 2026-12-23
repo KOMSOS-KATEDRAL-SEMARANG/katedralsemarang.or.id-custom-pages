@@ -1,0 +1,24 @@
+--- linktree ---
+<div id="linktree-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
+--- majalah-berkat ---
+<div id="majalah-berkat-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
+--- natal-2026-new ---
+<div id="natal-2026-new-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
+--- pengumuman ---
+<div id="pengumuman-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
+--- pernikahan ---
+<div id="pernikahan-widget-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
+--- teks-misa ---
+<div id="misa-widget-root" style="min-height:650px"></div>
+<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
+
