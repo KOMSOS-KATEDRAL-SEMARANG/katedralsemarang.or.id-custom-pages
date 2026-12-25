@@ -30,7 +30,9 @@ function doGet(e) {
   }
 
   try {
+    // lets the WordPress embed know the backup page really loaded
     return HtmlService.createHtmlOutputFromFile(file)
+      .append('<script>window.top.postMessage("kt-gas-ready","*")</script>')
       .setTitle("Katedral Semarang")
       .addMetaTag("viewport", "width=device-width, initial-scale=1")
       .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);

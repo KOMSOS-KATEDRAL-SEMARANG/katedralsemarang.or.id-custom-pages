@@ -3,7 +3,12 @@
   var GAS =
     "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
   var WORKER = "https://katedralsemarang.mkikatedral.workers.dev/";
-  var WAIT = 12000;
+  // Last resort, e.g. "https://yourname.carrd.co/". Empty = the flow ends on the legacy page
+  var CARRD = "";
+  // false = skip the frame and redirect straight to CARRD (use if it shows blank or "refused to connect")
+  var CARRD_IN_FRAME = true;
+  // Longest wait per step in ms. A step that errors moves on sooner
+  var WAIT = { script: 4000, loader: 9000, gas: 8000, legacy: 9000, carrd: 6000 };
   var FORCE_GAS = false; // true = every page uses GAS
   // page: [root id used by loader.js, element that proves the page loaded, attribute set synchronously by loader.js]
   var PAGES = {
@@ -27,9 +32,9 @@
       CSS.escape
     );
   } catch (e) {}
-  // Testing: ?kt=legacy, ?kt=gas, ?kt=gaslegacy
+  // Testing: ?kt=legacy, ?kt=gas, ?kt=gaslegacy, ?kt=carrd
   var test =
-    (location.search.match(/[?&]kt=(gaslegacy|gas|legacy)(&|$)/) || [])[1] ||
+    (location.search.match(/[?&]kt=(gaslegacy|gas|legacy|carrd)(&|$)/) || [])[1] ||
     "";
   if (/legacy/.test(test)) modern = false;
 
@@ -47,7 +52,7 @@
   }
   var hash = /^#[\w\/-]+$/.test(location.hash) ? location.hash : "";
 
-  // Status dot: green = Cloudflare Worker, blue = GAS backup, grey = loading
+  // Status dot: green = Worker, blue = GAS, orange = legacy, purple = Carrd, grey = loading
   var dot;
   function setDot(env, detail) {
     if (!dot) {
@@ -70,16 +75,77 @@
     if (!dot.parentNode || dot.parentNode !== document.body) {
       document.body.appendChild(dot);
     }
-    var color = { worker: "#25d366", gas: "#1e88e5" }[env] || "#9e9e9e";
+    var color =
+      { worker: "#25d366", gas: "#1e88e5", legacy: "#fb8c00", carrd: "#8e24aa" }[
+        env
+      ] || "#9e9e9e";
     dot.style.setProperty
       ? dot.style.setProperty("background", color, "important")
       : (dot.style.background = color);
     dot.setAttribute("data-env", env);
     dot.title =
-      { worker: "Cloudflare Worker", gas: "GAS Backup" }[env] || "Loading";
+      {
+        worker: "Cloudflare Worker",
+        gas: "GAS Backup",
+        legacy: "Legacy",
+        carrd: "Carrd",
+      }[env] || "Loading";
     if (detail) dot.title += " (" + detail + ")";
     dot.setAttribute("aria-label", dot.title);
     if (window.console) console.info("[kt-embed] " + dot.title);
+  }
+
+  // Spinner and message. It never blocks clicks, and only appears if loading takes over 400 ms
+  function notice() {
+    var box, label, spin, later, slow;
+    var style = document.createElement("style");
+    style.textContent =
+      "@-webkit-keyframes kt-spin{to{-webkit-transform:rotate(360deg)}}" +
+      "@keyframes kt-spin{to{transform:rotate(360deg)}}";
+    document.getElementsByTagName("head")[0].appendChild(style);
+    box = document.createElement("div");
+    box.setAttribute("role", "status");
+    box.setAttribute("data-kt-notice", "1");
+    spin = document.createElement("div");
+    spin.style.cssText =
+      "width:32px;height:32px;margin:0 auto 10px;border-radius:50%;border:4px solid #e8ddcf;" +
+      "border-top-color:#966331;-webkit-animation:kt-spin .8s linear infinite;animation:kt-spin .8s linear infinite";
+    label = document.createElement("div");
+    box.appendChild(spin);
+    box.appendChild(label);
+    function place(css) {
+      box.style.cssText =
+        "position:fixed;left:50%;width:240px;margin-left:-136px;padding:16px;z-index:99995;" +
+        "background:#fff;color:#5f3f1f;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.2);" +
+        "font:14px/1.4 sans-serif;text-align:center;pointer-events:none;" + css;
+    }
+    function hide() {
+      clearTimeout(later);
+      clearTimeout(slow);
+      if (box.parentNode) box.parentNode.removeChild(box);
+    }
+    return {
+      wait: function (text) {
+        hide();
+        place("top:42%");
+        spin.style.display = "block";
+        label.textContent = text;
+        later = setTimeout(function () {
+          document.body.appendChild(box);
+        }, 400);
+        slow = setTimeout(function () {
+          label.textContent = text + " Mohon tunggu sebentar.";
+        }, 3000);
+      },
+      end: function (text) {
+        hide();
+        place("bottom:40px");
+        spin.style.display = "none";
+        label.textContent = text;
+        document.body.appendChild(box);
+      },
+      hide: hide,
+    };
   }
 
   function start(name) {
@@ -88,9 +154,15 @@
     if (!root || root.getAttribute("data-kt")) return;
     root.setAttribute("data-kt", "1");
     var loading = root.querySelector("[data-kt-loading]");
-    if (loading) document.body.appendChild(loading);
+    // our own notice replaces any placeholder inside the root
+    if (loading) loading.parentNode.removeChild(loading);
+    var note = notice(),
+      workerDown = false,
+      scriptTimer;
+    note.wait("Memuat halaman...");
     var frame,
-      done = false,
+      step = "",
+      ok = false,
       poll,
       timer,
       loadCheck;
@@ -135,8 +207,7 @@
     var pageBg = getPageBg();
 
     function ready() {
-      if (loading && loading.parentNode)
-        loading.parentNode.removeChild(loading);
+      note.hide();
     }
 
     function lockScroll() {
@@ -194,7 +265,6 @@
         ";z-index:99990";
       // linktree is full screen; other pages stay below the WordPress navbar
       if (name !== "linktree") frame.style.zIndex = "1";
-      if (url.indexOf(GAS) === 0) frame.onload = ready;
       frame.src = url;
       document.body.appendChild(frame);
 
@@ -203,6 +273,7 @@
       if (name === "linktree") return;
       window.scrollTo(0, 0);
       fit();
+      // the same function is only registered once, however many frames we show
       window.addEventListener("resize", fit);
       window.addEventListener("load", fit);
       setTimeout(fit, 1000);
@@ -223,100 +294,163 @@
       frame.style.height = vh - top + "px";
     }
 
-    function gas() {
-      if (done) return;
-      done = true;
+    // Order of attempts. Old browsers cannot run loader.js
+    var steps = modern ? ["loader", "gas", "legacy"] : ["legacy", "gas"];
+    if (CARRD) steps.push("carrd");
+
+    function stop() {
       clearInterval(poll);
       clearTimeout(timer);
       clearTimeout(loadCheck);
-      setDot("gas", name + ", " + version);
+      clearTimeout(scriptTimer);
+    }
+
+    function success(env) {
+      ok = true;
+      stop();
+      setDot(env, name + ", " + version);
+      ready();
+    }
+
+    // Move on only if the step that failed is still the current one
+    function fail(failed) {
+      if (ok || failed !== step) return;
+      var next = steps[steps.indexOf(step) + 1];
+      if (next) return run(next);
+      // nothing left: stay on the last page
+      stop();
+      note.end("Halaman belum bisa dibuka. Periksa koneksi lalu muat ulang.");
+    }
+
+    function extra() {
+      return (query.length ? "?" + query.join("&") : "") + hash;
+    }
+
+    function redirect() {
+      stop();
+      window.location.replace(CARRD);
+    }
+
+    function run(next) {
+      stop();
+      if (step === "loader" || (!step && next !== "loader")) leaveRoot();
+      step = next;
+      var current = next;
+      // old devices are slower, so they get longer
+      var limit = WAIT[next] * (modern ? 1 : 1.5);
+      // same host as loader.js: don't wait long if that could not be reached
+      if (next === "legacy" && workerDown) limit = 4000;
+      if (current !== steps[0]) note.wait("Mencoba jalur cadangan...");
+      var giveUp = function () {
+        fail(current);
+      };
+
+      if (next === "loader") return loadWorker();
+
+      setDot("loading", name);
+      if (next === "carrd") {
+        if (!CARRD_IN_FRAME) return redirect();
+        timer = setTimeout(redirect, limit);
+        show(CARRD);
+        frame.onload = function () {
+          success("carrd");
+        };
+        // catches a blocked or unreachable site, which still fires onload
+        if (window.fetch)
+          window.fetch(CARRD, { mode: "no-cors" })["catch"](redirect);
+        return;
+      }
+
+      timer = setTimeout(giveUp, limit);
+      if (next === "gas") {
+        show(
+          GAS +
+            "?" +
+            ["page=" + name + (modern ? "" : "-legacy")]
+              .concat(query)
+              .join("&") +
+            hash,
+        );
+        return;
+      }
+
+      // legacy.html on the Worker: it posts "natal-ready" when it has run
+      show(WORKER + name + "/legacy.html" + extra());
+      frame.onerror = giveUp;
+      frame.onload = function () {
+        clearTimeout(loadCheck);
+        if (!ok) loadCheck = setTimeout(giveUp, 250);
+      };
+    }
+
+    function leaveRoot() {
       // Preserve body/root background before renaming root.id breaks :has(#...-root)
       pageBg = getPageBg() || pageBg;
       if (name !== "linktree") applyPageBg(pageBg);
       root.setAttribute("data-fallback", "1");
       root.id = cfg[0] + "-off"; // a late loader.js finds nothing to mount into
-      show(
-        GAS +
-          "?" +
-          ["page=" + name + (modern ? "" : "-legacy")].concat(query).join("&") +
-          hash,
-      );
     }
 
+    function loadWorker() {
+      var fallback = function () {
+        fail("loader");
+      };
+      window.__ktFallback = window.__ktFallback || {};
+      window.__ktFallback[name] = fallback;
+      if (name === "linktree") window.__ktTriggerGasFallback = fallback;
+      var began = new Date().getTime();
+      poll = setInterval(function () {
+        if (root.querySelector("#" + cfg[1])) {
+          success("worker");
+        } else if (
+          /gagal memuat|gagal dimuat/i.test(root.textContent) ||
+          new Date().getTime() - began > WAIT.loader
+        )
+          fallback();
+      }, 300);
+      var s = document.createElement("script");
+      s.src = WORKER + name + "/loader.js";
+      s.setAttribute("data-no-optimize", "1");
+      var unreachable = function () {
+        workerDown = true;
+        fallback();
+      };
+      scriptTimer = setTimeout(unreachable, WAIT.script);
+      s.onerror = unreachable;
+      s.onload = function () {
+        clearTimeout(scriptTimer);
+        if (!root.getAttribute(cfg[2]) && !root.querySelector("#" + cfg[1]))
+          fallback();
+      };
+      document.body.appendChild(s);
+    }
+
+    window.addEventListener("message", function (e) {
+      if (!frame) return;
+      if (
+        step === "legacy" &&
+        e.source === frame.contentWindow &&
+        e.data === "natal-ready"
+      )
+        success(modern ? "legacy" : "worker");
+      // GAS runs the page in a nested googleusercontent.com frame
+      else if (
+        step === "gas" &&
+        e.data === "kt-gas-ready" &&
+        /^https:\/\/[\w.-]+\.googleusercontent\.com$/.test(e.origin)
+      )
+        success("gas");
+    });
+
+    var first = steps[0];
     if (
       FORCE_GAS ||
       root.getAttribute("data-kt-source") === "gas" ||
       /gas/.test(test)
     )
-      return gas();
-
-    if (!modern) {
-      var workerReady = false;
-      timer = setTimeout(gas, WAIT);
-      window.addEventListener("message", function (e) {
-        if (
-          frame &&
-          e.source === frame.contentWindow &&
-          e.data === "natal-ready"
-        ) {
-          workerReady = true;
-          clearTimeout(timer);
-          clearTimeout(loadCheck);
-          if (!done) setDot("worker", name + ", " + version);
-          ready();
-        }
-      });
-      show(
-        WORKER +
-          name +
-          "/legacy.html" +
-          (query.length ? "?" + query.join("&") : "") +
-          hash,
-      );
-      if (frame) {
-        frame.onerror = function () {
-          if (!workerReady && !done) gas();
-        };
-        frame.onload = function () {
-          if (!workerReady && !done) {
-            clearTimeout(loadCheck);
-            loadCheck = setTimeout(function () {
-              if (!workerReady && !done) gas();
-            }, 250);
-          }
-        };
-      }
-      return;
-    }
-
-    window.__ktFallback = window.__ktFallback || {};
-    window.__ktFallback[name] = gas;
-    if (name === "linktree") window.__ktTriggerGasFallback = gas;
-    var began = new Date().getTime();
-    poll = setInterval(function () {
-      if (root.querySelector("#" + cfg[1])) {
-        clearInterval(poll);
-        setDot("worker", name + ", " + version);
-        ready();
-      } else if (
-        /gagal memuat|gagal dimuat/i.test(root.textContent) ||
-        new Date().getTime() - began > WAIT
-      )
-        gas();
-    }, 300);
-    var s = document.createElement("script");
-    s.src = WORKER + name + "/loader.js";
-    s.setAttribute("data-no-optimize", "1");
-    s.onerror = gas;
-    s.onload = function () {
-      if (
-        !done &&
-        !root.getAttribute(cfg[2]) &&
-        !root.querySelector("#" + cfg[1])
-      )
-        gas();
-    };
-    document.body.appendChild(s);
+      first = "gas";
+    if (test === "carrd" && CARRD) first = "carrd";
+    run(first);
   }
 
   function run() {
