@@ -39,6 +39,8 @@
 
       #misa-widget-root #buku-misa-container {
         min-height: 0;
+        /* paints the background to both screen edges, without changing layout or adding scroll */
+        border-image: linear-gradient(#f7f5f0, #f7f5f0) fill 0 / / 0 100vmax;
       }
 
       /* === THEMED SCROLLBAR, ON THE LEFT (Fullscreen & standalone only) === */
