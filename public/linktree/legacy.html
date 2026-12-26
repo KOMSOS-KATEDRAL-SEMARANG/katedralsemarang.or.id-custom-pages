@@ -96,13 +96,24 @@
         function safe(u) {
             return /^(https?:|mailto:|tel:)/i.test(u) || !/^[^\/?#]*:/.test(u) ? u : "";
         }
-        function build(rows) {
+        var DEFAULT_BG = "https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png";
+        // Image URL from the sheet. Google Drive share links are turned into direct image links
+        function imageUrl(u) {
+            if (!/^https:\/\//i.test(u)) return "";
+            var drive = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+            if (drive) return "https://drive.google.com/thumbnail?id=" + drive[1] + "&sz=w1280";
+            return u.replace(/["\\\s]/g, encodeURIComponent);
+        }
+        function build(rows, header) {
+            // Columns are found by header name ("L1 Title", "L1 Image", ...), so their order is free
+            var names = [], j;
+            for (j = 0; j < (header || []).length; j++) names.push(trim(header[j]).toLowerCase().replace(/\s+/g, " "));
             var root = { kids: [], map: {} }, all = [];
             rows.forEach(function (cells) {
-                var parent = root, i, b, title, key, n;
+                var parent = root, i, title, key, n;
+                function get(field) { return trim(cells[names.indexOf("l" + (i + 1) + " " + field)]); }
                 for (i = 0; i < 6; i++) {
-                    b = i * 5 + 1;
-                    title = trim(cells[b]);
+                    title = get("title");
                     if (!title) continue;
                     key = "$" + title.toLowerCase().replace(/\s+/g, " ");
                     n = parent.map[key];
@@ -111,12 +122,13 @@
                         parent.kids.push(n);
                         all.push(n);
                     }
-                    trim(cells[b + 1]).split(/[,;]/).forEach(function (t) {
+                    get("tag").split(/[,;]/).forEach(function (t) {
                         t = trim(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
                         if (t && n.tags.indexOf(t) < 0) n.tags.push(t);
                     });
-                    if (!n.url) n.url = safe(trim(cells[b + 2]));
-                    var ic = trim(cells[b + 4]);
+                    if (!n.url) n.url = safe(get("url"));
+                    if (!n.image) n.image = imageUrl(get("image"));
+                    var ic = get("icon");
                     if (!n.icon && /^[a-z0-9 _-]+$/i.test(ic) && ic !== "empty") n.icon = ic;
                     parent = n;
                 }
@@ -191,7 +203,7 @@
             var kids = folderKids(n, all);
             var open = n.url ? null : function () {
                 try { window.history.pushState({ kt: 1 }, ""); past.push(stack); } catch (e) { }
-                show(stack.concat({ title: n.title, kids: kids }), all);
+                show(stack.concat({ title: n.title, kids: kids, image: n.image }), all);
                 top();
             };
             if (!n.url && !kids.length) return;
@@ -200,6 +212,8 @@
         }
         function list(stack, all) {
             var view = stack[stack.length - 1];
+            document.getElementById("kt-l").style.backgroundImage =
+                view.image ? 'url("' + view.image + '"), url("' + DEFAULT_BG + '")' : "";
             var q = trim(find.value).toLowerCase();
             box.innerHTML = "";
             if (q) {
@@ -272,10 +286,10 @@
             function done() { show(stack, all); }
             function open(node) {
                 var n;
-                for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids });
-                if (node.kids.length) stack.push({ title: node.title, kids: node.kids });
+                for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids, image: n.image });
+                if (node.kids.length) stack.push({ title: node.title, kids: node.kids, image: node.image });
                 else if (isTrigger(node)) stack.push({
-                    title: node.title, kids: all.filter(function (x) {
+                    title: node.title, image: node.image, kids: all.filter(function (x) {
                         return !isTrigger(x) && !hidden(x) && topics(node).some(function (t) {
                             return x.tags.indexOf(t) > -1;
                         });
@@ -307,7 +321,7 @@
             var group = all.filter(function (n) { return isTrigger(n) && n.tags.indexOf(tag) > -1; })[0];
             if (!group && hits.length === 1 && (hits[0].url || hits[0].kids.length)) return open(hits[0]);
             if (group || hits.length) {
-                stack.push({ title: group ? group.title : tag.replace(/-/g, " ").toUpperCase(), kids: hits, showHidden: true });
+                stack.push({ title: group ? group.title : tag.replace(/-/g, " ").toUpperCase(), kids: hits, showHidden: true, image: group && group.image });
                 return done();
             }
             var named = all.filter(function (n) { return !hidden(n) && slug(n.title) === tag; })[0];
@@ -319,7 +333,8 @@
         xhr.onload = function () {
             if (xhr.status !== 200 || /^\s*</.test(xhr.responseText)) return fail();
             try {
-                var tree = build(parseCSV(xhr.responseText).slice(1));
+                var csv = parseCSV(xhr.responseText);
+                var tree = build(csv.slice(1), csv[0]);
                 if (IS_GAS) {
                     var routed = false;
                     var locTimer = setTimeout(function () {

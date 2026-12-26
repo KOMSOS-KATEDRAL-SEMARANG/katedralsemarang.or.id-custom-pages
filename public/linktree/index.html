@@ -1447,22 +1447,41 @@
 
     const nodeView = (n) => ({
         title: n.title,
+        image: n.image,
         items: () => visible(n.children),
     });
-    const tagView = (tags, title, excludeKey, includeHidden = false) => ({
+    const tagView = (tags, title, excludeKey, includeHidden = false, image = "") => ({
         title,
+        image,
         items: () => nodesWithTags(tags, excludeKey, includeHidden),
     });
     const homeItems = () => visible(roots); // main page = level-1 buttons only; deeper buttons appear inside their own folder
 
-    function buildTree(rows) {
+    const DEFAULT_BG = "https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png";
+
+    // Image URL from the sheet. Google Drive share links are turned into direct image links
+    function imageUrl(u) {
+        if (!/^https:\/\//i.test(u)) return "";
+        const drive = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
+        if (drive) return `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1920`;
+        return u.replace(/["\\\s]/g, encodeURIComponent);
+    }
+
+    // The default stays underneath, so it shows while loading or if the custom image fails
+    function setBackground(image) {
+        document.querySelector(".katedral-linktree-wrapper").style.backgroundImage =
+            image ? `url("${image}"), url("${DEFAULT_BG}")` : "";
+    }
+
+    function buildTree(rows, header = []) {
+        // Columns are found by header name ("L1 Title", "L1 Image", ...), so their order is free
+        const names = header.map((h) => String(h).trim().toLowerCase().replace(/\s+/g, " "));
         rows.forEach((cells) => {
-            const get = (idx) => (cells[idx] || "").toString().trim();
             let parent = null;
             let key = "";
             for (let i = 0; i < MAX_LEVELS; i++) {
-                const b = i * 5 + 1; // 5 columns per level: Title, Tag, URL, PROBE, Icon (+1 skips Timestamp)
-                const title = get(b);
+                const get = (field) => (cells[names.indexOf(`l${i + 1} ${field}`)] || "").toString().trim();
+                const title = get("title");
                 if (!title) continue;
                 key += "\u0001" + title.toLowerCase().replace(/\s+/g, " ");
                 let node = nodeMap.get(key);
@@ -1472,6 +1491,7 @@
                         title,
                         url: "",
                         icon: "empty",
+                        image: "",
                         tags: new Set(),
                         children: [],
                         parent,
@@ -1481,20 +1501,21 @@
                     (parent ? parent.children : roots).push(node);
                 }
                 // Tag cell may hold several tags: "home, hut-98"
-                get(b + 1)
+                get("tag")
                     .split(/[,;]/)
                     .map(slug)
                     .filter(Boolean)
                     .forEach((t) => node.tags.add(t));
                 if (!node.url) {
-                    node.url = safeUrl(get(b + 2));
+                    node.url = safeUrl(get("url"));
                     // PROBE = which server the connection check should test for this link.
                     // Empty = test the URL itself.
-                    const pu = node.url ? parseProbe(get(b + 3)) : null;
+                    const pu = node.url ? parseProbe(get("probe")) : null;
                     const pk = normUrl(node.url);
                     if (pu && pk && !probeMap.has(pk)) probeMap.set(pk, pu);
                 }
-                const ic = get(b + 4);
+                if (!node.image) node.image = imageUrl(get("image"));
+                const ic = get("icon");
                 if (node.icon === "empty" && /^[a-z0-9 _-]+$/i.test(ic)) node.icon = ic;
                 parent = node;
             }
@@ -1560,9 +1581,9 @@
                 if (/^\s*</.test(text))
                     throw new Error("Apps Script did not return CSV");
                 gasLocation = loc;
-                const rows = parseCSV(text).slice(1);
+                const [header, ...rows] = parseCSV(text);
 
-                buildTree(rows);
+                buildTree(rows, header);
                 injectItemList();
                 applyRouting();
 
@@ -1671,7 +1692,7 @@
         }
         if (node.children.length) navStack.push(nodeView(node));
         else if (isTrigger(node))
-            navStack.push(tagView(topicTags(node), node.title, node.key));
+            navStack.push(tagView(topicTags(node), node.title, node.key, false, node.image));
         renderCurrentPath();
     }
 
@@ -1705,7 +1726,7 @@
         // group: ALWAYS show the list, even when only one button matches, instead of redirecting.
         const group = nodeList.find((n) => isTrigger(n) && n.tags.has(tag));
         if (group) {
-            navStack = [tagView([tag], group.title, null, true)];
+            navStack = [tagView([tag], group.title, null, true, group.image)];
             renderCurrentPath();
         } else if (hits.length === 1 && isOpenable(hits[0])) {
             openNodeDirect(hits[0]); // plain tag with one link (e.g. ?tiktok): go straight to it
@@ -1734,6 +1755,7 @@
         }
         const depth = navStack.length;
         const view = navStack[depth - 1];
+        setBackground(view && view.image);
         // Always start a new level from the top of the page
         document
             .querySelector(".katedral-linktree-wrapper")
@@ -2468,7 +2490,7 @@
                 showToast("Coming Soon");
                 return;
             }
-            navStack.push(tagView(tags, node.title, node.key));
+            navStack.push(tagView(tags, node.title, node.key, false, node.image));
             renderCurrentPath();
         } else {
             showToast("Link belum tersedia.");
