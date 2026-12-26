@@ -32379,7 +32379,8 @@
         items: [
           { icon: "clock", title: "22.30 WIB", category: "ekaristi" },
           { icon: "hands-praying", title: "Misa Tutup Tahun 2026" },
-          { icon: "gifts", title: "Acara Sambut Tahun 2027 (Setelah Misa)" },
+          { icon: "clock", title: "23.15 WIB", category: "ekaristi" },
+          { icon: "gifts", title: "Acara Sambut Tahun 2027" },
         ],
       },
       {
@@ -34268,17 +34269,15 @@
           : ev.dateLabel || "-";
         eventRows(ev).forEach(function (r) {
           if (!groups.has(r.table)) groups.set(r.table, []);
-          groups
-            .get(r.table)
-            .push({
-              title: r.title,
-              iso: ev.date || "9999-99-99",
-              date: dateLabel,
-              time: r.time,
-              tkey: timeKey(r.time),
-              location:
-                r.location === "-" ? "Lokasi belum ditentukan" : r.location,
-            });
+          groups.get(r.table).push({
+            title: r.title,
+            iso: ev.date || "9999-99-99",
+            date: dateLabel,
+            time: r.time,
+            tkey: timeKey(r.time),
+            location:
+              r.location === "-" ? "Lokasi belum ditentukan" : r.location,
+          });
         });
       });
       var today = todayIso();
