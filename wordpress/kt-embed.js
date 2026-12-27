@@ -3,12 +3,15 @@
   var GAS =
     "https://script.google.com/macros/s/AKfycbzZJh2YKvJM1VmOjEKFxhJNtU1MIhvRwFnevZqaxOEAR0bGY_zwdBmtqArUOEJ3H2xaUg/exec";
   var WORKER = "https://katedralsemarang.mkikatedral.workers.dev/";
+  // Backup copy of the legacy pages on another host (needs a public repo)
+  var MIRROR =
+    "https://cdn.jsdelivr.net/gh/KOMSOS-KATEDRAL-SEMARANG/katedralsemarang.or.id-custom-pages@main/public/";
   // Last resort, e.g. "https://yourname.carrd.co/". Empty = the flow ends on the legacy page
   var CARRD = "";
   // false = skip the frame and redirect straight to CARRD (use if it shows blank or "refused to connect")
   var CARRD_IN_FRAME = true;
   // Longest wait per step in ms. A step that errors moves on sooner
-  var WAIT = { script: 4000, loader: 9000, gas: 8000, legacy: 9000, carrd: 6000 };
+  var WAIT = { script: 4000, loader: 9000, gas: 8000, legacy: 9000, mirror: 9000, carrd: 6000 };
   var FORCE_GAS = false; // true = every page uses GAS
   // page: [root id used by loader.js, element that proves the page loaded, attribute set synchronously by loader.js]
   var PAGES = {
@@ -32,11 +35,11 @@
       CSS.escape
     );
   } catch (e) {}
-  // Testing: ?kt=legacy, ?kt=gas, ?kt=gaslegacy, ?kt=carrd
+  // Testing: ?kt=legacy, ?kt=gas, ?kt=gaslegacy, ?kt=mirror, ?kt=carrd
   var test =
-    (location.search.match(/[?&]kt=(gaslegacy|gas|legacy|carrd)(&|$)/) || [])[1] ||
+    (location.search.match(/[?&]kt=(gaslegacy|gas|legacy|mirror|carrd)(&|$)/) || [])[1] ||
     "";
-  if (/legacy/.test(test)) modern = false;
+  if (/legacy|mirror/.test(test)) modern = false;
 
   // Forward the visitor's query (e.g. ?sekretariat-gereja), dropping WordPress keys
   var query = [];
@@ -45,7 +48,7 @@
     if (
       /^[\w\/-]+(=[\w.%+-]*)?$/.test(pairs[i]) &&
       !/^(page|p|page_id|preview|preview_id|preview_nonce|kt|testgas)(=|$)/i.test(
-        pairs[i],
+        pairs[i]
       )
     )
       query.push(pairs[i]);
@@ -227,7 +230,7 @@
     function getHeaderBottom() {
       var bottom = 0;
       var nodes = document.querySelectorAll(
-        "#wpadminbar, header.elementor-location-header, [data-elementor-type='header'], header",
+        "#wpadminbar, header.elementor-location-header, [data-elementor-type='header'], header"
       );
       for (var i = 0; i < nodes.length; i++) {
         var el = nodes[i];
@@ -257,7 +260,8 @@
       frame.setAttribute("allow", "fullscreen; clipboard-write");
       frame.setAttribute(
         "sandbox",
-        "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation",
+        "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation" +
+          (modern ? "" : " allow-top-navigation")
       );
       frame.style.cssText =
         "position:fixed;top:0;left:0;width:100%;height:100%;border:0;background:" +
@@ -265,7 +269,7 @@
         ";z-index:99990";
       // linktree is full screen; other pages stay below the WordPress navbar
       if (name !== "linktree") frame.style.zIndex = "1";
-      frame.src = url;
+      if (url) frame.src = url;
       document.body.appendChild(frame);
 
       // lock the page behind the frame, so there is only one scrollbar
@@ -295,7 +299,7 @@
     }
 
     // Order of attempts. Old browsers cannot run loader.js
-    var steps = modern ? ["loader", "gas", "legacy"] : ["legacy", "gas"];
+    var steps = modern ? ["loader", "gas", "legacy", "mirror"] : ["legacy", "mirror", "gas"];
     if (CARRD) steps.push("carrd");
 
     function stop() {
@@ -369,10 +373,12 @@
             ["page=" + name + (modern ? "" : "-legacy")]
               .concat(query)
               .join("&") +
-            hash,
+            hash
         );
         return;
       }
+
+      if (next === "mirror") return loadMirror(current, giveUp);
 
       // legacy.html on the Worker: it posts "natal-ready" when it has run
       show(WORKER + name + "/legacy.html" + extra());
@@ -381,6 +387,23 @@
         clearTimeout(loadCheck);
         if (!ok) loadCheck = setTimeout(giveUp, 250);
       };
+    }
+
+    // The CDN serves .html as plain text, so fetch it and write it into the frame
+    function loadMirror(current, giveUp) {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", MIRROR + name + "/legacy.html");
+      xhr.onload = function () {
+        if (ok || step !== current) return;
+        if (xhr.status !== 200) return giveUp();
+        show("");
+        var doc = frame.contentWindow.document;
+        doc.open();
+        doc.write(xhr.responseText);
+        doc.close();
+      };
+      xhr.onerror = giveUp;
+      xhr.send();
     }
 
     function leaveRoot() {
@@ -428,11 +451,11 @@
     window.addEventListener("message", function (e) {
       if (!frame) return;
       if (
-        step === "legacy" &&
+        (step === "legacy" || step === "mirror") &&
         e.source === frame.contentWindow &&
         e.data === "natal-ready"
       )
-        success(modern ? "legacy" : "worker");
+        success("legacy");
       // GAS runs the page in a nested googleusercontent.com frame
       else if (
         step === "gas" &&
@@ -449,6 +472,7 @@
       /gas/.test(test)
     )
       first = "gas";
+    if (test === "mirror") first = "mirror";
     if (test === "carrd" && CARRD) first = "carrd";
     run(first);
   }

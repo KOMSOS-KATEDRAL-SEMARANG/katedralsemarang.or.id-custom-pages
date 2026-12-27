@@ -1,24 +1,15 @@
---- linktree ---
-<div id="linktree-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
---- majalah-berkat ---
-<div id="majalah-berkat-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
---- natal-2026-new ---
-<div id="natal-2026-new-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
---- pengumuman ---
-<div id="pengumuman-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
---- pernikahan ---
-<div id="pernikahan-widget-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
---- teks-misa ---
-<div id="misa-widget-root" style="min-height:650px"></div>
-<noscript><a href="https://katedralsemarang.or.id/">Buka website Katedral Semarang</a></noscript>
-
+var get = function (f) { return String(cells[names.indexOf('l' + (i + 1) + ' ' + f)] || '').trim(); };
+      var title = get('title').trim();
+      if (!title) continue;
+      key += '\u0001' + title.toLowerCase().replace(/\s+/g, ' ');
+      var node = map[key];
+      if (!node) {
+        node = { key: key, title: title, url: '', tags: [], children: [], parent: parent };
+        map[key] = node;
+        list.push(node);
+        (parent ? parent.children : roots).push(node);
+      }
+      get('tag') || '').split(/[,;]/).map(slug_).filter(Boolean).forEach(function (t) {
+        if (node.tags.indexOf(t) < 0) node.tags.push(t);
+      });
+      if (!node.url) node.url = get('url').trim();

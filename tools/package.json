@@ -1,12 +1,21 @@
 {
   "private": true,
-  "scripts": { "build": "node build-legacy.js ../public" },
+  "scripts": {
+    "build": "node build-legacy.js ../public",
+    "check": "node check-es5.js"
+  },
   "dependencies": {
     "@babel/core": "^7",
     "@babel/preset-env": "^7",
     "@csstools/postcss-is-pseudo-class": "^5",
+    "acorn": "8.19.2",
     "core-js-bundle": "^3",
+    "css-vars-ponyfill": "2.4.9",
+    "lucide": "0.469.0",
+    "page-flip": "2.0.7",
+    "pdfjs-dist": "3.11.174",
     "postcss": "^8",
+    "sweetalert2": "11.14.0",
     "whatwg-fetch": "^3"
   }
 }

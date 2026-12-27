@@ -1,0 +1,5 @@
+# auto-formatting adds trailing commas, which old browsers cannot parse
+wordpress/kt-embed.js
+wordpress/kt-embed.html
+public/*/legacy.html
+public/vendor/
