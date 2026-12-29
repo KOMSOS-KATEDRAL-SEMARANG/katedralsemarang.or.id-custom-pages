@@ -17,6 +17,16 @@
             utm_source: 1, utm_medium: 1, utm_campaign: 1, utm_content: 1, utm_term: 1
         };
 
+        // ===== WHAT'S NEW: keep this the same as WHATS_NEW in index.html =====
+        var WHATS_NEW = {
+            date: "29 Desember 2026",
+            items: [
+                "Dokumentasi Natal 2025",
+                "Dokumentasi Natal 2026"
+            ]
+        };
+        // =====================================================================
+
         var app = document.getElementById("katedral-linktree-app");
         if (!app) return;
         app.className = "";
@@ -49,6 +59,16 @@
             "#kt-l .fab,#kt-l .fa-brands{font-family:'Font Awesome 6 Brands';font-weight:400;font-style:normal}" +
             "#kt-l a:focus,#kt-l input:focus{outline:3px solid #ffd700;outline-offset:2px}" +
             "#kt-l .msg{padding:20px 0}" +
+            "#kt-news-open{display:none;margin:-18px auto 24px;padding:8px 16px;border:1px solid #d9a15c;border-radius:30px;background:#222;color:#fff;font:bold 14px sans-serif;cursor:pointer}" +
+            "#kt-news{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:100000;background:rgba(0,0,0,.7);color:#fff;font:15px/1.45 sans-serif;text-align:center}" +
+            "#kt-news .wrap{display:table;width:100%;height:100%}" +
+            "#kt-news .cell{display:table-cell;vertical-align:middle;padding:16px}" +
+            "#kt-news .card{max-width:380px;margin:0 auto;padding:22px;background:#282828;border:1px solid #777;border-radius:15px}" +
+            "#kt-news h3{margin:0;font:bold 22px 'Playfair Display',Georgia,serif}" +
+            "#kt-news .date{margin:4px 0 0;font-size:13px;color:#d9a15c}" +
+            "#kt-news ul{margin:14px 0;padding:0 0 0 20px;text-align:left;overflow-y:auto;-webkit-overflow-scrolling:touch}" +
+            "#kt-news li{margin-bottom:8px}" +
+            "#kt-news .close{padding:10px 24px;border:0;border-radius:20px;background:#25d366;color:#fff;font:bold 14px sans-serif;cursor:pointer}" +
             "@media (max-width:768px){#kt-l h1{font-size:29px}#kt-l .sub{font-size:24px}#kt-l .site{top:15px;left:15px;padding:8px 14px}" +
             "#kt-l .tile{width:100px;margin:0 7px 20px}#kt-l .ico{width:60px;height:60px;line-height:60px;font-size:28px}#kt-l .ico i{line-height:60px}#kt-l .label{font-size:14px}}"
         ));
@@ -64,11 +84,61 @@
         app.innerHTML = "<div class='in'><a class='btn site' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") +
             "href='https://katedralsemarang.or.id/'>\u2039 Website</a><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
             "<input id='kt-find' type='search' placeholder='Cari menu' aria-label='Cari menu' style='display:none'>" +
+            "<button type='button' id='kt-news-open'>\\u2605 Yang Baru</button>" +
             "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div></div></div>";
         var box = document.getElementById("kt-legacy");
         var find = document.getElementById("kt-find");
         var past = []; // earlier screens, so the phone's Back button works
         var current;
+
+        // ---- What's New ----
+        var newsStamp = JSON.stringify ? JSON.stringify(WHATS_NEW) : WHATS_NEW.date + WHATS_NEW.items.join("|");
+        var news = document.createElement("div");
+        news.id = "kt-news";
+        news.setAttribute("role", "dialog");
+        news.setAttribute("aria-label", "Apa yang Baru?");
+        news.innerHTML = "<div class='wrap'><div class='cell'><div class='card'><h3>Apa yang Baru?</h3>" +
+            "<p class='date'></p><ul></ul><button type='button' class='close'>Tutup</button></div></div></div>";
+        document.body.appendChild(news);
+        var newsList = news.getElementsByTagName("ul")[0];
+        var newsButton = document.getElementById("kt-news-open");
+        news.getElementsByTagName("p")[0].appendChild(document.createTextNode(WHATS_NEW.date));
+        WHATS_NEW.items.forEach(function (text) {
+            var li = document.createElement("li");
+            li.appendChild(document.createTextNode(text));
+            newsList.appendChild(li);
+        });
+        // a long list scrolls inside the card, so the close button stays on screen
+        function sizeNews() {
+            var h = window.innerHeight || document.documentElement.clientHeight;
+            newsList.style.maxHeight = Math.max(80, h - 200) + "px";
+        }
+        function openNews() {
+            sizeNews();
+            news.style.display = "block";
+        }
+        function closeNews() {
+            news.style.display = "none";
+            try { window.localStorage.setItem("kt-news-seen", newsStamp); } catch (e) { }
+        }
+        // called once the menu has loaded; opens by itself only without a ?link
+        function startNews(auto) {
+            if (!WHATS_NEW.items.length) return;
+            newsButton.style.display = "block";
+            var seen = null;
+            try { seen = window.localStorage.getItem("kt-news-seen"); } catch (e) { }
+            if (auto && seen !== newsStamp) openNews();
+        }
+        newsButton.onclick = openNews;
+        news.getElementsByTagName("button")[0].onclick = closeNews;
+        news.onclick = function (e) {
+            var t = (e || window.event).target || window.event.srcElement;
+            if (t.className === "cell") closeNews();
+        };
+        window.addEventListener("resize", sizeNews);
+        document.addEventListener("keydown", function (e) {
+            if (e.keyCode === 27) closeNews();
+        });
 
         function fail() {
             box.innerHTML = "<p class='msg'>Menu gagal dimuat. Periksa koneksi internet, atau script.google.com mungkin diblokir.</p>" +
@@ -284,6 +354,7 @@
             var q = trim(extractLegacyQuery(gasLoc).replace(/\/$/, ""));
             var stack = [{ title: "", kids: tree.roots }], all = tree.all;
             function done() { show(stack, all); }
+            startNews(!q);
             function open(node) {
                 var n;
                 for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids, image: n.image });
