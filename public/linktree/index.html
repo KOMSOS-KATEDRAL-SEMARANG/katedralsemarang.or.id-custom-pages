@@ -66,7 +66,8 @@
     bottom: 0;
     z-index: 9999;
     display: flex;
-    justify-content: center;
+    flex-direction: column; /* footer goes under the content */
+    justify-content: flex-start;
     align-items: flex-start; /* centring is done by margin:auto on .katedral-content */
     font-family: "Playfair Display", serif;
     background-image: url("https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png");
@@ -179,6 +180,18 @@
     padding: 40px 20px;
     /* centred when short; starts at the top (never cropped) when taller than the screen */
     margin: auto;
+  }
+
+  .kt-footer {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    align-self: stretch;
+    margin: 0;
+    padding: 12px 16px calc(14px + env(safe-area-inset-bottom, 0px));
+    font: 0.75rem/1.5 sans-serif;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.75);
   }
 
   /* Intro text: hidden visually, still read by screen readers and search engines */
@@ -1142,6 +1155,12 @@
     align-self: center;
   }
 
+  #kt-news #kt-news-by {
+    margin: 14px 0 0;
+    font: 12px/1.5 sans-serif;
+    color: #ccc;
+  }
+
   #kt-news-open:focus-visible {
     outline: 3px solid #ffd700;
     outline-offset: 3px;
@@ -1218,7 +1237,7 @@
         </button>
       </div>
       <button type="button" id="kt-news-open" aria-haspopup="dialog">
-        &#10024; Yang Baru
+        &#10024; What's New
       </button>
       <div id="search-results"></div>
     </div>
@@ -1334,6 +1353,11 @@
     </div>
   </main>
 
+  <p class="kt-footer">
+    Part of katedralsemarang.or.id <br />
+    Managed by KOMSOS Katedral Semarang
+  </p>
+
   <div id="kt-toast" role="status" aria-live="polite"></div>
 
   <!-- What's New popup (text is filled from WHATS_NEW in the script) -->
@@ -1345,12 +1369,16 @@
     aria-labelledby="kt-news-title"
   >
     <div class="katedral-modal-content">
-      <h3 id="kt-news-title">Apa yang Baru?</h3>
+      <h3 id="kt-news-title">What's New?</h3>
       <p id="kt-news-date"></p>
       <ul id="kt-news-list"></ul>
       <button type="button" id="kt-news-close" class="modal-btn btn-continue">
         Tutup
       </button>
+      <p id="kt-news-by">
+        Part of katedralsemarang.or.id <br />
+        Managed by KOMSOS Katedral Semarang
+      </p>
     </div>
   </div>
 
@@ -1390,7 +1418,7 @@
   // One line of text per item. An empty list hides the popup and its button.
   // Any change to the date or the text makes the popup appear again for everyone.
   var WHATS_NEW = {
-    date: "29 Desember 2026",
+    date: "30 Desember 2026",
     items: [
       "Dokumentasi Pekan Suci 2014",
       "Dokumentasi Pekan Suci & Natal 2015",

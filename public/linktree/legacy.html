@@ -18,13 +18,17 @@
         };
 
         // ===== WHAT'S NEW: keep this the same as WHATS_NEW in index.html =====
-        var WHATS_NEW = {
-            date: "29 Desember 2026",
-            items: [
-                "Dokumentasi Natal 2025",
-                "Dokumentasi Natal 2026"
-            ]
-        };
+  var WHATS_NEW = {
+    date: "30 Desember 2026",
+    items: [
+      "Dokumentasi Pekan Suci 2014",
+      "Dokumentasi Pekan Suci & Natal 2015",
+      "Dokumentasi Rangkaian Requiem Mgr. Johannes Pujasumarta",
+      "Dokumentasi Pekan Suci & Natal 2016",
+      "Dokumentasi Kirab Salib Asian Youth Day 2016",
+      "Dokumentasi Porseni Misdinar X se-Kevikepan Semarang 2016",
+    ],
+  };
         // =====================================================================
 
         var app = document.getElementById("katedral-linktree-app");
@@ -37,7 +41,8 @@
             "background:#333 url(https://katedralsemarang.or.id/wp-content/uploads/2025/06/IMG_20250718_155626.png) center;" +
             "background-size:cover;text-align:center;color:#fff;font:16px/1.4 sans-serif}" +
             "#kt-l *{-webkit-box-sizing:border-box;box-sizing:border-box}" +
-            "#kt-l .in{background:rgba(0,0,0,.6);min-height:100%;padding:70px 5% 40px}" +
+            "#kt-l .in{position:relative;background:rgba(0,0,0,.6);min-height:100%;padding:70px 5% 70px}" +
+            "#kt-l .foot{position:absolute;left:0;right:0;bottom:14px;margin:0;padding:0 16px;font:12px/1.5 sans-serif;color:#ccc}" +
             "#kt-l .col{max-width:760px;margin:0 auto}" +
             "#kt-l h1,#kt-l h2,#kt-l .sub{color:#fff;font-family:'Playfair Display',Georgia,serif;text-shadow:2px 2px 4px rgba(0,0,0,.7)}" +
             "#kt-l h1{font-size:40px;text-transform:uppercase;letter-spacing:2px;line-height:1.2;margin:0 0 10px}" +
@@ -59,11 +64,12 @@
             "#kt-l .fab,#kt-l .fa-brands{font-family:'Font Awesome 6 Brands';font-weight:400;font-style:normal}" +
             "#kt-l a:focus,#kt-l input:focus{outline:3px solid #ffd700;outline-offset:2px}" +
             "#kt-l .msg{padding:20px 0}" +
-            "#kt-news-open{display:none;margin:-18px auto 24px;padding:8px 16px;border:1px solid #d9a15c;border-radius:30px;background:#222;color:#fff;font:bold 14px sans-serif;cursor:pointer}" +
+            "#kt-news-open{display:none;margin:-6px auto 24px;padding:8px 16px;border:1px solid #d9a15c;border-radius:30px;background:#222;color:#fff;font:bold 14px sans-serif;cursor:pointer}" +
             "#kt-news{display:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:100000;background:rgba(0,0,0,.7);color:#fff;font:15px/1.45 sans-serif;text-align:center}" +
             "#kt-news .wrap{display:table;width:100%;height:100%}" +
             "#kt-news .cell{display:table-cell;vertical-align:middle;padding:16px}" +
             "#kt-news .card{max-width:380px;margin:0 auto;padding:22px;background:#282828;border:1px solid #777;border-radius:15px}" +
+            "#kt-news .by{margin:14px 0 0;font-size:12px;color:#ccc}" +
             "#kt-news h3{margin:0;font:bold 22px 'Playfair Display',Georgia,serif}" +
             "#kt-news .date{margin:4px 0 0;font-size:13px;color:#d9a15c}" +
             "#kt-news ul{margin:14px 0;padding:0 0 0 20px;text-align:left;overflow-y:auto;-webkit-overflow-scrolling:touch}" +
@@ -84,8 +90,9 @@
         app.innerHTML = "<div class='in'><a class='btn site' " + (IN_IFRAME ? "target='_top' rel='noopener noreferrer' " : "") +
             "href='https://katedralsemarang.or.id/'>\u2039 Website</a><div class='col'><h1>Gereja Katedral Semarang</h1><p class='sub'>Sub Tutela Matris</p><hr>" +
             "<input id='kt-find' type='search' placeholder='Cari menu' aria-label='Cari menu' style='display:none'>" +
-            "<button type='button' id='kt-news-open'>\\u2605 Yang Baru</button>" +
-            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div></div></div>";
+            "<button type='button' id='kt-news-open'>What's New?</button>" +
+            "<div id='kt-legacy' aria-live='polite'><p class='msg'>Memuat menu\u2026</p></div></div>" +
+            "<p class='foot'>Part of katedralsemarang.or.id <br> Managed by KOMSOS Katedral Semarang</p></div>";
         var box = document.getElementById("kt-legacy");
         var find = document.getElementById("kt-find");
         var past = []; // earlier screens, so the phone's Back button works
@@ -96,9 +103,9 @@
         var news = document.createElement("div");
         news.id = "kt-news";
         news.setAttribute("role", "dialog");
-        news.setAttribute("aria-label", "Apa yang Baru?");
-        news.innerHTML = "<div class='wrap'><div class='cell'><div class='card'><h3>Apa yang Baru?</h3>" +
-            "<p class='date'></p><ul></ul><button type='button' class='close'>Tutup</button></div></div></div>";
+        news.setAttribute("aria-label", "What's New?");
+        news.innerHTML = "<div class='wrap'><div class='cell'><div class='card'><h3>What's New?</h3>" +
+            "<p class='date'></p><ul></ul><button type='button' class='close'>Tutup</button><p class='by'>Part of katedralsemarang.or.id \u2014 Managed by KOMSOS Katedral Semarang</p></div></div></div>";
         document.body.appendChild(news);
         var newsList = news.getElementsByTagName("ul")[0];
         var newsButton = document.getElementById("kt-news-open");
@@ -111,7 +118,7 @@
         // a long list scrolls inside the card, so the close button stays on screen
         function sizeNews() {
             var h = window.innerHeight || document.documentElement.clientHeight;
-            newsList.style.maxHeight = Math.max(80, h - 200) + "px";
+            newsList.style.maxHeight = Math.max(80, h - 250) + "px";
         }
         function openNews() {
             sizeNews();
@@ -354,7 +361,7 @@
             var q = trim(extractLegacyQuery(gasLoc).replace(/\/$/, ""));
             var stack = [{ title: "", kids: tree.roots }], all = tree.all;
             function done() { show(stack, all); }
-            startNews(!q);
+            startNews(!q || q.toLowerCase() === "home");
             function open(node) {
                 var n;
                 for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids, image: n.image });
