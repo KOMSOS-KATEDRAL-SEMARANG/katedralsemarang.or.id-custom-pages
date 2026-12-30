@@ -1805,8 +1805,8 @@
         buildTree(rows, header);
         injectItemList();
         applyRouting();
-        // auto popup only on the plain main page, never over a shared link
-        if (/^(home)?\/?$/i.test(getRouteQuery().trim())) showNewsOnce();
+        // popup on every screen of buttons, never on a link that only redirects
+        if (!redirecting) showNewsOnce();
 
         // Hash links typed/pasted while the page is already open
         if (!IS_GAS) {

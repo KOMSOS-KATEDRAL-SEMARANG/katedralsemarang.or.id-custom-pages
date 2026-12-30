@@ -128,7 +128,7 @@
             news.style.display = "none";
             try { window.localStorage.setItem("kt-news-seen", newsStamp); } catch (e) { }
         }
-        // called once the menu has loaded; opens by itself only without a ?link
+        // called once the menu has loaded; opens by itself unless the link redirects
         function startNews(auto) {
             if (!WHATS_NEW.items.length) return;
             newsButton.style.display = "block";
@@ -360,8 +360,8 @@
         function route(tree, gasLoc) {
             var q = trim(extractLegacyQuery(gasLoc).replace(/\/$/, ""));
             var stack = [{ title: "", kids: tree.roots }], all = tree.all;
-            function done() { show(stack, all); }
-            startNews(!q || q.toLowerCase() === "home");
+            // popup on every screen of buttons, never on a link that only redirects
+            function done(redirects) { show(stack, all); startNews(!redirects); }
             function open(node) {
                 var n;
                 for (n = node.parent; n; n = n.parent) stack.splice(1, 0, { title: n.title, kids: n.kids, image: n.image });
@@ -373,7 +373,7 @@
                         });
                     })
                 });
-                done();
+                done(!!node.url);
                 if (node.url) {
                     if (IN_IFRAME) {
                         box.insertBefore(button("Buka " + node.title, node.url), box.firstChild);
